@@ -155,6 +155,7 @@ export function apply(state, input, _tape = []) {
       s.panel = null;
       s.menuOpen = false;
       s.placeMode = false;
+      if (s.eventPhase === "result") s.eventPhase = "idle";   // P1: ESC/back close leaves no locked modal
       break;
     case "enterPlace":
       // recorded (b14->b15): with a priced row selected, a drag/hold/double-click on the

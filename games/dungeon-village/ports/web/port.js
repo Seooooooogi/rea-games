@@ -390,6 +390,39 @@ function drawNewGame(s) {
   button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
 }
 
+let optsOpen = false;                                        // P0' options panel (port-only settings)
+let opts = {};
+try { opts = JSON.parse(localStorage.getItem("dv-opt") || "{}"); } catch (e) { opts = {}; }
+const optSave = () => localStorage.setItem("dv-opt", JSON.stringify(opts));
+window.__opts = () => JSON.parse(JSON.stringify(opts));
+window.__optsOpen = () => optsOpen;
+function drawOptions(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("옵션", 366, 174);
+  const rows = [
+    ["소리", opts.sound !== false ? "ON" : "OFF"],
+    ["BGM", opts.bgm !== false ? "ON" : "OFF"],
+    ["속도", (opts.speed || 1) + "x"],
+  ];
+  rows.forEach((r, i) => {
+    const y = 230 + i * 70;
+    px(380, y, 300, 44, "#ffd9a0");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(r[0], 400, y + 28);
+    ctx.fillText(r[1], 600, y + 28);
+    hits.push({ x: 380, y, w: 300, h: 44, action: () => {
+      if (i === 0) { opts.sound = !(opts.sound !== false); }
+      else if (i === 1) { opts.bgm = !(opts.bgm !== false); }
+      else { opts.speed = ((opts.speed || 1) % 3) + 1; }
+      optSave(); playSe("marker");
+    } });
+  });
+  button(900, 560, 100, 36, "뒤로", () => { optsOpen = false; });
+}
+
 let nameEditEl = null, nameEditOpen = false;                 // P0 DOM name edit (web-native input)
 function nameEditRect() {
   const r = cv.getBoundingClientRect();
@@ -613,7 +646,7 @@ window.__zoomHook = () => zoom;
 window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
   document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
   if (e.key === " " || e.key === "Enter") { state = apply(state, { type: "clickDialog" }); }
-  else if (e.key === "Escape") { state = apply(state, { type: "closePanel" }); }
+  else if (e.key === "Escape") { if (optsOpen) { optsOpen = false; } else { state = apply(state, { type: "closePanel" }); } }
   else if (e.key >= "1" && e.key <= "5") { if (!state.side) state = apply(state, { type: "openMenu" }); state = apply(state, { type: "clickSide", i: Number(e.key) - 1 }); }
 });
 
@@ -692,6 +725,8 @@ function draw() {
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
     button(450, 660, 120, 40, soundOn ? "소리 ON" : "소리 OFF", () => { soundOn = !soundOn; localStorage.setItem("dv-sound", soundOn ? "1" : "0"); playSe("marker"); });
+    button(620, 660, 120, 40, "옵션", () => { optsOpen = !optsOpen; });
+    if (optsOpen) drawOptions(state);
   } else if (!state.placeMode) {
     button(1130, 660, 120, 40, "메뉴", () => {});
   }
