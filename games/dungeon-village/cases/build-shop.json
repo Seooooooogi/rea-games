@@ -192,5 +192,6 @@
       "eventConfirm": false,
       "eventPhase": "idle"
     }
-  ]
+  ],
+  "note": "port-derived trace: clickRow->confirmBuild deducts 400 G and flips built[0]; the original build gesture is unrecorded (GAME.md Coverage)."
 }

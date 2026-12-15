@@ -192,5 +192,6 @@
       "eventConfirm": false,
       "eventPhase": "idle"
     }
-  ]
+  ],
+  "note": "port-derived trace: 300 G funds must not deduct on confirmBuild for a 600 G row; the original poor-funds confirm was not captured (GAME.md Coverage)."
 }
