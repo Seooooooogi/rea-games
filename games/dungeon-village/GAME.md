@@ -105,6 +105,8 @@ Port-residual round (R-B, gpt brief round 11 follow-up, 2026-12-15): the result 
 
 Original capture round A (2026-12-15, jetson4 :97): four original frames confirm the ported layers from the other side — the save-slot page (AUTO card `모험 마을` 1년 8월 4주 7,250 G, manual card 1년 6월 1주 6,060 G, context 이어하기/처음부터/삭제하기, ver 2.56), the town HUD (`1년 4월 1주 / 5,000 G / 10 / 인기 50`, 세이브/메뉴), the five-row side menu with the NEW badge and 사이트/뒤로, and the 모험 row's `선물하기` flyout. Idle observation resolves the auto-save question: ~67 minutes idle produced no write, so saves are boundary/explicit writes and the AUTO card mirrors a save boundary. The slot-61 vtable row was re-read under the corrected axis (rva = value − BASE): one value lands in the dump as a URP enumerator, so the row belongs to Unity engine objects, not the game's stream family — the codec body stays open with a better axis. Quest-map and shop prices need a developed town and remain open.
 
+Save-semantics observation (2026-12-15 14:33 UTC): the in-town 세이브 button writes explicitly — header 0000 rewritten and a new slot file 0004 appeared at the click — while the slot list page lives on the title route; the continue/load context order from the slot page stays open. The 촌장님 딸 event dialogue (window title 대화장, body "모험가는 마을의 상점에서 전투 준비를 하고 몬스터 퇴치에 나섭니다.") closed with money 5,000 → 5,300 G and the week rolling 1년 4월 1주 → 1년 4월 2주, confirming the port's +300 event reward and the week roll on dialogue close.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
