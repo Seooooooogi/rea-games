@@ -113,6 +113,8 @@ Name-modal round (R13, original captures e61/e66/g0/f61/k0, 2026-12-15): the ori
 
 Modal-exit retry (2026-12-15 14:55 UTC): the earlier negative was a coordinate miss, not a dead control — vision read on the pinned 1280×720 frame puts 결정 at (752,475) and 뒤로 at (535,475); clicking 결정 closes the `마을 이름` modal and the 게임 스타트 click at (642,660) starts a fresh town (`1년 4월 1주 / 5,000 G / 10 / 인기 50` with the 촌장님 딸 `안녕하세요.` dialogue). The same session then shows the week rolling on dialogue close (1년 4월 2주) and the 관리 row opening a bottom-centre status panel (`전 농방 … HP 22`, partially cut) rather than an event list — the port's 관리→event-submenu routing stays port-derived, and the original event-entry route remains open behind the developed-town requirement.
 
+Continue-order retry (2026-12-16 00:04 UTC): the title menu is 시작 / 최고 점수; 시작 opens the slot page where the filled AUTO card reads `모험 마물(모험 마을) 1년 4월 2주 / 5,700 G` beside a 빈 슬롯 card. Clicking the FILLED card loads straight into town with no context step (v0/v1: `1년 4월 3주 / 5,700 G`), and the loaded town's date is one week ahead of the card metadata with matching money — the original reproduces the port's resume-boot semantics (the boot-loaded town, cards as display metadata) plus a week step on load. The 이어하기/처음부터/삭제하기 context menu was observed once (y0) after an additional card click, so the repeat-click opens the context; the exact context trigger stays open with both observations recorded.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
