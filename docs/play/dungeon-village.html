@@ -1219,7 +1219,8 @@ function drawDialog(s) {
 
 window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
 window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
-window.__apply = (input) => { state = apply(state, input); };   // dev hook: apply one input for probes
+window.__apply = (input) => { state = apply(state, input); };
+window.__redraw = () => { try { draw(); } catch (e) { window.__drawErr = String(e && e.stack || e); } };   // dev hook: force one frame and capture its error
 window.__saveRec = () => serializeSave(state).recs.map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
