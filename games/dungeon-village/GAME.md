@@ -1,10 +1,10 @@
 # dungeon-village: behavior spec
 
-Original: Kairosoft *Dungeon Village* (Steam app 1859360), Windows/IL2CPP Unity build, proprietary licence. Vendored unmodified under [originals/dungeon-village](../../originals/dungeon-village/) (62 MB pull: `KairoGames_Data`, `GameAssembly.dll`, `KairoGames.exe`, saves). Running live on jetson4 under Xvfb `:97` (noVNC `:6081`, service `dv-web`). Reverse-engineering notes: `~/rea-target/dungeon-village/RE_NOTES.md` (container `FSB5` jar, `JarInflater`, `Encrypter` XOR, `Compressor` Huffman — codec still unresolved, see RE_NOTES).
+**Fact** Kairosoft Dungeon Village (Steam app 1859360) is a proprietary Windows game. The local analysis checkout contains a snapshot under `originals/dungeon-village`. The Jetson checkout lacks this folder. The observed installation on jetson4 is `~/kairosoft63/DungeonVillage`. On 2026-12-15 the executable and GameAssembly.dll matched the local snapshot by SHA-256. Other files were not compared. See `~/work/dv-rebuild/RE_NOTES.md` on jetson4 for the audit history.
 
 ## What was recorded
 
-Original sessions used Jetson Xvfb :97, xdotool and ImageMagick. The legacy case directory mixes recorded observations with model assertions. RELEASE.md is the case-by-case evidence ledger. The current recorder describes menu-idle only; it does not regenerate the suite.
+Original sessions used Jetson Xvfb :97, xdotool and ImageMagick. The legacy case directory mixes recorded observations with model assertions. RELEASE.md is the case-by-case evidence ledger. The menu-idle recorder captures screenshots only. It reports an incomplete recording and leaves the suite untouched because it has no verified trace.
 
 ## State that is compared
 
