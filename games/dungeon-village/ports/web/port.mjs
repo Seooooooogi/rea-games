@@ -637,7 +637,7 @@ function drawPlacement(s) {
   px(400, 600, 480, 60, "#f6f2e8");
   px(410, 606, 48, 48, "#f4c542");
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
-  ctx.fillText(inMap ? "어디에 지겠습니까" : "어디에 지었습니까", 470, 620);   // R20: valid-tile vs invalid phrasing (t10/t11)
+  ctx.fillText(s.placePending ? "어디에 지었습니까" : "어디에 지겠습니까", 470, 620);   // R21: placement question vs confirm question (t10/t11)
   button(60, 660, 120, 40, "회전", () => { state = apply(state, { type: "rotatePlace" }); });   // R19
   button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
 }
@@ -793,7 +793,7 @@ function draw() {
   lastScreen = state.screen;
   if (nowT < loadUntil && state.screen === "town") { drawLoading(); hits.length = 0; }   // R11: no input under the overlay, none queued for the next screen
   // clickMap sits UNDER the side rows so rows win the reverse-order hit test
-  if (state.side) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
+  if (state.side || state.placeMode) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
   if (state.side) drawSide(state);
   if (state.dlg > 0) drawDialog(state);
   drawRoads(state);

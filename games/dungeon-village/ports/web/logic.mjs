@@ -47,6 +47,7 @@ export function initialState() {
     resultDelta: 0,                    // B3: the popularity delta the result modal reports, from state
     placeMode: false,
     placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
+    placePending: false,       // R21: confirm question raised (`어디에 지었습니까`)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
@@ -191,6 +192,16 @@ export function apply(state, input, _tape = []) {
       // recorded (b14->b15): with a priced row selected, a drag/hold/double-click on the
       // map leaves the panel and enters placement mode (blue tile cursor + prompt line)
       if ((s.menuOpen || s.panel === "facilities") && s.sel >= 0) { s.placeMode = true; s.menuOpen = false; }
+      break;
+    case "placeCommit":   // R21: second in-map click confirms (t11/u-series frozen state = pending question)
+      if (s.placeMode && s.placePending) {
+        const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+        const f = list[s.sel];
+        if (f) f.built = true;
+        s.placeMode = false; s.placePending = false; s.sel = -1;
+      } else if (s.placeMode) {
+        s.placePending = true;   // first in-map click raises `어디에 지었습니까`
+      }
       break;
     case "rotatePlace":
       s.placeRot = ((s.placeRot ?? 0) + 1) % 2;   // R19
@@ -414,6 +425,15 @@ export function apply(state, input, _tape = []) {
       break;
     case "clickMap":
       // recorded: clicking the map while the side menu is open closes it (m2)
+      if (s.placeMode) {
+        if (s.placePending) {
+          const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+          const f = list[s.sel];
+          if (f) f.built = true;
+          s.placeMode = false; s.placePending = false; s.sel = -1;
+        } else s.placePending = true;
+        break;
+      }
       s.side = false;
       s.subMenu = null;
       break;
