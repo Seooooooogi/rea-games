@@ -10,7 +10,7 @@ import path from "node:path";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, "..", "..", "..");
-const EXPECT = { slot: 8, rank: 5, trade: 7, end: 9, version: 5, "roster-name": 10, "sound-flag": 6 };
+const EXPECT = { slot: 8, rank: 5, trade: 7, end: 9, version: 5, "roster-name": 10, "sound-flag": 6, gift: 6 };
 const argv = process.argv.slice(2);
 const failStages = new Set((argv.find((a) => a.startsWith("--fail-stages=")) || "").slice("--fail-stages=".length).split(",").filter(Boolean));
 const injIdx = argv.findIndex((a) => a === "--inject-fixture");

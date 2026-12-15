@@ -41,6 +41,7 @@ export function initialState() {
     saveFail: false,               // last save hit a storage error; last good copy kept
     soundOn: true,                 // G3: single source of truth for SE/BGM playback gating
     bgmOn: true,                   // G3: BGM independently toggleable
+    giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -172,6 +173,7 @@ export function apply(state, input, _tape = []) {
       s.menuOpen = false;
       s.placeMode = false;
       s.sel = -1;                    // G1: a cancelled placement leaves no residual highlight
+      s.advSel = -1;                 // R10: a cancelled roster pick leaves no residual target
       if (s.eventPhase === "result") s.eventPhase = "idle";   // P1: ESC/back close leaves no locked modal
       break;
     case "enterPlace":
@@ -187,6 +189,7 @@ export function apply(state, input, _tape = []) {
         s.roadsPlaced = true;
         s.w += 1;
         if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+        s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");   // R10: placement commit rolls the week too
         s.villagePoints += 7;
       }
       break;
@@ -263,6 +266,18 @@ export function apply(state, input, _tape = []) {
       break;
     case "toggleBgm":
       s.bgmOn = !s.bgmOn;
+      break;
+    case "cancelGift":
+      if (s.panel === "gift") { s.panel = null; s.advSel = -1; }   // R10: cancel leaves nothing behind
+      break;
+    case "confirmGift":
+      // port-derived: the gift confirm consumes one unit of the chosen row's stock, once
+      if (s.panel === "gift" && s.advSel >= 0 && (s.giftStock[s.advSel] ?? 0) > 0) {
+        s.giftStock[s.advSel] -= 1;
+        s.expeditionPending = true;
+        s.advSel = -1;
+        s.panel = null;
+      }
       break;
     case "confirmOverwrite":
       // port-derived tail after the warning: confirm opens the new-game setup over the slot
@@ -417,6 +432,7 @@ export function apply(state, input, _tape = []) {
     case "advanceWeek":
       s.w += 1;
       if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+      s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");   // R10: recompute on every week roll
       break;
     case "loadRec": {
       const o = parseSave(input.recs || []);
@@ -433,7 +449,7 @@ export function apply(state, input, _tape = []) {
       // recorded: a click on the 대화창 advances the message queue (g0 msg -> g1 msg), never closes it early
       if (s.dlg === 1 && s.advSel >= 0) { s.panel = "gift"; s.dlg = 0; }
       else if (s.sideSel === 2 && s.dlg === 1) { s.eventMenuOpen = true; s.side = false; s.dlg = 0; s.sideSel = -1; }
-      else if (s.panel === "gift") { s.panel = null; s.expeditionPending = true; }  // leaving the gift panel sends the adventurer out (g-series)
+      else if (s.panel === "gift") { s.panel = null; s.expeditionPending = true; }  // recorded (g-series): leaving the gift panel sends the adventurer out
       else s.dlg = s.dlg === 0 ? 0 : (s.dlg + 1 > (s.dlgMax ?? 2) ? 0 : s.dlg + 1);
       break;
     case "elapsed":

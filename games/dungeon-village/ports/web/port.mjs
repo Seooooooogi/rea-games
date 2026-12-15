@@ -271,6 +271,12 @@ function drawGift(s) {
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
   ctx.fillText("무기", 372, 160);
   ctx.fillText("가격", 840, 160);
+  if (s.advSel >= 0) {
+    ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+    ctx.fillText(`선택 대상 재고 ${s.giftStock[s.advSel] ?? 0}`, 336, 560);
+    button(336, 580, 140, 40, "확정", () => { state = apply(state, { type: "confirmGift" }); });
+    button(500, 580, 140, 40, "취소", () => { state = apply(state, { type: "cancelGift" }); });
+  }
   GIFT_ITEMS.forEach((it, i) => {
     const y = 200 + i * 70;
     px(330, y, 620, 60, i === 0 ? "#ffd9a0" : "#e8dcc0");
@@ -442,9 +448,11 @@ function drawShop(s) {
   ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
   ctx.fillText("상점 (전환)", 366, 174);
   const items = [["bread", "빵", 100], ["potion", "물약", 250]];
+  const afford = (i) => s.shopStock[items[i][0]] > 0 && s.money >= items[i][2];   // R10: one predicate for display and purchase
+  window.__shopAfford = () => items.map((_, i) => afford(i));
   items.forEach((it, i) => {
     const y = 230 + i * 70;
-    px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : "#e8e0d0");
+    px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : afford(i) ? "#dff0d8" : "#d8d4cc");
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
     ctx.fillText(`${it[1]} — ${it[2]} G`, 400, y + 28);
     ctx.fillText(`재고 ${s.shopStock[it[0]]}`, 660, y + 28);
@@ -785,6 +793,10 @@ function draw() {
   }
   if (state.overWarn) drawOverWarn(state);
   if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }
+  if (state.endingState === "near" || state.endingState === "ending") {
+    ctx.fillStyle = "#8a6a40"; ctx.font = "13px monospace";
+    ctx.fillText(`엔딩 구간: ${state.endingState} — ${state.y}년 ${state.m}월 ${state.w}주`, 420, 600);   // R10: confirmed state only, no prediction
+  }
   if (state.recoverNotice) { ctx.fillStyle = "#3a6ea5"; ctx.font = "13px monospace"; ctx.fillText(state.recoverNotice === "future" ? "未来 버전 세이브 — 로드 거절(원본 보존)" : state.recoverNotice === "recovered" ? "손상본 대신 백업 세이브로 복구" : "세이브를 읽을 수 없음 — 새 마을로 시작", 420, 620); }
   if (state.eventPhase === "run") drawEventRun(state);
   else if (state.eventPhase === "result") drawEventResult(state);
