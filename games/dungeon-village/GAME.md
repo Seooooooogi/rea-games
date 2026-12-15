@@ -121,6 +121,8 @@ General-tab round (R15, original captures h10/h11, 2026-12-16 00:17 UTC): the `�
 
 Ledger round (R16, original captures m10/j0–j3): the scroll step lands on the second location (mountain-path field with a red monster blob beside the player), and the map-side ledger reads **수입 1,700G / 경비 1,300G / 합계 400G** — live weekly figures with the `합계` spelling, so the port's static b11 box (`수입 1,580 / 경비 2,320 / 총계 740`) is replaced by the m10 values. A `+0` experience popup over the sprite pairs with the dialogue `몬스터를 쓰러뜨리면 모험가는 경험치를 얻고, 마을에는 돈이 들어옵니다.` (촌장님 딸); clicking the monster re-arms the dialogue queue rather than opening a battle, so the combat screen stays unobserved, and the armour purchase did not register on that chain (money unchanged at 6,600 G).
 
+Newsletter round (R17, original captures n10/n11): the month roll publishes `모두의 모험통신 / 이 발행되었습니다` in a `메시지` modal with a 확인 button (n11, HUD `1년 5월 2주 / 5,580 G`), and the week before it already shows the rolled date `1년 5월 1주 / 5,580 G` with an HP bar over the player sprite (n10). The port now rolls `newsMsg` on every month boundary in `advanceWeek`, renders the same modal layout, and closes it through `closeNews`; `newsMsg` stays outside `snapshot()` so the 33-case trace contract holds — verify 33/33 and regression green, in-browser proof: 4 week rolls flip m 4→5 with `newsMsg` true and the exact modal texts, close resets it.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.

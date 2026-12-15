@@ -816,6 +816,15 @@ function draw() {
     ctx.fillText("게임 세이브 완료", 520, 310);
     button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeMsg" }); });
   }
+  if (state.newsMsg) {   // R17: newsletter modal, n11 capture layout (메시지 title + 확인)
+    px(452, 252, 376, 30, "#8a6a40");
+    ctx.fillStyle = "#fff2cc"; ctx.font = "14px monospace";
+    ctx.fillText("메시지", 470, 258);
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText("모두의 모험통신", 540, 310);
+    ctx.fillText("이 발행되었습니다", 540, 340);
+    button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeNews" }); });
+  }
   if (state.overWarn) drawOverWarn(state);
   if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }
   if (state.rankNoticeAt && performance.now() - state.rankNoticeAt < 2500) {

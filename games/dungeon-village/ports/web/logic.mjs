@@ -11,6 +11,7 @@ export function initialState() {
     rosterPage: 1,             // 모험가 리스트 1/3 paging
     dlgSpeaker: "촌장님 딸",    // speaker of the active dialog queue
     msgBox: false,             // transient message box (save confirm etc.), not a dialogue queue
+    newsMsg: false,            // R17: newsletter popup on month roll — OUT of the snapshot (recorded set)
     screen: "title",           // boot flow: title -> save slots -> town (x0/y1/y2)
     slotPage: 0,               // 세이브 슬롯 1/2 paging
     contextSlot: -1,           // slot card clicked -> 이어하기/처음부터/삭제하기 menu
@@ -223,6 +224,9 @@ export function apply(state, input, _tape = []) {
         s.eventsHeld = 0;
         s.rankNoticeAt = performance.now();   // R11: one notice per roll, same clock as the draw
       }
+      break;
+    case "closeNews":
+      s.newsMsg = false;   // R17
       break;
     case "closeMsg":
       s.msgBox = false;
@@ -445,7 +449,10 @@ export function apply(state, input, _tape = []) {
     }
     case "advanceWeek":
       s.w += 1;
-      if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+      if (s.w > 4) {
+        s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; }
+        s.newsMsg = true;   // R17: month roll publishes the newsletter (n11 capture: `모두의 모험통신 / 이 발행되었습니다`)
+      }
       s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");   // R10: recompute on every week roll
       break;
     case "loadRec": {
