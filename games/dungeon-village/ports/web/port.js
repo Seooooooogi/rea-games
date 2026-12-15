@@ -666,8 +666,13 @@ function draw() {
   } catch (e) { window.__dbg.drawerr = String(e && e.message || e); }
 }
 
-cv.addEventListener("dblclick", () => { state = apply(state, { type: "enterPlace" }); });
+cv.addEventListener("pointerup", () => { activePointers = Math.max(0, activePointers - 1); });
+cv.addEventListener("dblclick", () => { if (activePointers <= 1) state = apply(state, { type: "enterPlace" }); });
+let activePointers = 0;                                 // ㉦ multi-touch guard
+window.__ap = () => activePointers;
 cv.addEventListener("pointerdown", (ev) => {
+  activePointers++;
+  if (ev.isPrimary === false || activePointers > 1) return;   // pinch/second finger: no click
   playSe("click"); setBgm(state.screen);
   const r = cv.getBoundingClientRect();
   const x = (ev.clientX - r.left) * (1280 / r.width);
