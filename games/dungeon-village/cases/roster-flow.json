@@ -80,7 +80,7 @@
       "type": "clickDialog"
     }
   ],
-  "trace": [
+  "note": "f/g/h-series recorded chain: the roster wrap 3->1 tail is port-derived", "trace": [
     {
       "y": 1,
       "m": 4,

@@ -1,20 +1,44 @@
 #!/usr/bin/env python3
-"""P3 provenance cross-check: every port-derived case carries a note and a Coverage line."""
+"""Failure-type provenance gate: exclusive buckets, notes, Coverage mentions, tally sum.
+Exit nonzero on: missing tail note, missing Coverage line, or a bucket tally whose
+exclusive sum does not equal the case count."""
 import json, glob, os, re, sys
 
 base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-game_md = open(os.path.join(base, "GAME.md")).read()
-rows = []
-for c in sorted(glob.glob(os.path.join(base, "cases", "*.json"))):
-    j = json.load(open(c))
+GAME_MD = os.environ.get("DV_GAME_MD", os.path.join(base, "GAME.md"))
+CASES = os.environ.get("DV_CASES_DIR", os.path.join(base, "cases"))
+game_md = open(GAME_MD).read()
+cases = sorted(glob.glob(os.path.join(CASES, "*.json")))
+derived_tail = {"event-flow", "roster-flow"}     # recorded chains carrying a port-derived tail
+
+buckets = {"recorded": [], "recorded+derived-tail": [], "derived": [], "gate": []}
+problems = []
+for c in cases:
     name = os.path.basename(c)[:-5]
-    note = (j.get("note") or "")
-    derived = "port-derived" in note or "gate assertion" in note
-    covered = re.search(re.escape(name), game_md) is not None
-    rows.append((name, derived, covered, note[:60]))
-bad = [r for r in rows if r[1] and not r[2]]
-missing_note = [r for r in rows if not r[1] and "port-derived" in game_md and r[0] in ("build-shop", "build-poor")]
-print(f"cases={len(rows)} derived/gate={sum(1 for r in rows if r[1])} uncovered-derived={len(bad)}")
-for r in bad: print("MISSING COVERAGE:", r[0], r[3])
-for r in rows:
-    if r[1]: print("derived:", r[0], "|", r[3])
+    note = json.load(open(c)).get("note") or ""
+    if "gate assertion" in note:
+        buckets["gate"].append(name)
+    elif "port-derived" in note:
+        buckets["derived"].append(name)
+    elif name in derived_tail:
+        buckets["recorded+derived-tail"].append(name)
+    else:
+        buckets["recorded"].append(name)
+# every non-clean bucket (and the recorded tails) needs a note and a Coverage line
+for name in buckets["derived"] + buckets["gate"] + list(derived_tail):
+    note = json.load(open(os.path.join(CASES, name + ".json"))).get("note") or ""
+    if name in derived_tail and not note:
+        problems.append(f"{name}: recorded chain without tail note")
+    if not re.search(re.escape(name), game_md):
+        problems.append(f"{name}: missing Coverage line in GAME.md")
+total = len(cases)
+s = sum(len(v) for v in buckets.values())
+if s != total:
+    problems.append(f"tally sum {s} != cases {total}")
+print("tally:", {k: len(v) for k, v in buckets.items()}, "sum", s, "of", total)
+print("derived:", buckets["derived"])
+print("gate:", buckets["gate"])
+print("recorded+derived-tail:", buckets["recorded+derived-tail"])
+for p in problems:
+    print("PROBLEM:", p)
+sys.exit(1 if problems else 0)
