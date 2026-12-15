@@ -62,3 +62,6 @@ Dungeon Village (Kairosoft, Steam 1859360) is proprietary. The local analysis sn
 under originals/dungeon-village, is excluded from the repository's MIT licence. See LICENSE.note there.
 The dungeon-village cases mix historical observations and regression assertions. See the evidence
 inventory in games/dungeon-village/RELEASE.md before interpreting any result as an original recording.
+
+  originals/dungeon-village     Dungeon Village (Steam app 1859360), Kairosoft, proprietary   https://github.com/Kairosoft/DungeonVillage
+                          Original Windows build kept unmodified under the Steam EULA; no redistribution.

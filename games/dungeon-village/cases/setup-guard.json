@@ -49,7 +49,9 @@
     "eventConfirm": false,
     "eventPhase": "idle"
   },
-  "tape": [],
+  "tape": [
+    0
+  ],
   "inputs": [
     {
       "type": "clickEmptySlot"

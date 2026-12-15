@@ -1,4 +1,5 @@
 # dungeon-village: behavior spec
+Original: Kairosoft/DungeonVillage (Steam app 1859360, proprietary)
 
 **Fact** Kairosoft Dungeon Village (Steam app 1859360) is a proprietary Windows game. The local analysis checkout contains a snapshot under `originals/dungeon-village`. The Jetson checkout lacks this folder. The observed installation on jetson4 is `~/kairosoft63/DungeonVillage`. On 2026-12-15 the executable and GameAssembly.dll matched the local snapshot by SHA-256. Other files were not compared. See `~/work/dv-rebuild/RE_NOTES.md` on jetson4 for the audit history.
 

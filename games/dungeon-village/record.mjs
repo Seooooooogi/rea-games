@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { stageCases } from "../../lib/stage.mjs";
 
 const SH = (cmd) => execFileSync("ssh", ["jetson4", cmd], { encoding: "utf8" });
 
@@ -16,3 +17,5 @@ export async function record() {
   SH(`sleep 12`); cap("menu-idle-t4");
   throw new Error("menu-idle captures have no verified trace. No regression cases were replaced.");
 }
+
+const stage = stageCases;   // recorded cases stage through lib/stage.mjs

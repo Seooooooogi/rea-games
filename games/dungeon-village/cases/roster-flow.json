@@ -55,7 +55,14 @@
     "eventConfirm": false,
     "eventPhase": "idle"
   },
-  "tape": [],
+  "tape": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
   "inputs": [
     {
       "type": "openRoster"
@@ -80,7 +87,8 @@
       "type": "clickDialog"
     }
   ],
-  "note": "f/g/h-series recorded chain: the roster wrap 3->1 tail is port-derived", "trace": [
+  "note": "f/g/h-series recorded chain: the roster wrap 3->1 tail is port-derived",
+  "trace": [
     {
       "y": 1,
       "m": 4,

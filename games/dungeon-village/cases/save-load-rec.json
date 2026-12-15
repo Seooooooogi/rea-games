@@ -43,7 +43,9 @@
     "eventPhase": "idle",
     "weather": "clear"
   },
-  "tape": [],
+  "tape": [
+    0
+  ],
   "inputs": [
     {
       "type": "loadRec",

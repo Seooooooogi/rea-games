@@ -1,5 +1,5 @@
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
-import { initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs?b=12";
+import { initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs";
 
 const cv = document.getElementById("cv");
 cv.tabIndex = 0;                                    // ㉡ focusable canvas
@@ -856,3 +856,4 @@ cv.addEventListener("pointerdown", (ev) => {
 });
 
 draw();
+export const PORT_BUILD = 1;   // bundler needs a bound import

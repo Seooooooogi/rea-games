@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <link rel="icon" href="../assets/logo.png">
+<meta charset="utf-8">
+<title>dungeon-village (web rebuild)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; background: #101418; height: 100%; }
+  #wrap { display: flex; align-items: center; justify-content: center; height: 100%; }
+  canvas { image-rendering: pixelated; background: #000; max-width: 100vw; max-height: 100vh; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #cv:focus-visible { outline: 3px solid #f4c542; outline-offset: -3px; }
+  body.kb #cv:focus { outline: 3px solid #f4c542; outline-offset: -3px; }
+  nav.site a:focus-visible { outline: 2px solid #4a90d9; }
+</style>
+</head>
+<body>
+<div id="wrap"><nav class="site" aria-label="rea-games"><a href="../index.html">&larr; All games</a><a class="repo" href="https://github.com/erkamyaman/rea-games">rea-games on GitHub</a></nav>
+  <div id="map"><canvas id="cv" width="1280" height="720"></canvas></div></div>
+<script>
+(() => {
+"use strict";
+const __mod1 = (() => {
+// Pure logic core for the dungeon-village web port. No DOM, no clock, injected rng.
+// Written from GAME.md (recorded behaviour), not from the original's source.
+function initialState() {
+  return {
+    y: 1, m: 4, w: 1,          // date readout on the original: 1년 4월 1주
+    money: 4000,               // 4,000 G in every recorded capture
+    popularity: 50,            // 인기 50 gauge
+    villagePoints: 10,                // house-icon counter below the money box
+    menuOpen: true,            // recording starts with the facility menu open
+    panel: "facilities",       // "facilities" | "roster" | None
+    rosterPage: 1,             // 모험가 리스트 1/3 paging
+    dlgSpeaker: "촌장님 딸",    // speaker of the active dialog queue
+    msgBox: false,             // transient message box (save confirm etc.), not a dialogue queue
+    screen: "title",           // boot flow: title -> save slots -> town (x0/y1/y2)
+    slotPage: 0,               // 세이브 슬롯 1/2 paging
+    contextSlot: -1,           // slot card clicked -> 이어하기/처음부터/삭제하기 menu
+    setupOpen: false,          // empty-slot click opens the 처음부터 new-game form (z2)
+    eventMenuOpen: false,      // 관리 with no dialog pending opens the 이벤트 개최 submenu (f3)
+    eventConfirm: false,       // list row clicked -> 개최한다/개최하지 않는다 confirm box (h2)
+    eventPhase: "idle",        // run = progress bar (k1), result = +10 popularity (k3)
+    weather: "clear",          // port-derived visual state (season tint / rain overlay)
+    villageName: "모험 마을",
+    heroName: "한 모험",
+    gender: "남",
+    slots: [
+      { auto: true, name: "모험 마을", date: "1년 5월 4주", money: 5760 },
+      { auto: false, name: "모험 마을", date: "1년 4월 4주", money: 5580 },
+    ],
+    rank: 1,                   // ★1 of the rank-up panel (q4)
+    monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
+    eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
+    bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
+    expeditionPending: false,      // an expedition launched earlier resolves on the next click
+    questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
+    questSel: -1,
+    shopStock: { bread: 4, potion: 2 },   // fixture stock, separate from original data
+    combatResult: null,            // port-derived: {outcome, loot} until resolved
+    endingState: "none",           // port-derived boundary: none | near | ending
+    overWarn: false,               // P1-1: occupied-card overwrite warning before setup
+    recoverNotice: null,           // boot recovery: "recovered" | "future" | "both" | null
+    saveFail: false,               // last save hit a storage error; last good copy kept
+    soundOn: true,                 // G3: single source of truth for SE/BGM playback gating
+    bgmOn: true,                   // G3: BGM independently toggleable
+    placeMode: false,          // road placement mode (b15–b19)
+    roadsPlaced: false,        // committed road tiles on the map (d1)
+    advSel: -1,                // selected adventurer row
+    tab: 0,                    // 0 설비, 1 일반, 2 음식
+    sel: -1,                   // highlighted row index (-1 none)
+    dlg: 0,                    // dialog-queue position: 0 none, 1..n message index
+    dlgMax: 2,                 // recorded queue length of the event chain (g0..b3)
+    side: false,               // side menu (건설/모험/관리/정보/시스템) open?
+    subMenu: null,             // popped-out submenu button id ("gift" = 선물하기)
+    sideSel: -1,               // highlighted side-menu row (-1 none)
+    facilities: [
+      { key: "road", price: 10, built: false },        // 길 10 G (b11, week-4 state)
+      { key: "demolish", price: 0, built: false },     // 철거 0 G (b11)
+      { key: "recruit", price: 100, built: false },    // 입주모집 100 G (b11)
+      { key: "sunflower", price: 200, built: false },  // 해바라기 200 G (b11)
+    ],
+  };
+}
+
+function snapshot(s) {
+  return {
+    placeMode: s.placeMode,
+    dlgSpeaker: s.dlgSpeaker,
+    msgBox: s.msgBox,
+    screen: s.screen,
+    slots: (s.slots ?? []).map((x) => ({ auto: x.auto, name: x.name, date: x.date, money: x.money })),
+    slotPage: s.slotPage,
+    contextSlot: s.contextSlot,
+    eventMenuOpen: s.eventMenuOpen,
+    eventConfirm: s.eventConfirm,
+    eventPhase: s.eventPhase,
+    setupOpen: s.setupOpen,
+    villageName: s.villageName,
+    heroName: s.heroName,
+    gender: s.gender,
+    rank: s.rank,
+    monthlyIncome: s.monthlyIncome,
+    eventsHeld: s.eventsHeld,
+    bakeryBuilt: s.bakeryBuilt,
+    expeditionPending: s.expeditionPending,
+    roadsPlaced: s.roadsPlaced,
+    panel: s.panel,
+    rosterPage: s.rosterPage,
+    advSel: s.advSel,
+    y: s.y, m: s.m, w: s.w,
+    money: s.money,
+    popularity: s.popularity,
+    villagePoints: s.villagePoints,
+    menuOpen: s.menuOpen,
+    tab: s.tab,
+    sel: s.sel,
+    dlg: s.dlg ?? 0,
+    side: s.side ?? false,
+    subMenu: s.subMenu ?? null,
+    sideSel: s.sideSel ?? -1,
+    built: (s.facilities ?? []).map((f) => f.built),
+  };
+}
+
+// One step = one recorded input. Returns the new state.
+// `tape` is the shared random stream (unused by these inputs; kept for ports).
+// record-store mirror of the original save framing (CODEC ㉒/㉖): 8-byte records
+// [2C D2 BE][type][4 payload bytes]; type table mirrors the observed store
+function serializeSave(s) {
+  const rec = (type, b4) => ({ type, payload: b4 });
+  const u16 = (v) => [v & 255, (v >> 8) & 255, 0, 0];
+  const u32 = (v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255];
+  const nameB = Array.from(new TextEncoder().encode(s.villageName || ""));
+  const recs = [
+    rec(0x33, [s.y, s.m, s.w, 0]),                 // date row (observed type)
+    rec(0x36, u16(s.money)),                       // money row
+    rec(0x22, u16(s.popularity)),                  // popularity row
+    rec(0x30, [s.villagePoints & 255, s.eventsHeld & 255, 0, 0]),  // points/events row
+    rec(0x32, u16(s.rank)),                        // rank row
+    rec(0x2B, nameB.slice(0, 4)),                  // name chunks (utf-8, 3 per record)
+    rec(0x2B, nameB.slice(4, 8)),
+    rec(0x2B, nameB.slice(8, 12)),
+    rec(0x2B, nameB.slice(12, 16)),
+  ];
+  return { v: 2, recs };   // P1-1: version stamp so future builds can refuse cleanly
+}
+
+function parseSave(recs) {
+  // P1-1: legacy bare-array saves convert deterministically; newer versions refuse;
+  // malformed payloads degrade to zero fields instead of throwing.
+  if (recs && !Array.isArray(recs) && typeof recs.v === "number" && recs.v > 2) return { __future: true };
+  const list = Array.isArray(recs) ? recs : (recs && Array.isArray(recs.recs) ? recs.recs : null);
+  if (!list) return { __bad: true };
+  const out = { y: 0, m: 0, w: 0, money: 0, popularity: 0, villagePoints: 0, eventsHeld: 0, rank: 0, villageName: "" };
+  let name = [];
+  for (const r of list) {
+    if (!r || typeof r.type !== "number") continue;
+    const p = Array.isArray(r.payload) ? r.payload.map((n) => (typeof n === "number" ? n | 0 : 0)) : [];
+    if (r.type === 0x33) { out.y = p[0]; out.m = p[1]; out.w = p[2]; }
+    else if (r.type === 0x36) { out.money = p[0] | (p[1] << 8); }
+    else if (r.type === 0x22) { out.popularity = p[0] | (p[1] << 8); }
+    else if (r.type === 0x30) { out.villagePoints = p[0]; out.eventsHeld = p[1]; }
+    else if (r.type === 0x32) { out.rank = p[0] | (p[1] << 8); }
+    else if (r.type === 0x2B) { name = name.concat(p); }
+  }
+  out.villageName = new TextDecoder().decode(new Uint8Array(name)).replace(/\0+$/, "");
+  return out;
+}
+
+function apply(state, input, _tape = []) {
+  const s = structuredClone(state);
+  // an expedition launched earlier resolves on the next click of any kind (q1: the
+  // week/income/visitor jump appeared with the click that followed the side-menu open)
+  if (s.expeditionPending) {
+    s.expeditionPending = false;
+    s.w += 3;
+    if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } if (s.w > 4) { s.w = 1; s.m += 1; } }
+    s.money += 1620;
+    s.villagePoints += 9;
+    s.dlg = 2;
+    s.dlgSpeaker = "마을협회 대신";
+    s.side = false;
+  }
+  switch (input.type) {
+    case "openMenu":
+      // recorded: a message box closes first and the side menu opens (side-gift);
+      // a pending dialogue queue opens the roster instead (t0->t1); else side menu (m1/m3)
+      if (s.msgBox) { s.msgBox = false; s.side = true; }
+      else if (s.dlg) { s.panel = "roster"; s.menuOpen = false; s.dlg = 0; }
+      else { s.side = true; }
+      break;
+    case "closePanel":
+      s.panel = null;
+      s.menuOpen = false;
+      s.placeMode = false;
+      s.sel = -1;                    // G1: a cancelled placement leaves no residual highlight
+      if (s.eventPhase === "result") s.eventPhase = "idle";   // P1: ESC/back close leaves no locked modal
+      break;
+    case "enterPlace":
+      // recorded (b14->b15): with a priced row selected, a drag/hold/double-click on the
+      // map leaves the panel and enters placement mode (blue tile cursor + prompt line)
+      if ((s.menuOpen || s.panel === "facilities") && s.sel >= 0) { s.placeMode = true; s.menuOpen = false; }
+      break;
+    case "exitPlace":
+      // recorded (c4->d1): leaving placement commits the laid tiles, rolls the week
+      // (4주 -> 5월 1주) and adds 7 visitors (10 -> 17); money untouched
+      if (s.placeMode) {
+        s.placeMode = false;
+        s.roadsPlaced = true;
+        s.w += 1;
+        if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+        s.villagePoints += 7;
+      }
+      break;
+    case "openRank":
+      // recorded (q4): 관리 opens the village rank-up panel (마을 랭크업)
+      s.panel = "rank";
+      s.side = false;
+      break;
+    case "clickMarker":
+      // recorded (v0->v1): clicking the villager / exclamation marker in the town
+      // opens the same rank-up panel (the event access point)
+      if (s.panel !== "rank") { s.panel = "rank"; s.side = false; }
+      break;
+    case "clickSub":
+      // recorded (b4/side-gift): the 선물하기 submenu hands over to the roster, prompt line up
+      if (s.subMenu === "gift") { s.subMenu = null; s.panel = "roster"; s.dlg = 1; s.side = false; }
+      break;
+    case "checkRank":
+      // port-derived (unrecorded roll): the rank advances once every listed condition holds
+      if (s.popularity >= 300 && s.monthlyIncome >= 5000 && s.eventsHeld >= 2 && s.bakeryBuilt) {
+        s.rank += 1;
+        s.eventsHeld = 0;
+      }
+      break;
+    case "closeMsg":
+      s.msgBox = false;
+      break;
+    case "openQuest":
+      // port-derived (original: the cave mound entered the quest map in an earlier lineage)
+      if (s.screen === "town") { s.questScreen = "quest"; s.side = false; }
+      break;
+    case "questCancel":
+      if (s.questScreen) { s.questScreen = null; s.questSel = -1; }
+      break;
+    case "openShop":
+      // port-derived: the quest map's 전환 button opens the shop view
+      if (s.questScreen === "quest") { s.questScreen = "shop"; }
+      break;
+    case "questConfirm": {
+      // port-derived: the quest launch costs 20 points and drops a combat result
+      if (s.questScreen === "quest" && s.villagePoints >= 20) {
+        s.villagePoints -= 20;
+        s.combatResult = { outcome: "win", loot: 3 };
+      }
+      break;
+    }
+    case "resolveCombat":
+      // port-derived: loot pays once; a second resolve is a no-op
+      if (s.combatResult) { s.money += s.combatResult.loot * 100; s.combatResult = null; }
+      break;
+    case "closeResult":
+      s.combatResult = null;
+      break;
+    case "buyItem": {
+      // port-derived: stock + funds guarded purchase at fixture prices
+      const items = ["bread", "potion"];
+      const prices = { bread: 100, potion: 250 };
+      const k = items[s.questSel];
+      if (s.questScreen === "shop" && k && s.shopStock[k] > 0 && s.money >= prices[k]) {
+        s.shopStock[k] -= 1; s.money -= prices[k];
+      }
+      break;
+    }
+    case "selectShopRow":
+      if (s.questScreen === "shop" && input.i >= 0 && input.i < 2) s.questSel = input.i;
+      break;
+    case "checkEnding":
+      // port-derived boundary rule: year>=2 near, year>=3 ending
+      s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");
+      break;
+    case "toggleSound":
+      // G3: one flag drives both the SE gate and the UI label; BGM stays independent
+      s.soundOn = !s.soundOn;
+      break;
+    case "toggleBgm":
+      s.bgmOn = !s.bgmOn;
+      break;
+    case "confirmOverwrite":
+      // port-derived tail after the warning: confirm opens the new-game setup over the slot
+      if (s.overWarn) { s.overWarn = false; s.setupOpen = true; }
+      break;
+    case "cancelOverwrite":
+      if (s.overWarn) { s.overWarn = false; }
+      break;
+    case "setName":
+      // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
+      // port name contract (G2): 24 UTF-8 bytes, byte-cut — at 3 bytes per Hangul glyph
+      // that is 8 whole glyphs; the exact original glyph count stays unconfirmed
+      if (typeof input.v === "string") {
+        const cut = new TextEncoder().encode(input.v).slice(0, 24);   // byte-cut, not code-unit cut
+        s.villageName = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
+      }
+      break;
+    case "saveSlot":
+      // recorded (x0/y1): the in-game save writes the AUTO slot metadata shown on the slot screen
+      if (s.slots.length === 0) s.slots.push({ auto: true, name: s.villageName, date: "1년 1월 1주", money: s.money });
+      // P0-1: the manual save lands on its OWN card; the AUTO card keeps the older auto-save.
+      // Empty list: the created card IS the save card (recorded save-slot trace: auto:true at index 0).
+      if (s.slots.length === 0) s.slots.push({ auto: true, name: s.villageName, date: "1년 1월 1주", money: s.money });
+      const idx = s.slots.length >= 2 ? 1 : 0;
+      s.slots[idx] = { auto: idx === 0, name: s.villageName, date: `${s.y}년 ${s.m}월 ${s.w}주`, money: s.money };
+      s.msgBox = true;
+      break;
+    case "clickTitle":
+      // recorded (y1): clicking the title opens the save-slot load screen
+      if (s.screen === "title") s.screen = "slots";
+      break;
+    case "slotPage":
+      // recorded (y1): 세이브 슬롯 1/2 header pages through slot sets
+      if (s.screen === "slots") s.slotPage = (s.slotPage + (input.d || 1)) % 2;
+      break;
+    case "clickSlot":
+      // recorded (y2): clicking a slot card opens the continue/new/delete menu
+      if (s.screen === "slots" && input.i >= 0 && input.i < s.slots.length) s.contextSlot = input.i;
+      break;
+    case "clickContext":
+      // recorded (y2): 이어하기 loads, 처음부터 starts fresh, 삭제하기 removes the slot
+      if (s.contextSlot >= 0) {
+        const kind = input.kind;
+        if (kind === "delete") { s.slots.splice(s.contextSlot, 1); s.contextSlot = -1; }
+        else if (kind === "continue") {
+          // recorded (resume-boot): 이어하기 resumes the boot-loaded town; the cards are display metadata only
+          // entering the town from boot leaves the panels closed (t1/v0 town view is clean)
+          s.screen = "town"; s.contextSlot = -1;
+          s.menuOpen = false; s.panel = null; s.side = false; s.subMenu = null;
+        } else if (kind === "new") {
+          // P1-1: an occupied card warns first (port-derived); the empty slot goes straight to setup
+          const card = s.slots[s.contextSlot];
+          if (card && card.date) { s.overWarn = true; }
+          else { s.setupOpen = true; s.contextSlot = -1; }
+        }
+      }
+      break;
+    case "clickEventOpen":
+      // recorded (f3->g2): the 이벤트 개최 row first plays the tutorial dialog
+      if (s.sideSel === 2 && s.dlg === 0) { s.dlg = 1; s.dlgSpeaker = "촌장님 딸"; }
+      break;
+    case "clickEventList":
+      // recorded (g4): picking the cleaning row opens the confirm box
+      if (s.eventMenuOpen) { s.eventConfirm = true; }
+      break;
+    case "holdEvent":
+      // port-derived tail: the confirm click was unresponsive in this session,
+      // so the held-state delta (count +1, points -20) is asserted, not recorded
+      if (s.eventConfirm) {
+        s.eventConfirm = false; s.eventMenuOpen = false;
+        // recorded (k1): points are spent at launch (26 -> 6); the hosted count did NOT
+        // move (k6: 이벤트 개최 횟수 0/2 after the run), so eventsHeld stays untouched
+        s.eventPhase = "run";
+        s.villagePoints = Math.max(0, s.villagePoints - 20);
+      }
+      break;
+    case "clickEmptySlot":
+      // recorded (z2): the 빈 슬롯 row on slot page 2 opens the new-game form
+      if (s.screen === "slots" && s.slotPage === 1) { s.setupOpen = true; s.contextSlot = -1; }
+      break;
+    case "startGame":
+      // recorded (z2->): 게임 스타트 leaves the form and starts a fresh town
+      if (s.setupOpen) {
+        s.setupOpen = false; s.screen = "town";
+        s.menuOpen = false; s.panel = null; s.side = false; s.subMenu = null;
+      }
+      break;
+    case "cycleGender":
+      if (s.setupOpen) s.gender = s.gender === "남" ? "여" : "남";
+      break;
+    case "backTitle":
+      if (s.screen === "slots" || s.screen === "town") { s.screen = "title"; s.contextSlot = -1; }
+      break;
+    case "openRoster":
+      // recorded (t1): the list view 모험가 리스트 1/3 with 이름/장비 columns
+      s.panel = "roster";
+      s.menuOpen = false;
+      break;
+    case "rosterPage":
+      if (s.panel === "roster") s.rosterPage = ((s.rosterPage - 1 + input.dir) % 3 + 3) % 3 + 1;
+      break;
+    case "pickAdventurer":
+      // recorded (t2): picking a row closes the list and opens the gift-selection dialog;
+      // the chosen adventurer then departs (g-series overworld view = expedition in progress)
+      if (s.panel === "roster" && input.i >= 0 && input.i < 3) {
+        s.advSel = input.i;
+        s.panel = null;
+        s.dlg = (s.dlg || 0) + 1;
+      }
+      break;
+    case "openBuild":
+      s.menuOpen = true;
+      s.panel = "facilities";
+      break;
+    case "clickMap":
+      // recorded: clicking the map while the side menu is open closes it (m2)
+      s.side = false;
+      s.subMenu = null;
+      break;
+    case "clickSide":
+      if (s.side) {
+        if (s.subMenu) { s.subMenu = null; s.sideSel = input.i; }  // row click with submenu open: submenu closes (f2)
+        else if (input.i === 1) { s.subMenu = "gift"; s.sideSel = -1; }   // 모험 pops 선물하기 (b3/side-build/side-gift)
+        else if (input.i === 0) { s.menuOpen = true; s.panel = "facilities"; }  // 건설 opens the priced facility panel (b10)
+        else if (input.i === 2) {
+          // recorded both ways: with a dialog pending 관리 opens the rank panel (q4),
+          // without one it opens the 이벤트 개최 submenu (f3)
+          if (s.dlg > 0) { s.side = false; s.panel = "rank"; }
+          else { s.sideSel = 2; }   // highlight 관리 + expose the 이벤트 개최 row (f3)
+        }
+        else if (input.i === 4) { s.sideSel = -1; s.side = false; }  // 시스템: closes, nothing else (side-system)
+        else { s.sideSel = -1; s.side = false; if (input.i === 3) s.dlg = 1; }  // direct row click acts, closes menu, clears highlight (g2/h1)
+      }
+      break;
+    case "closeMenu":
+      s.menuOpen = false;
+      s.sel = -1;
+      s.panel = null;
+      break;
+    case "setTab":
+      if (s.menuOpen) { s.tab = input.i; s.sel = -1; }
+      break;
+    case "clickRow":
+      // recorded: hovering/clicking a priced row only highlights it (rec1), money untouched
+      if (s.menuOpen && input.i >= 0 && input.i < s.facilities.length) s.sel = input.i;
+      break;
+    case "confirmBuild": {
+      const f = s.facilities[s.sel];
+      if (f && !f.built && s.money >= f.price) { s.money -= f.price; f.built = true; }
+      break;
+    }
+    case "advanceWeek":
+      s.w += 1;
+      if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+      break;
+    case "loadRec": {
+      const o = parseSave(input.recs || []);
+      s.y = o.y; s.m = o.m; s.w = o.w; s.money = o.money;
+      s.popularity = o.popularity; s.villagePoints = o.villagePoints;
+      s.eventsHeld = o.eventsHeld; s.rank = o.rank;
+      if (o.villageName) s.villageName = o.villageName;
+      break;
+    }
+
+    case "clickDialog":
+      if (s.eventPhase === "run") { s.eventPhase = "result"; s.popularity += 10; break; }   // recorded (k3)
+      if (s.eventPhase === "result") { s.eventPhase = "idle"; break; }
+      // recorded: a click on the 대화창 advances the message queue (g0 msg -> g1 msg), never closes it early
+      if (s.dlg === 1 && s.advSel >= 0) { s.panel = "gift"; s.dlg = 0; }
+      else if (s.sideSel === 2 && s.dlg === 1) { s.eventMenuOpen = true; s.side = false; s.dlg = 0; s.sideSel = -1; }
+      else if (s.panel === "gift") { s.panel = null; s.expeditionPending = true; }  // leaving the gift panel sends the adventurer out (g-series)
+      else s.dlg = s.dlg === 0 ? 0 : (s.dlg + 1 > (s.dlgMax ?? 2) ? 0 : s.dlg + 1);
+      break;
+    case "elapsed":
+      s.weather = s.weather === "clear" ? "rain" : "clear";
+      // recorded: one elapsed window rolled week 2->3 and paid 1,400 G shop income (f3->g2)
+      s.w += 1
+      if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } }
+      s.money += s.income ?? 1400
+      break;
+    case "clickSub":
+      // recorded: clicking the popped-out 선물하기 button opens its dialog and closes the side menu (h3)
+      if (s.subMenu) { s.subMenu = null; s.side = false; s.dlg = 1; }
+      break;
+    case "save":
+    case "idle":
+    default:
+      break; // recorded idle captures show no state change
+  }
+  return s;
+}
+return { initialState, snapshot, serializeSave, parseSave, apply };
+})();
+const __mod0 = (() => {
+// Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
+const { initialState, snapshot, apply, serializeSave, parseSave } = __mod1;
+const cv = document.getElementById("cv");
+cv.tabIndex = 0;                                    // ㉡ focusable canvas
+cv.setAttribute("aria-label", "던전마을 웹 리빌드 캔버스");
+const ctx = cv.getContext("2d");
+ctx.textBaseline = "top";
+
+window.addEventListener("error", (e) => { window.__err = String(e.message); });
+window.__screen = () => state.screen;
+window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: state.side, panel: state.panel, sel: state.sel, placeMode: state.placeMode, contextSlot: state.contextSlot, sideSel: state.sideSel, dlg: state.dlg });
+window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
+window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
+window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
+function readKey(k) {   // P0-1: a corrupt payload reads as a marker, never as a throw
+  try { const r = localStorage.getItem(k); return r == null ? null : JSON.parse(r); } catch (e) { return { __corrupt: true }; }
+}
+let state = (() => {
+  let st = null, notice = null;
+  const raw = readKey("dv-save");
+  const rec = readKey("dv-save-rec");
+  const futureRaw = raw && !raw.__corrupt && typeof raw.v === "number" && raw.v > 2;
+  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town" };   // P0-1: primary copy wins
+  if (futureRaw) notice = "future";                                      // P1-1: refuse, keep original bytes
+  if (!st && rec && !rec.__corrupt) {                                   // P0-1: recover from the backup
+    const p = parseSave(rec);
+    if (p && p.__future) notice = notice || "future";                    // P1-1: refuse, keep original bytes
+    else if (p && !p.__bad) { st = { ...initialState(), ...p, screen: "town" }; notice = futureRaw ? "future" : raw ? "recovered" : null; }
+    else notice = notice || "both";
+  }
+  if (!st) { st = initialState(); notice = notice || (raw || rec ? "both" : null); }   // no auto-overwrite of the bad bytes
+  st.recoverNotice = notice;
+  // the AUTO card mirrors the latest auto-save = the boot-loaded town (original card semantics)
+  if (!Array.isArray(st.slots) || st.slots.length === 0) st.slots = initialState().slots;
+  st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
+  st.soundOn = localStorage.getItem("dv-sound") !== "0";   // G3: persisted flag seeds state at boot
+  if (typeof st.soundOn !== "boolean") st.soundOn = true;
+  return st;
+})();
+
+// the 69-tex dump is one castle/sun emblem in size + watermark variants (vision-mapped);
+// clean (no DEMO/LWY3/forAU/得) picks only
+const TEX = [
+  { src: "assets/tex/128_5_128x128.png", w: 128, h: 128 },    // row/gift icon
+  { src: "assets/tex/512_35_512x512.png", w: 512, h: 512 },   // HUD emblem
+  { src: "assets/tex/16_73_16x16.png", w: 16, h: 16 },        // portrait fallback
+];
+const imgs = TEX.map((t) => { const i = new Image(); i.src = t.src; return i; });
+let se = null;
+try { se = new Audio("assets/audio/se_09.wav"); } catch (e) { /* optional */ }
+
+// audio wiring (port-derived mapping: which SE fires on which gesture was never recorded;
+// the 26 wav dump names carry the themes: title/main BGM, yorokobi = commit cheer)
+const SE_MAP = { click: "se_00", commit: "kairoquest_yorokobishort", save: "se_07", marker: "se_01" };
+const BGM = { title: "kairoquest_title.wav", town: "kairoquest_main.wav" };
+window.__se = null; window.__bgm = null;
+let bgmAud = null;
+function playSe(key) {
+  if (!state.soundOn) return;                          // G3: single flag drives SE gating
+  const f = SE_MAP[key]; if (!f) return;
+  window.__se = key;
+  try { const a = new Audio(`assets/audio/${f}.wav`); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
+}
+function setBgm(screen) {
+  if (!state.soundOn || !state.bgmOn) return;          // G3: BGM independently gated
+  const f = BGM[screen === "title" || screen === "slots" ? "title" : "town"];
+  if (!f || (bgmAud && bgmAud.src.endsWith(f))) return;
+  window.__bgm = f;
+  bgmAud = new Audio(`assets/audio/${f}`);
+  bgmAud.loop = true; bgmAud.volume = 0.35;
+  bgmAud.play().catch(() => {});
+}
+
+// hit rectangles, rebuilt every draw
+const hits = [];
+const __texts = [];                       // G4-④: per-frame drawn text, for display-vs-state proofs
+const __origFill = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { __texts.push(String(t)); return __origFill.call(this, t, x, y); };
+window.__texts = () => __texts.slice();
+function button(x, y, w, h, label, action) {
+  hits.push({ x, y, w, h, action });
+  ctx.fillStyle = "#c8c8c8";
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "#8a8a8a";
+  ctx.fillRect(x, y + h - 4, w, 4);
+  ctx.fillRect(x + w - 4, y, 4, h);
+  ctx.fillStyle = "#303030";
+  ctx.font = "20px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(label, x + w / 2, y + h / 2 - 10);
+  ctx.textAlign = "left";
+}
+
+function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+
+function drawTown(s) {
+  // ground + fence + path + decor (procedural stand-ins; original town sprites live in image.bytes, codec unresolved)
+  px(0, 0, 1280, 720, "#7ec850");
+  px(0, 0, 1280, 26, "#e07030");                       // top banner
+  px(0, 694, 1280, 26, "#e07030");                     // bottom banner
+  for (let x = 40; x < 1240; x += 24) { px(x, 60, 8, 26, "#b5854a"); px(x, 634, 8, 26, "#b5854a"); }
+  px(40, 66, 1200, 6, "#b5854a"); px(40, 640, 1200, 6, "#b5854a");
+  // path
+  px(120, 560, 900, 40, "#d8b070"); px(600, 300, 60, 300, "#d8b070");
+  // pines
+  for (const [x, y] of [[90, 120], [150, 170], [60, 220], [210, 130]]) {
+    px(x + 14, y + 40, 10, 26, "#7a5230");
+    px(x, y + 10, 38, 34, "#2e7d32"); px(x + 6, y - 8, 26, 26, "#388e3c");
+  }
+  // boulders
+  px(180, 520, 44, 26, "#9e9e9e"); px(196, 508, 26, 16, "#bdbdbd");
+  // farmhouse
+  px(330, 300, 150, 90, "#c9a06a"); px(330, 270, 150, 34, "#8a6a40");
+  px(390, 262, 40, 14, "#4a90d9"); px(392, 340, 30, 50, "#c0392b");
+  px(500, 300, 12, 60, "#dddddd"); px(506, 288, 18, 12, "#eeeeee");
+  // construction site + plot
+  px(560, 300, 120, 80, "#a07848");
+  for (let x = 560; x < 680; x += 20) px(x, 300, 6, 80, "#7a5230");
+  px(600, 386, 70, 18, "#c0392b");
+  // shop (blue roof) — built facilities appear here
+  let bx = 640;
+  s.facilities.forEach((f, i) => {
+    if (!f.built) return;
+    px(bx, 430, 110, 70, "#e8d8b0"); px(bx, 404, 110, 30, "#3f76c1");
+    px(bx + 40, 396, 30, 12, "#f4c542"); px(bx + 44, 452, 26, 48, "#8a5a2a");
+    bx += 150;
+  });
+  // gates
+  px(1080, 320, 26, 90, "#b5854a"); px(1140, 320, 26, 90, "#b5854a");
+  px(1080, 314, 86, 10, "#8a6a40");
+  // phase-2 composition (e0/t1 captures): cave mound left, castle top-right,
+  // covered wagon right, villagers on the path, visible "!" marker post
+  ctx.fillStyle = "#6aa84f";
+  ctx.beginPath(); ctx.ellipse(180, 470, 150, 70, 0, Math.PI, 0); ctx.fill();
+  px(140, 430, 80, 44, "#4a3a2a"); px(156, 442, 48, 32, "#241c12");   // cave mouth
+  px(980, 90, 150, 120, "#e8d8b0"); px(980, 60, 150, 34, "#d2691e");   // castle keep + roof
+  px(1030, 30, 50, 34, "#d2691e"); px(1048, 6, 6, 26, "#8a6a40"); px(1054, 8, 26, 14, "#f4c542");
+  px(1010, 150, 24, 60, "#8a5a2a"); px(1080, 150, 24, 60, "#8a5a2a");
+  px(1150, 470, 110, 46, "#8a5a2a"); px(1146, 430, 118, 44, "#e8e0d0");  // covered wagon
+  px(1160, 512, 26, 26, "#5a4a2a"); px(1226, 512, 26, 26, "#5a4a2a");
+  for (const [x, y, c] of [[560, 545, "#c0392b"], [620, 548, "#3a6ea5"], [700, 545, "#7a9a4a"]]) {
+    px(x + 6, y, 12, 12, "#e8c8a0"); px(x, y + 12, 24, 22, c);        // villager sprites
+  }
+  px(596, 268, 8, 60, "#8a6a40");                                       // marker post
+  ctx.fillStyle = "#f4c542"; ctx.font = "bold 30px monospace";
+  ctx.fillText("!", 594, 258);
+  for (const [x, y] of [[300, 620], [420, 640], [760, 630], [900, 620]]) {
+    px(x, y, 6, 6, "#e05a9a"); px(x + 8, y - 4, 6, 6, "#f4c542"); px(x + 16, y, 6, 6, "#ffffff");
+  }
+  // built facility huts (state-driven)
+  (s.built || []).forEach((b, i) => {
+    if (!b) return;
+    const x = 240 + i * 120, y = 580;
+    px(x, y, 70, 46, "#a87f52"); px(x - 6, y - 18, 82, 20, "#7a4a2a");   // walls + roof
+    px(x + 28, y + 18, 16, 28, "#5a3a1a");                                // door
+  });
+}
+
+function drawHud(s) {
+  ctx.font = "22px monospace";
+  ctx.fillStyle = "#fff2cc";
+  if (imgs[1] && imgs[1].complete) ctx.drawImage(imgs[1], 4, 4, 40, 40);
+  px(50, 26, 230, 30, "#5a4a2a");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${s.y}년 ${s.m}월 ${s.w}주`, 58, 32);
+  px(1050, 26, 180, 30, "#f4e9c8");
+  ctx.fillStyle = "#5a4a2a";
+  ctx.fillText(`${s.money.toLocaleString()} G`, 1062, 32);
+  px(1150, 62, 80, 26, "#f4e9c8");
+  px(1156, 68, 14, 14, "#8a6a40");
+  ctx.fillStyle = "#5a4a2a";
+  ctx.fillText(String(s.villagePoints), 1176, 66);
+  // popularity gauge
+  ctx.beginPath();
+  ctx.arc(1180, 640, 34, 0, Math.PI * 2);
+  ctx.fillStyle = "#f4e9c8"; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(1180, 640, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.popularity / 100));
+  ctx.strokeStyle = "#e05a9a"; ctx.lineWidth = 8; ctx.stroke();
+  ctx.beginPath();                                                  // needle + tick ring
+  const ang = -Math.PI / 2 + Math.PI * 2 * (s.popularity / 100);
+  ctx.moveTo(1180, 640); ctx.lineTo(1180 + 22 * Math.cos(ang), 640 + 22 * Math.sin(ang));
+  ctx.strokeStyle = "#5a4a2a"; ctx.lineWidth = 3; ctx.stroke();
+  for (let k = 0; k <= 10; k++) {
+    const a = -Math.PI / 2 + Math.PI * 2 * (k / 10);
+    px(1180 + 30 * Math.cos(a) - 2, 640 + 30 * Math.sin(a) - 2, 4, 4, "#8a6a40");
+  }
+  ctx.fillStyle = "#5a4a2a";
+  ctx.font = "16px monospace";
+  ctx.fillText(`인기 ${s.popularity}`, 1146, 676);
+}
+
+function drawMenu(s) {
+  px(430, 90, 420, 520, "#f6fbe8");
+  px(430, 90, 420, 40, "#f4c542");
+  const tabs = ["설비", "일반", "음식"];
+  tabs.forEach((t, i) => {
+    const x = 440 + i * 130;
+    px(x, 96, 120, 28, i === s.tab ? "#ffe27a" : "#e8e0c0");
+    ctx.fillStyle = "#5a4a2a"; ctx.font = "18px monospace";
+    ctx.fillText(t, x + 8, 102);
+    if (i > 0) { px(x + 78, 92, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", x + 84, 94); }
+    hits.push({ x, y: 96, w: 120, h: 28, action: () => { state = apply(state, { type: "setTab", i }); } });
+  });
+  s.facilities.forEach((f, i) => {
+    const y = 150 + i * 100;
+    if (s.sel === i) px(450, y, 380, 84, "#ffd9a0");
+    if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 460, y + 6, 72, 72);
+    else px(460, y + 6, 72, 72, "#b0c4de");
+    ctx.fillStyle = "#303030"; ctx.font = "18px monospace";
+    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기" };
+    ctx.fillText(names[f.key] ?? f.key, 546, y + 22);
+    ctx.fillText(f.built ? "지음" : `${f.price} G`, 700, y + 48);
+    hits.push({ x: 450, y, w: 380, h: 84, action: () => { state = apply(state, { type: "clickRow", i }); if (se) { se.currentTime = 0; se.play().catch(() => {}); } } });
+  });
+  for (let i = s.facilities.length; i < 5; i++) {
+    const y = 150 + i * 100;
+    ctx.fillStyle = "#9aa08a"; ctx.font = "18px monospace";
+    ctx.fillText("---", 610, y + 30);
+  }
+  // b11 stats box (labels clipped in-frame; read as 수입/경비/총계)
+  px(60, 150, 150, 130, "#f6f2e8");
+  ctx.fillStyle = "#b03030"; ctx.font = "15px monospace";
+  ctx.fillText("수입 1,580 G", 68, 172);
+  ctx.fillText("경비 2,320 G", 68, 202);
+  ctx.fillText("총계   740 G", 68, 232);
+  button(560, 560, 160, 36, "건설", () => { state = apply(state, { type: "confirmBuild" }); });
+  button(960, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closeMenu" }); });
+  button(60, 660, 120, 40, "정보", () => {});
+}
+
+let DIALOG_LINES = [
+  "새로운 시설이 완성되어 마을의 인기가 올라갔습니다!!",
+  "인기가 높을수록 많은 모험가가 찾게 됩니다. 앞으로의 발전이 기대네요.",
+  "앗, 마을 입구에 모험가가 찾아왔습니다!!",
+  "모험가는 마을의 상점에서 전투 준비를 하고 몬스터 퇴치에 나섭니다.",
+  "몬스터를 많이 잡을수록 마을발전이 빨라집니다.",
+  "여기에선 모험가에게 선물을 줄 수 있습니다.",
+  "상점이 많을수록 마을의 인기가 올라갑니다.",
+  "이 조건을 채우면 마을 랭크가 올라가고 칭호를 얻을 수 있는듯하네요.",
+];
+
+// real UI text from the live-process corpus (2,088 lines); embedded lines are the fallback
+fetch("assets/strings-from-memory.txt")
+  .then((r) => r.text())
+  .then((txt) => {
+    const lines = txt.split("\n").map((s) => s.trim()).filter((s) => s.length >= 8);
+    if (lines.length > 50) { DIALOG_LINES = lines; cv.dataset.corpus = String(lines.length); console.log("corpus loaded", lines.length); }
+  })
+  .catch(() => console.log("corpus unavailable, using embedded lines"));
+
+const ADVENTURERS = ["전 논발", "금 강산", "이 풍작"];
+const ROSTER_LINES = [
+  "다음 화면에서 모험가에게 선물할 장비나 아이템을 고릅니다.",
+  "좋은 장비를 선물하여 강력한 모험가로 성장시킵시다!!",
+];
+
+const GIFT_ITEMS = [
+  { name: "철검", atk: 3, mag: 0 },
+  { name: "단검", atk: 1, mag: 0 },
+];
+
+function drawGift(s) {
+  px(300, 90, 680, 540, "#c9a06a");
+  px(316, 106, 648, 508, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("선물 1/5", 336, 116);
+  px(340, 150, 130, 40, "#f4c542");
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("무기", 372, 160);
+  ctx.fillText("가격", 840, 160);
+  GIFT_ITEMS.forEach((it, i) => {
+    const y = 200 + i * 70;
+    px(330, y, 620, 60, i === 0 ? "#ffd9a0" : "#e8dcc0");
+    if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 340, y + 8, 44, 44);
+    else px(340, y + 8, 44, 44, "#9aa8c0");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText(it.name, 400, y + 22);
+    px(820, y + 14, 60, 20, "#4a90d9");
+  });
+  ctx.fillStyle = "#b03030"; ctx.font = "15px monospace";
+  ctx.fillText(`공격 +${GIFT_ITEMS[0].atk}`, 480, 470);
+  ctx.fillStyle = "#3050b0"; ctx.font = "15px monospace";
+  ctx.fillText(`마법 +${GIFT_ITEMS[0].mag}`, 660, 470);
+  button(900, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawRoads(s) {
+  const n = s.roadsPlaced ? 6 : 0;   // boolean in state; tile count unmodelled
+  for (let i = 0; i < n; i++) {
+    px(430, 240 + i * 45, 40, 22, "#c8a06a");
+    px(430, 240 + i * 45, 40, 4, "#a87f52");            // kerb edge
+  }
+}
+
+function drawRank(s) {
+  px(330, 100, 620, 500, "#c9a06a");
+  px(346, 116, 588, 468, "#f6f2e8");
+  px(346, 116, 588, 36, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("마을 랭크업", 366, 126);
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("모험 마을", 366, 168);
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < s.rank ? "#4a90d9" : "#d8d0c0"; ctx.fillText("★", 500 + i * 26, 168); }
+  ctx.fillText(`★${s.rank} 의 랭크업 조건`, 366, 200);
+  const rows = [
+    ["마을 인기", `${window.__rankPopOverride ?? s.popularity} / 300`],
+    ["월간 수입", `${s.monthlyIncome.toLocaleString()}G / 5,000G`],
+    ["이벤트 개최 횟수", `${s.eventsHeld} / 2`],
+    ["빵 가게(을)를 건설", s.bakeryBuilt ? "✓" : ""],
+  ];
+  rows.forEach((r, i) => {
+    const y = 236 + i * 56;
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(r[0], 380, y);
+    ctx.fillText(r[1], 620, y);
+    const met = (i === 0 && s.popularity >= 300) || (i === 1 && s.monthlyIncome >= 5000) || (i === 2 && s.eventsHeld >= 2) || (i === 3 && s.bakeryBuilt);
+    ctx.fillStyle = met ? "#2a8a3a" : "#b03030"; ctx.fillText(met ? "✓" : "×", 880, y);
+  });
+  button(560, 540, 160, 40, "확인", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawTitle(s) {
+  ctx.fillStyle = "#8fd0f0"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#7ab55c"; ctx.fillRect(0, 430, cv.width, cv.height - 430);
+  ctx.textAlign = "center";
+  ctx.font = "bold 44px monospace"; ctx.fillStyle = "#e8b020";
+  ctx.fillText("Dungeon Village", cv.width / 2, 200);
+  ctx.font = "14px monospace"; ctx.fillStyle = "#fff";
+  ctx.fillText("©KAIROSOFT", 120, cv.height - 60);
+  ctx.fillText("ver 2.56", cv.width - 120, cv.height - 60);
+  ctx.textAlign = "left";
+  hits.push({ x: 0, y: 0, w: cv.width, h: cv.height, action: () => { state = apply(state, { type: "clickTitle" }); } });
+}
+
+function drawSlots(s) {
+  ctx.fillStyle = "#8fd0f0"; ctx.fillRect(0, 0, cv.width, cv.height);
+  px(300, 90, 680, 520, "#c9a06a");
+  px(316, 106, 648, 488, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText(`세이브 슬롯 ${s.slotPage + 1}/2`, 420, 116);
+  ctx.fillStyle = "#3a6ea5"; ctx.font = "15px monospace";
+  ctx.fillText("세이브 데이터를 로드", 480, 156);
+  if (s.slotPage === 1) {
+    px(340, 180, 580, 96, "#d8d4cc");
+    px(352, 192, 64, 64, "#a09888");
+    ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.fillText("AUTO", 360, 228);
+    ctx.fillStyle = "#605848"; ctx.font = "15px monospace";
+    ctx.fillText("중단 데이터 없음", 440, 226);
+    px(340, 290, 580, 96, "#ffffff");
+    px(352, 302, 64, 64, "#3a6ea5");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText("빈 슬롯", 440, 336);
+    hits.push({ x: 340, y: 290, w: 580, h: 96, action: () => { state = apply(state, { type: "clickEmptySlot" }); } });
+  }
+  if (s.slotPage === 0) s.slots.forEach((sl, i) => {
+    const y = 180 + i * 110;
+    px(340, y, 580, 96, "#ffffff");
+    px(352, y + 12, 64, 64, sl.auto ? "#b03030" : "#3a6ea5");
+    if (sl.auto) { ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.fillText("AUTO", 360, y + 48); }
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(sl.name, 440, y + 40);
+    ctx.font = "12px monospace";
+    ctx.fillText(sl.date, 440, y + 66);
+    ctx.fillText(`${sl.money.toLocaleString()} G`, 780, y + 66);
+    if (s.contextSlot === i) px(430, y + 20, 300, 30, "#cfd8f0");
+    hits.push({ x: 340, y: y, w: 580, h: 96, action: () => { state = apply(state, { type: "clickSlot", i: i }); } });
+  });
+  ctx.fillStyle = "#808080"; ctx.font = "12px monospace";
+  ctx.fillText("데이터를 선택하여 주십시오", 470, 420);
+  if (s.contextSlot >= 0) {
+    px(700, 200, 180, 150, "#c9a06a");
+    ["이어하기", "처음부터", "삭제하기"].forEach((label, i) => {
+      px(710, 210 + i * 44, 160, 36, "#f6f2e8");
+      ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+      ctx.fillText(label, 740, 222 + i * 44);
+      hits.push({ x: 710, y: 210 + i * 44, w: 160, h: 36, action: () => { state = apply(state, { type: "clickContext", kind: ["continue", "new", "delete"][i] }); } });
+    });
+  }
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
+  hits.push({ x: 320, y: 100, w: 40, h: 30, action: () => { state = apply(state, { type: "slotPage", d: -1 }); } });
+  hits.push({ x: 920, y: 100, w: 40, h: 30, action: () => { state = apply(state, { type: "slotPage", d: 1 }); } });
+}
+
+function drawNewGame(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("처음부터", 366, 144);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을 이름", 380, 210);
+  px(560, 196, 260, 30, "#e8a020");
+  ctx.fillStyle = "#fff"; ctx.font = "15px monospace";
+  ctx.fillText(s.villageName, 570, 202);
+  hits.push({ x: 560, y: 196, w: 260, h: 30, action: () => openNameEdit() });   // P0 name edit anchor
+  ctx.fillStyle = "#303030";
+  ctx.fillText("모험가 이름", 380, 270);
+  ctx.fillText(s.heroName, 570, 270);
+  ctx.fillText("성별", 380, 330);
+  hits.push({ x: 400, y: 316, w: 40, h: 30, action: () => { state = apply(state, { type: "cycleGender" }); } });
+  ctx.fillText("◀", 408, 322);
+  ctx.fillText(s.gender, 570, 330);
+  hits.push({ x: 640, y: 316, w: 40, h: 30, action: () => { state = apply(state, { type: "cycleGender" }); } });
+  ctx.fillText("▶", 648, 322);
+  button(520, 480, 200, 40, "게임 스타트", () => { state = apply(state, { type: "startGame" }); });
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
+}
+
+function drawOverWarn(s) {
+  px(400, 260, 480, 200, "#c9a06a");
+  px(412, 272, 456, 176, "#f6f2e8");
+  px(412, 272, 456, 30, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "15px monospace";
+  ctx.fillText("덮어쓰기", 430, 280);
+  ctx.fillStyle = "#303030";
+  ctx.fillText("기존 세이브 데이터를 덮어씁니다", 430, 340);
+  button(440, 400, 140, 40, "확인", () => { state = apply(state, { type: "confirmOverwrite" }); });
+  button(620, 400, 140, 40, "취소", () => { state = apply(state, { type: "cancelOverwrite" }); });
+}
+
+function drawQuest(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("숲지 탐험", 366, 174);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText(`마을 포인트 ${s.villagePoints} (비용 20)`, 380, 240);
+  ctx.fillText("보물 유무 미확인 — port-derived 레이어", 380, 280);
+  button(380, 440, 180, 40, "공략한다", () => { state = apply(state, { type: "questConfirm" }); });
+  button(580, 440, 140, 40, "전환", () => { state = apply(state, { type: "openShop" }); });
+  button(760, 440, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });
+}
+function drawShop(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("상점 (전환)", 366, 174);
+  const items = [["bread", "빵", 100], ["potion", "물약", 250]];
+  items.forEach((it, i) => {
+    const y = 230 + i * 70;
+    px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : "#e8e0d0");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(`${it[1]} — ${it[2]} G`, 400, y + 28);
+    ctx.fillText(`재고 ${s.shopStock[it[0]]}`, 660, y + 28);
+    hits.push({ x: 380, y, w: 400, h: 44, action: () => { state = apply(state, { type: "selectShopRow", i }); state = apply(state, { type: "buyItem" }); } });
+  });
+  button(760, 500, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });
+}
+function drawCombatResult(s) {
+  px(330, 200, 620, 300, "#c9a06a");
+  px(346, 216, 588, 268, "#f6f2e8");
+  px(346, 216, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("전투 결과", 366, 224);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText(`${s.combatResult.outcome} — 전리품 ${s.combatResult.loot}`, 380, 300);
+  button(560, 420, 140, 40, "확인", () => { state = apply(state, { type: "resolveCombat" }); });
+}
+
+let optsOpen = false;                                        // P0' options panel (port-only settings)
+let opts = {};
+try { opts = JSON.parse(localStorage.getItem("dv-opt") || "{}"); } catch (e) { opts = {}; }
+const optSave = () => localStorage.setItem("dv-opt", JSON.stringify(opts));
+window.__opts = () => JSON.parse(JSON.stringify(opts));
+window.__optsOpen = () => optsOpen;
+function drawOptions(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("옵션", 366, 174);
+  const rows = [
+    ["소리", state.soundOn ? "ON" : "OFF"],
+    ["BGM", state.bgmOn ? "ON" : "OFF"],
+    ["속도", (opts.speed || 1) + "x"],
+  ];
+  rows.forEach((r, i) => {
+    const y = 230 + i * 70;
+    px(380, y, 300, 44, "#ffd9a0");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(r[0], 400, y + 28);
+    ctx.fillText(r[1], 600, y + 28);
+    hits.push({ x: 380, y, w: 300, h: 44, action: () => {
+      if (i === 0) { state = apply(state, { type: "toggleSound" }); localStorage.setItem("dv-sound", state.soundOn ? "1" : "0"); }
+      else if (i === 1) { state = apply(state, { type: "toggleBgm" }); }
+      else { opts.speed = ((opts.speed || 1) % 3) + 1; }
+      optSave(); playSe("marker");
+    } });
+  });
+  button(900, 560, 100, 36, "뒤로", () => { optsOpen = false; });
+}
+
+let nameEditEl = null, nameEditOpen = false;                 // P0 DOM name edit (web-native input)
+function nameEditRect() {
+  const r = cv.getBoundingClientRect();
+  const sx = r.width / 1280, sy = r.height / 720;
+  return { left: r.left + 560 * sx, top: r.top + 196 * sy, width: 260 * sx, height: 30 * sy };
+}
+function openNameEdit() {
+  if (!nameEditEl) {
+    nameEditEl = document.createElement("input");
+    nameEditEl.id = "nameEdit";
+    nameEditEl.style.cssText = "position:fixed;z-index:5;border:2px solid #8a6a40;background:#fff;font:15px monospace;padding:2px 6px;box-sizing:border-box;";
+    document.body.appendChild(nameEditEl);
+    nameEditEl.addEventListener("input", () => { state = apply(state, { type: "setName", v: nameEditEl.value }); });
+    nameEditEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") closeNameEdit(); });
+    nameEditEl.addEventListener("blur", () => closeNameEdit());
+  }
+  const rc = nameEditRect();
+  Object.assign(nameEditEl.style, { left: rc.left + "px", top: rc.top + "px", width: rc.width + "px", height: rc.height + "px" });
+  nameEditEl.value = state.villageName || "";
+  nameEditOpen = true;
+  nameEditEl.focus();
+}
+function closeNameEdit() {
+  nameEditOpen = false;
+  if (nameEditEl) nameEditEl.blur();
+}
+window.__nameEdit = () => { openNameEdit(); return nameEditEl.value; };
+window.__nameClose = () => closeNameEdit();
+window.__nameState = () => ({ open: nameEditOpen, value: state.villageName });
+
+function drawEventRun(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 174);
+  px(430, 190, 420, 160, "#8fd0f0");
+  px(430, 380, 420, 22, "#3a3a3a");
+  px(432, 382, 210, 18, "#4a9a3a");                       // progress bar, partly filled
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("청소 활동(을)를 실행 중", 470, 420);
+  hits.push({ x: 330, y: 150, w: 620, h: 380, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+function drawEventResult(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 174);
+  px(430, 190, 420, 150, "#8fd0f0");
+  px(380, 210, 30, 40, "#c0392b"); px(386, 200, 18, 14, "#e8c8a0");     // cheering sprites
+  px(850, 210, 30, 40, "#3a6ea5"); px(856, 200, 18, 14, "#e8c8a0");
+  px(430, 360, 420, 60, "#ffffff");
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을의 인기가 10 상승했습니다!", 450, 382);
+  ctx.fillStyle = "#8a6a40"; ctx.fillText("▼", 820, 408);
+  hits.push({ x: 330, y: 150, w: 620, h: 380, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+function drawEventMenu(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("이벤트 개최", 366, 144);
+  ["여름", "남용", "가격"].forEach((lab, i) => {
+    px(360 + i * 130, 186, 110, 34, i === 0 ? "#e8a020" : "#d8d0c0");
+    ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+    ctx.fillText(lab, 380 + i * 130, 196);
+  });
+  px(360, 236, 560, 60, "#ffd9a0");
+  ctx.fillStyle = "#303030"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 380, 258);
+  ctx.fillText("20", 860, 258);
+  hits.push({ x: 360, y: 236, w: 560, h: 60, action: () => { state = apply(state, { type: "clickEventList" }); } });
+  ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+  ctx.fillText("마을의 인기가 상승합니다", 430, 330);
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawEventConfirm(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 144);
+  px(430, 190, 420, 180, "#8fd0f0");
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을이 깨끗해지고 인기도 상승", 420, 400);
+  button(430, 440, 180, 40, "개최한다", () => { playSe("commit"); state = apply(state, { type: "holdEvent" }); });
+  button(640, 440, 200, 40, "개최하지 않는다", () => { state = apply(state, { type: "closePanel" }); });
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawPlacement(s) {
+  // b15–b19: panel closed, blue tile cursor, prompt bubble, resource counters top-left
+  px(30, 70, 26, 26, "#4a90d9"); ctx.fillStyle = "#fff"; ctx.font = "14px monospace"; ctx.fillText("1", 40, 80);
+  px(70, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 80, 80);
+  px(110, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 120, 80);
+  ctx.strokeStyle = "#39c5cf"; ctx.lineWidth = 3;
+  ctx.strokeRect(600, 300, 48, 24); ctx.strokeRect(612, 288, 24, 48);
+  px(400, 600, 480, 60, "#f6f2e8");
+  px(410, 606, 48, 48, "#f4c542");
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("어디부터 깔겠습니까", 470, 620);
+  button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
+}
+
+function drawRoster(s) {
+  px(300, 90, 680, 540, "#c9a06a");
+  px(316, 106, 648, 508, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText(`모험가 리스트 ${s.rosterPage}/3`, 336, 116);
+  px(880, 110, 26, 26, "#4a90d9"); px(910, 110, 26, 26, "#4a90d9");
+  ctx.fillStyle = "#ffffff"; ctx.font = "16px monospace";
+  ctx.fillText("◀", 886, 118); ctx.fillText("▶", 916, 118);
+  hits.push({ x: 880, y: 110, w: 26, h: 26, action: () => { state = apply(state, { type: "rosterPage", dir: -1 }); } });
+  hits.push({ x: 910, y: 110, w: 26, h: 26, action: () => { state = apply(state, { type: "rosterPage", dir: 1 }); } });
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "15px monospace";
+  ctx.fillText("이름", 340, 156); ctx.fillText("장비", 560, 156);
+  ADVENTURERS.forEach((name, i) => {
+    const y = 170 + i * 90;
+    const hot = s.advSel === i;
+    px(330, y, 620, 80, hot ? "#ffd9a0" : "#e8dcc0");
+    if (imgs[2] && imgs[2].complete) ctx.drawImage(imgs[2], 340, y + 8, 64, 64);
+    else px(340, y + 8, 64, 64, "#7a9a4a");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText(name, 420, y + 30);
+    for (let e = 0; e < 4; e++) px(420 + e * 34, y + 44, 28, 28, e === 0 ? "#9aa8c0" : "#d8d0c0");
+    hits.push({ x: 330, y, w: 620, h: 80, action: () => { state = apply(state, { type: "pickAdventurer", i }); } });
+  });
+  ctx.fillStyle = "#8a6a40"; ctx.font = "14px monospace";
+  ctx.fillText("모험가를 선택하여 주십시오", 340, 460);
+  button(900, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawSide(s) {
+  const rows = ["건설", "모험", "관리", "정보", "시스템"];
+  rows.forEach((label, i) => {
+    const y = 150 + i * 70;
+    const hot = s.sideSel === i || (i === 0 && s.subMenu === "gift");
+    px(60, y, 240, 60, hot ? "#ffd9a0" : "#c9a06a");
+    px(60, y + 56, 240, 4, "#8a6a40");
+    // per-row glyphs: hammer / sword / person / book / crossed tools
+    const gx = 74, gy = y + 16;
+    ctx.fillStyle = "#3a2a1a";
+    if (i === 0) { px(gx, gy, 22, 8, "#8a8a8a"); px(gx + 8, gy + 8, 7, 18, "#8a5a2a"); }
+    else if (i === 1) { px(gx + 4, gy - 6, 6, 26, "#b8b8c8"); px(gx - 2, gy + 8, 18, 6, "#8a6a40"); }
+    else if (i === 2) { px(gx + 6, gy - 6, 10, 10, "#e8c8a0"); px(gx + 2, gy + 6, 18, 16, "#3a6ea5"); }
+    else if (i === 3) { px(gx, gy, 10, 16, "#f6f2e8"); px(gx + 11, gy, 10, 16, "#f6f2e8"); px(gx + 9, gy, 3, 16, "#8a6a40"); }
+    else { px(gx, gy, 22, 6, "#8a8a8a"); px(gx + 8, gy - 6, 6, 22, "#8a8a8a"); }
+    ctx.font = "20px monospace";
+    ctx.fillText(label, 110, y + 20);
+    if (i === 0) { px(252, y + 4, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", 258, y + 6); }
+    hits.push({ x: 60, y, w: 240, h: 60, action: () => { state = apply(state, { type: "clickSide", i }); } });
+  });
+  if (s.sideSel === 2 && !s.subMenu) {
+    px(320, 260, 160, 50, "#f4c542");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText("이벤트 개최", 336, 276);
+    hits.push({ x: 320, y: 260, w: 160, h: 50, action: () => { state = apply(state, { type: "clickEventOpen" }); } });
+  }
+  if (s.subMenu === "gift") {
+    px(320, 220, 160, 50, "#f4c542");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "18px monospace";
+    ctx.fillText("선물하기", 340, 235);
+    hits.push({ x: 320, y: 220, w: 160, h: 50, action: () => { state = apply(state, { type: "clickSub" }); } });
+  }
+}
+
+function drawDialog(s) {
+  px(400, 210, 480, 370, "#f6f2e8");
+  px(400, 210, 480, 40, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("대화창", 420, 220);
+  px(416, 262, 448, 250, "#ffffff");
+  if (imgs[2] && imgs[2].complete) {
+    ctx.drawImage(imgs[2], 424, 270, 64, 64);           // speaker portrait (16x16 tex)
+    px(424, 338, 64, 20, "#e8dcc0");
+  }
+  ctx.fillStyle = "#303030"; ctx.font = "17px monospace";
+  const line = s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
+    ? ROSTER_LINES[(s.dlg - 1) % ROSTER_LINES.length]
+    : DIALOG_LINES[(s.dlg - 1) % DIALOG_LINES.length];
+  // naive wrap
+  let y = 276; let cur = "";
+  for (const ch of line) {
+    cur += ch;
+    if (cur.length >= 18) { ctx.fillText(cur, 500, y); y += 26; cur = ""; }
+  }
+  if (cur) { ctx.fillText(cur, 500, y); y += 26; }
+  ctx.fillStyle = "#8a6a40"; ctx.font = "15px monospace";
+  ctx.fillText(s.dlgSpeaker || "촌장님 딸", 424, 352);
+  px(820, 500, 40, 60, "#4a90d9"); px(828, 486, 24, 20, "#f4c542");
+  hits.push({ x: 400, y: 210, w: 480, h: 370, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
+window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
+window.__saveRec = () => serializeSave(state).recs.map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
+
+let zoom = 1;                                          // ㉚' touch/wheel zoom
+let loadUntil = 0, lastScreen = null;                  // ㉜ resume loading overlay
+window.__sound = () => state.soundOn;                  // G3: flag lives in state, mirrored to dv-sound
+function drawLoading() {
+  px(440, 300, 400, 120, "#4a90d9");
+  ctx.fillStyle = "#fff"; ctx.font = "18px monospace";
+  ctx.fillText("로딩 중", 560, 340);
+  px(480, 360, 320, 16, "#2a6a3a");
+  px(484, 363, 312 * ((performance.now() % 1200) / 1200), 10, "#5ad06a");
+}
+window.addEventListener("wheel", (e) => {
+  zoom = Math.min(3, Math.max(1, zoom + (e.deltaY < 0 ? 0.25 : -0.25)));
+  cv.style.transform = `scale(${zoom})`;
+  window.__zoom = zoom;
+}, { passive: true });
+window.__zoomHook = () => zoom;
+window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
+  document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
+  const modal = state.eventPhase !== "idle" || state.eventMenuOpen || state.overWarn || state.setupOpen || nameEditOpen;
+  if (e.key === " " || e.key === "Enter") { if (!modal) state = apply(state, { type: "clickDialog" }); }
+  else if (e.key === "Escape") { if (optsOpen) { optsOpen = false; } else { state = apply(state, { type: "closePanel" }); } }
+  else if (e.key >= "1" && e.key <= "5") { if (!modal) { if (!state.side) state = apply(state, { type: "openMenu" }); state = apply(state, { type: "clickSide", i: Number(e.key) - 1 }); } }
+});
+
+function drawSeason(s) {
+  const m = s.m;
+  const tint = m === 12 || m <= 2 ? [220, 235, 250] : m >= 9 ? [250, 220, 180] : m >= 6 ? [250, 245, 200] : [225, 245, 220];
+  ctx.fillStyle = `rgba(${tint[0]},${tint[1]},${tint[2]},0.22)`;
+  ctx.fillRect(0, 60, 1280, 600);
+  if (s.weather === "rain") {
+    ctx.strokeStyle = "rgba(90,120,170,0.5)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 97) % 1280, y = 80 + ((i * 173) % 560);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 16); ctx.stroke();
+    }
+  }
+  if (m === 12 || m <= 2) {
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    for (let i = 0; i < 40; i++) px((i * 131) % 1280, 90 + ((i * 211) % 540), 4, 4, "rgba(255,255,255,0.8)");
+  }
+}
+function draw() {
+  requestAnimationFrame(draw);
+  try {
+  hits.length = 0;
+  __texts.length = 0;
+  ctx.clearRect(0, 0, 1280, 720);
+  drawTown(state);
+  if (state.screen === "town") drawSeason(state);
+  drawHud(state);
+  const nowT = performance.now();                      // ㉜ loading overlay on screen transitions
+  if (state.screen === "town" && lastScreen !== "town") loadUntil = nowT + 1200;
+  lastScreen = state.screen;
+  if (nowT < loadUntil && state.screen === "town") drawLoading();
+  // clickMap sits UNDER the side rows so rows win the reverse-order hit test
+  if (state.side) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
+  if (state.side) drawSide(state);
+  if (state.dlg > 0) drawDialog(state);
+  drawRoads(state);
+  if (state.screen === "town" && !state.questScreen && !state.combatResult && !state.eventMenuOpen && state.eventPhase === "idle") {
+    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "openQuest" }); } });   // cave mound -> quest map (port-derived)
+  }
+  if (!state.panel && !state.placeMode && !state.menuOpen && !state.side) {
+    // villager / exclamation marker (v0): opens the rank-up panel
+    hits.push({ x: 570, y: 250, w: 80, h: 80, action: () => { playSe("marker"); state = apply(state, { type: "clickMarker" }); } });
+  }
+  if (state.screen === "title") { window.__dbg.title++; drawTitle(state); return; }
+  if (state.screen === "slots") {
+    window.__dbg.slots++;
+    if (state.setupOpen) drawNewGame(state);
+    else { drawSlots(state); if (state.overWarn) drawOverWarn(state); }
+    return;
+  }
+  window.__dbg.other++;
+  if (state.msgBox) {
+    px(440, 240, 400, 200, "#c9a06a");
+    px(452, 252, 376, 176, "#f6f2e8");
+    px(452, 252, 376, 30, "#8a6a40");
+    ctx.fillStyle = "#fff2cc"; ctx.font = "14px monospace";
+    ctx.fillText("메시지", 470, 258);
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText("게임 세이브 완료", 520, 310);
+    button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeMsg" }); });
+  }
+  if (state.overWarn) drawOverWarn(state);
+  if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }
+  if (state.recoverNotice) { ctx.fillStyle = "#3a6ea5"; ctx.font = "13px monospace"; ctx.fillText(state.recoverNotice === "future" ? "未来 버전 세이브 — 로드 거절(원본 보존)" : state.recoverNotice === "recovered" ? "손상본 대신 백업 세이브로 복구" : "세이브를 읽을 수 없음 — 새 마을로 시작", 420, 620); }
+  if (state.eventPhase === "run") drawEventRun(state);
+  else if (state.eventPhase === "result") drawEventResult(state);
+  if (state.combatResult) drawCombatResult(state);
+  if (state.questScreen === "quest") drawQuest(state);
+  else if (state.questScreen === "shop") drawShop(state);
+  if (state.eventConfirm) drawEventConfirm(state);
+  else if (state.eventMenuOpen) drawEventMenu(state);
+  if (state.panel === "rank") drawRank(state);
+  if (state.placeMode) drawPlacement(state);
+  if (state.panel === "roster") drawRoster(state);
+  if (state.panel === "gift") drawGift(state);
+  if (state.menuOpen) drawMenu(state);
+  else if (!state.side && !state.placeMode) {
+    button(60, 660, 120, 40, "세이브", () => {
+      playSe("save");
+      // P0-2: persist AFTER the card update; on any storage error restore the previous bytes
+      // and suppress the success box so a failed save never reads as a good one.
+      const s2 = apply(state, { type: "saveSlot" });
+      const persist = { ...s2, msgBox: false, saveFail: false, recoverNotice: null, overWarn: false };   // transient UI flags never persist
+      const snap = JSON.stringify(persist);
+      const recj = JSON.stringify(serializeSave(persist));
+      const prevS = localStorage.getItem("dv-save");
+      const prevR = localStorage.getItem("dv-save-rec");
+      let ok = true;
+      try { localStorage.setItem("dv-save", snap); } catch (e) { ok = false; }
+      try { localStorage.setItem("dv-save-rec", recj); } catch (e) { ok = false; }
+      if (!ok) {
+        // restore the previous generation exactly: absent keys go back to absent
+        try { prevS == null ? localStorage.removeItem("dv-save") : localStorage.setItem("dv-save", prevS); prevR == null ? localStorage.removeItem("dv-save-rec") : localStorage.setItem("dv-save-rec", prevR); } catch (e) { /* keep what we can */ }
+        s2.msgBox = false;
+        s2.saveFail = true;
+      } else {
+        s2.saveFail = false;   // G4: a successful retry clears the failure flag
+      }
+      state = s2;
+    });
+    button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
+    button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
+    button(450, 660, 120, 40, state.soundOn ? "소리 ON" : "소리 OFF", () => { state = apply(state, { type: "toggleSound" }); localStorage.setItem("dv-sound", state.soundOn ? "1" : "0"); playSe("marker"); });
+    button(620, 660, 120, 40, "옵션", () => { optsOpen = !optsOpen; });
+    if (optsOpen) drawOptions(state);
+  } else if (!state.placeMode) {
+    button(1130, 660, 120, 40, "메뉴", () => {});
+  }
+  } catch (e) { window.__dbg.drawerr = String(e && e.message || e); }
+}
+
+cv.addEventListener("pointerup", () => { activePointers = Math.max(0, activePointers - 1); });
+cv.addEventListener("dblclick", (e) => {   // G1: placement only inside the map rect
+  const r = cv.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * 1280;
+  const y = ((e.clientY - r.top) / r.height) * 720;
+  if (activePointers <= 1 && x >= 100 && x <= 1180 && y >= 120 && y <= 640) state = apply(state, { type: "enterPlace" });
+});
+let activePointers = 0;                                 // ㉦ multi-touch guard
+window.__ap = () => activePointers;
+cv.addEventListener("pointerdown", (ev) => {
+  activePointers++;
+  if (ev.isPrimary === false || activePointers > 1) return;   // pinch/second finger: no click
+  playSe("click"); setBgm(state.screen);
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * (1280 / r.width);
+  const y = (ev.clientY - r.top) * (720 / r.height);
+  for (let i = hits.length - 1; i >= 0; i--) {   // topmost (last pushed) wins
+    const h = hits[i];
+    if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { h.action(); break; }
+  }
+});
+
+draw();
+const PORT_BUILD = 1;   // bundler needs a bound import
+
+return { PORT_BUILD };
+})();
+const { PORT_BUILD } = __mod0;
+})();
+</script>
+</body>
+</html>

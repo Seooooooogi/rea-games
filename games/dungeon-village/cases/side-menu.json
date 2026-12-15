@@ -55,7 +55,11 @@
     "eventConfirm": false,
     "eventPhase": "idle"
   },
-  "tape": [],
+  "tape": [
+    0,
+    0,
+    0
+  ],
   "inputs": [
     {
       "type": "openMenu"

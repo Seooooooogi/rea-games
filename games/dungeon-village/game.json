@@ -1,15 +1,18 @@
 {
   "name": "dungeon-village",
-  "title": "dungeon-village",
+  "title": "Dungeon Village",
   "original": {
-    "repo": "Kairosoft Dungeon Village (Steam app 1859360, Windows IL2CPP build)",
+    "repo": "Kairosoft/DungeonVillage",
     "license": "proprietary",
     "path": "originals/dungeon-village"
   },
   "record": "record.mjs",
   "ports": {
     "web": {
-      "cmd": ["node", "ports/web/run.mjs"],
+      "cmd": [
+        "node",
+        "ports/web/run.mjs"
+      ],
       "play": "ports/web/index.html"
     }
   }

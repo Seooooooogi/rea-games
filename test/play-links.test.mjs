@@ -24,7 +24,7 @@ function pagesOf(game) {
 }
 
 // The element each page plays in (the one its pointer and touch listeners are on, or that holds them).
-const area = { "2048": "board", blocks: "court", bricks: "court", "canvas-bird": "wrap", "cruel-mines": "board", dino: "wrap", mines: "start-screen", paddles: "court", rocks: "court", snake: "court" };
+const area = { "2048": "board", blocks: "court", bricks: "court", "canvas-bird": "wrap", "cruel-mines": "board", dino: "wrap", "dungeon-village": "map", mines: "start-screen", paddles: "court", rocks: "court", snake: "court" }
 const played = listGames(root).filter((g) => loadGame(root, g).meta.ports.web?.play);
 
 test("every game with a play page is checked", () => {
