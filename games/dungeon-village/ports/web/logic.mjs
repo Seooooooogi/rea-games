@@ -478,6 +478,7 @@ export function apply(state, input, _tape = []) {
     }
     case "advanceWeek":
       s.w += 1;
+      if (s.plot > 0) s.plot += 1;   // R25: the plot digit grows with the week roll (4→5 across captures)
       if (s.w > 4) {
         s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; }
         s.newsMsg = true;   // R17: month roll publishes the newsletter (n11 capture: `모두의 모험통신 / 이 발행되었습니다`)
