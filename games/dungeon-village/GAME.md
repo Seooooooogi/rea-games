@@ -141,6 +141,8 @@ Plot-growth round (R25, original captures f20–f23 / g20–g22): the plot digit
 
 Level-up and placement-variant round (R27, original captures h20–h23): a third placement phrasing surfaces — `어디에 짓겠습니까` (h21, diamond + ⊘ + 회전/뒤로 over a 5,840 G wallet after another income tick) — beside the 지겠습니까/지었습니까 pair, and h23 shows the payoff of the placement chain: a built blue-roofed structure on the map carrying a floating **`Level Up`** label, with the shop interior still opening nowhere in the chain. The port adds a dormant `levelUp` state field that draws the world label over a unit sprite (i10 re-anchors h23's reading — the label floats over the farmer, not a facility), trigger unobserved so it stays off, keeping the three original phrasings documented in RE_NOTES while the port keeps its two-state switch.
 
+Food-tab round (R28, original captures j20–j22): with the placement exited and a ten-click dialogue drain, the construction panel finally opens on the 설비 tab (길 10 / 철거 0 / 입주모집 100 / 해바라기 200 / `---`, re-confirming the 설비 table) and the `음식` tab resolves to **찐빵 가게 400 G** (selected row) + **빵/뽕 가게 600 G** (NEW badge) + three `---` rows — HUD `1년 6월 1주 / 5,840 G / 22 / 인기 50`. The port's `facilitiesFood` now carries those two rows at the captured prices; in-browser proof: tab 2 lists 찐빵 가게/빵 가게/`---`×3 and confirming the selected row builds it for exactly 400 G (4,000→3,600).
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.

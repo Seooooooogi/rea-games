@@ -72,7 +72,10 @@ export function initialState() {
       { key: "armor", price: 1000, built: false },     // 방어구점 1,000 G (NEW) — tutorial build target
       { key: "flower", price: 500, built: false },     // 꽃 가게 500 G (NEW)
     ],
-    facilitiesFood: [],                                // 음식 tab: unobserved in the original → empty (`---`)
+    facilitiesFood: [                                // R28: 음식 tab, capture-confirmed j21
+      { key: "steamBunShop", price: 400, built: false },   // 찐빵 가게 400 G (selected row)
+      { key: "breadShop", price: 600, built: false },      // 빵/뽕 가게 600 G (NEW badge)
+    ],
   };
 }
 
