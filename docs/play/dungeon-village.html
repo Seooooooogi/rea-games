@@ -78,11 +78,18 @@ function initialState() {
     subMenu: null,             // popped-out submenu button id ("gift" = 선물하기)
     sideSel: -1,               // highlighted side-menu row (-1 none)
     facilities: [
-      { key: "road", price: 10, built: false },        // 길 10 G (b11, week-4 state)
+      { key: "road", price: 10, built: false },        // 길 10 G (b11, week-4 state) — capture-confirmed d1
       { key: "demolish", price: 0, built: false },     // 철거 0 G (b11)
-      { key: "recruit", price: 100, built: false },    // 입주모집 100 G (b11)
+      { key: "recruit", price: 100, built: false },    // 입주모집 100 G (b11) — built for 100 G on the f-chain
       { key: "sunflower", price: 200, built: false },  // 해바라기 200 G (b11)
     ],
+    facilitiesGen: [                                   // R15: 일반 tab, capture-confirmed h10/h11
+      { key: "inn", price: 1000, built: false },       // 여관 1,000 G
+      { key: "weapon", price: 1000, built: false },    // 무기점 1,000 G
+      { key: "armor", price: 1000, built: false },     // 방어구점 1,000 G (NEW) — tutorial build target
+      { key: "flower", price: 500, built: false },     // 꽃 가게 500 G (NEW)
+    ],
+    facilitiesFood: [],                                // 음식 tab: unobserved in the original → empty (`---`)
   };
 }
 
@@ -122,7 +129,7 @@ function snapshot(s) {
     side: s.side ?? false,
     subMenu: s.subMenu ?? null,
     sideSel: s.sideSel ?? -1,
-    built: (s.facilities ?? []).map((f) => f.built),
+    built: (s.facilities ?? []).map((f) => f.built),   // R15: builtGen stays OUT of the snapshot — trace contract is the recorded HUD field set
   };
 }
 
@@ -450,11 +457,13 @@ function apply(state, input, _tape = []) {
       break;
     case "clickRow":
       // recorded: hovering/clicking a priced row only highlights it (rec1), money untouched
-      if (s.menuOpen && input.i >= 0 && input.i < s.facilities.length) s.sel = input.i;
+      const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+      if (s.menuOpen && input.i >= 0 && input.i < list.length) s.sel = input.i;
       break;
     case "confirmBuild": {
-      const f = s.facilities[s.sel];
-      if (f && !f.built && s.money >= f.price) { s.money -= f.price; f.built = true; }
+      const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+      const f = list[s.sel];
+      if (f && !f.built && s.money >= f.price) { s.money -= f.price; f.built = true; }   // R15: build pays from the active tab
       break;
     }
     case "advanceWeek":
@@ -710,18 +719,19 @@ function drawMenu(s) {
     if (i > 0) { px(x + 78, 92, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", x + 84, 94); }
     hits.push({ x, y: 96, w: 120, h: 28, action: () => { state = apply(state, { type: "setTab", i }); } });
   });
-  s.facilities.forEach((f, i) => {
+  const activeList = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;   // R15
+  activeList.forEach((f, i) => {
     const y = 150 + i * 100;
     if (s.sel === i) px(450, y, 380, 84, "#ffd9a0");
     if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 460, y + 6, 72, 72);
     else px(460, y + 6, 72, 72, "#b0c4de");
     ctx.fillStyle = "#303030"; ctx.font = "18px monospace";
-    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기" };
+    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기", inn: "여관", weapon: "무기점", armor: "방어구점", flower: "꽃 가게" };   // R15
     ctx.fillText(names[f.key] ?? f.key, 546, y + 22);
     ctx.fillText(f.built ? "지음" : `${f.price} G`, 700, y + 48);
     hits.push({ x: 450, y, w: 380, h: 84, action: () => { state = apply(state, { type: "clickRow", i }); if (se) { se.currentTime = 0; se.play().catch(() => {}); } } });
   });
-  for (let i = s.facilities.length; i < 5; i++) {
+  for (let i = activeList.length; i < 5; i++) {
     const y = 150 + i * 100;
     ctx.fillStyle = "#9aa08a"; ctx.font = "18px monospace";
     ctx.fillText("---", 610, y + 30);

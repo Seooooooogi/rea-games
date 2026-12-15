@@ -55,11 +55,18 @@ export function initialState() {
     subMenu: null,             // popped-out submenu button id ("gift" = 선물하기)
     sideSel: -1,               // highlighted side-menu row (-1 none)
     facilities: [
-      { key: "road", price: 10, built: false },        // 길 10 G (b11, week-4 state)
+      { key: "road", price: 10, built: false },        // 길 10 G (b11, week-4 state) — capture-confirmed d1
       { key: "demolish", price: 0, built: false },     // 철거 0 G (b11)
-      { key: "recruit", price: 100, built: false },    // 입주모집 100 G (b11)
+      { key: "recruit", price: 100, built: false },    // 입주모집 100 G (b11) — built for 100 G on the f-chain
       { key: "sunflower", price: 200, built: false },  // 해바라기 200 G (b11)
     ],
+    facilitiesGen: [                                   // R15: 일반 tab, capture-confirmed h10/h11
+      { key: "inn", price: 1000, built: false },       // 여관 1,000 G
+      { key: "weapon", price: 1000, built: false },    // 무기점 1,000 G
+      { key: "armor", price: 1000, built: false },     // 방어구점 1,000 G (NEW) — tutorial build target
+      { key: "flower", price: 500, built: false },     // 꽃 가게 500 G (NEW)
+    ],
+    facilitiesFood: [],                                // 음식 tab: unobserved in the original → empty (`---`)
   };
 }
 
@@ -99,7 +106,7 @@ export function snapshot(s) {
     side: s.side ?? false,
     subMenu: s.subMenu ?? null,
     sideSel: s.sideSel ?? -1,
-    built: (s.facilities ?? []).map((f) => f.built),
+    built: (s.facilities ?? []).map((f) => f.built),   // R15: builtGen stays OUT of the snapshot — trace contract is the recorded HUD field set
   };
 }
 
@@ -427,11 +434,13 @@ export function apply(state, input, _tape = []) {
       break;
     case "clickRow":
       // recorded: hovering/clicking a priced row only highlights it (rec1), money untouched
-      if (s.menuOpen && input.i >= 0 && input.i < s.facilities.length) s.sel = input.i;
+      const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+      if (s.menuOpen && input.i >= 0 && input.i < list.length) s.sel = input.i;
       break;
     case "confirmBuild": {
-      const f = s.facilities[s.sel];
-      if (f && !f.built && s.money >= f.price) { s.money -= f.price; f.built = true; }
+      const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
+      const f = list[s.sel];
+      if (f && !f.built && s.money >= f.price) { s.money -= f.price; f.built = true; }   // R15: build pays from the active tab
       break;
     }
     case "advanceWeek":

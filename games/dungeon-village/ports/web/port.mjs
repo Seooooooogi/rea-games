@@ -208,18 +208,19 @@ function drawMenu(s) {
     if (i > 0) { px(x + 78, 92, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", x + 84, 94); }
     hits.push({ x, y: 96, w: 120, h: 28, action: () => { state = apply(state, { type: "setTab", i }); } });
   });
-  s.facilities.forEach((f, i) => {
+  const activeList = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;   // R15
+  activeList.forEach((f, i) => {
     const y = 150 + i * 100;
     if (s.sel === i) px(450, y, 380, 84, "#ffd9a0");
     if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 460, y + 6, 72, 72);
     else px(460, y + 6, 72, 72, "#b0c4de");
     ctx.fillStyle = "#303030"; ctx.font = "18px monospace";
-    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기" };
+    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기", inn: "여관", weapon: "무기점", armor: "방어구점", flower: "꽃 가게" };   // R15
     ctx.fillText(names[f.key] ?? f.key, 546, y + 22);
     ctx.fillText(f.built ? "지음" : `${f.price} G`, 700, y + 48);
     hits.push({ x: 450, y, w: 380, h: 84, action: () => { state = apply(state, { type: "clickRow", i }); if (se) { se.currentTime = 0; se.play().catch(() => {}); } } });
   });
-  for (let i = s.facilities.length; i < 5; i++) {
+  for (let i = activeList.length; i < 5; i++) {
     const y = 150 + i * 100;
     ctx.fillStyle = "#9aa08a"; ctx.font = "18px monospace";
     ctx.fillText("---", 610, y + 30);
