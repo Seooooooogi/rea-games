@@ -24,3 +24,4 @@ for (const [name, mut] of breaks) {
 const ok = apply(met(), { type: "checkRank" });
 out.push(["positive", ok.rank === r0 + 1 ? "OK" : `FAIL rank=${ok.rank}`]);
 for (const [k, v] of out) console.log(k, v);
+process.exit(out.filter((r) => r[1] !== "OK").length ? 1 : 0);

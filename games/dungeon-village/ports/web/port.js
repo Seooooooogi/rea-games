@@ -13,14 +13,24 @@ window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: sta
 window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
 window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
 window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
+function readKey(k) {   // P0-1: a corrupt payload reads as a marker, never as a throw
+  try { const r = localStorage.getItem(k); return r == null ? null : JSON.parse(r); } catch (e) { return { __corrupt: true }; }
+}
 let state = (() => {
-  let st = null;
-  try {
-    const raw = localStorage.getItem("dv-save");
-    if (raw) { st = JSON.parse(raw); st.screen = "town"; }
-    else { const rec = localStorage.getItem("dv-save-rec"); if (rec) st = { ...initialState(), ...parseSave(JSON.parse(rec)), screen: "town" }; }
-  } catch (e) { st = null; }
-  if (!st) st = initialState();
+  let st = null, notice = null;
+  const raw = readKey("dv-save");
+  const rec = readKey("dv-save-rec");
+  const futureRaw = raw && !raw.__corrupt && typeof raw.v === "number" && raw.v > 2;
+  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town" };   // P0-1: primary copy wins
+  if (futureRaw) notice = "future";                                      // P1-1: refuse, keep original bytes
+  if (!st && rec && !rec.__corrupt) {                                   // P0-1: recover from the backup
+    const p = parseSave(rec);
+    if (p && p.__future) notice = notice || "future";                    // P1-1: refuse, keep original bytes
+    else if (p && !p.__bad) { st = { ...initialState(), ...p, screen: "town" }; notice = futureRaw ? "future" : raw ? "recovered" : null; }
+    else notice = notice || "both";
+  }
+  if (!st) { st = initialState(); notice = notice || (raw || rec ? "both" : null); }   // no auto-overwrite of the bad bytes
+  st.recoverNotice = notice;
   // the AUTO card mirrors the latest auto-save = the boot-loaded town (original card semantics)
   if (!Array.isArray(st.slots) || st.slots.length === 0) st.slots = initialState().slots;
   st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
@@ -767,6 +777,8 @@ function draw() {
     button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeMsg" }); });
   }
   if (state.overWarn) drawOverWarn(state);
+  if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }
+  if (state.recoverNotice) { ctx.fillStyle = "#3a6ea5"; ctx.font = "13px monospace"; ctx.fillText(state.recoverNotice === "future" ? "未来 버전 세이브 — 로드 거절(원본 보존)" : state.recoverNotice === "recovered" ? "손상본 대신 백업 세이브로 복구" : "세이브를 읽을 수 없음 — 새 마을로 시작", 420, 620); }
   if (state.eventPhase === "run") drawEventRun(state);
   else if (state.eventPhase === "result") drawEventResult(state);
   if (state.combatResult) drawCombatResult(state);
@@ -782,10 +794,24 @@ function draw() {
   else if (!state.side && !state.placeMode) {
     button(60, 660, 120, 40, "세이브", () => {
       playSe("save");
-      // persist AFTER the save lands on the card so the reload shows the saved metadata
-      state = apply(state, { type: "saveSlot" });
-      localStorage.setItem("dv-save", JSON.stringify(state));
-      localStorage.setItem("dv-save-rec", JSON.stringify(serializeSave(state)));
+      // P0-2: persist AFTER the card update; on any storage error restore the previous bytes
+      // and suppress the success box so a failed save never reads as a good one.
+      const s2 = apply(state, { type: "saveSlot" });
+      const persist = { ...s2, msgBox: false, saveFail: false, recoverNotice: null, overWarn: false };   // transient UI flags never persist
+      const snap = JSON.stringify(persist);
+      const recj = JSON.stringify(serializeSave(persist));
+      const prevS = localStorage.getItem("dv-save");
+      const prevR = localStorage.getItem("dv-save-rec");
+      let ok = true;
+      try { localStorage.setItem("dv-save", snap); } catch (e) { ok = false; }
+      try { localStorage.setItem("dv-save-rec", recj); } catch (e) { ok = false; }
+      if (!ok) {
+        // restore the previous generation exactly: absent keys go back to absent
+        try { prevS == null ? localStorage.removeItem("dv-save") : localStorage.setItem("dv-save", prevS); prevR == null ? localStorage.removeItem("dv-save-rec") : localStorage.setItem("dv-save-rec", prevR); } catch (e) { /* keep what we can */ }
+        s2.msgBox = false;
+        s2.saveFail = true;
+      }
+      state = s2;
     });
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });

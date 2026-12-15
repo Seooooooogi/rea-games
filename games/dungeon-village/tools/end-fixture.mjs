@@ -40,3 +40,4 @@ const ms = met();
 const back = parseSave(serializeSave(ms));
 out.push(["reload", back.rank === ms.rank ? "OK" : `FAIL rank=${back.rank}`]);
 for (const [k, v] of out) console.log(k, v);
+process.exit(out.filter((r) => r[1] !== "OK").length ? 1 : 0);

@@ -40,3 +40,4 @@ const ser = serializeSave(s);
 const back = parseSave(ser);
 results.push(["roundtrip", back.money === 0 && back.popularity === s.popularity && back.villageName === s.villageName ? "OK" : `FAIL ${back.money} ${back.popularity} ${back.villageName}`]);
 for (const [k, v] of results) console.log(k, v);
+process.exit(results.filter((r) => r[1] !== "OK").length ? 1 : 0);

@@ -39,3 +39,4 @@ e.contextSlot = 1;
 e = apply(e, { type: "clickContext", kind: "new" });
 out.push(["empty-no-warn", e.overWarn === false && e.setupOpen === true ? "OK" : `FAIL ${e.overWarn} ${e.setupOpen}`]);
 for (const [k, v] of out) console.log(k, v);
+process.exit(out.filter((r) => r[1] !== "OK").length ? 1 : 0);

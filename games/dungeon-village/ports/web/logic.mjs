@@ -37,6 +37,8 @@ export function initialState() {
     combatResult: null,            // port-derived: {outcome, loot} until resolved
     endingState: "none",           // port-derived boundary: none | near | ending
     overWarn: false,               // P1-1: occupied-card overwrite warning before setup
+    recoverNotice: null,           // boot recovery: "recovered" | "future" | "both" | null
+    saveFail: false,               // last save hit a storage error; last good copy kept
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -116,14 +118,20 @@ export function serializeSave(s) {
     rec(0x2B, nameB.slice(8, 12)),
     rec(0x2B, nameB.slice(12, 16)),
   ];
-  return recs;
+  return { v: 2, recs };   // P1-1: version stamp so future builds can refuse cleanly
 }
 
 export function parseSave(recs) {
+  // P1-1: legacy bare-array saves convert deterministically; newer versions refuse;
+  // malformed payloads degrade to zero fields instead of throwing.
+  if (recs && !Array.isArray(recs) && typeof recs.v === "number" && recs.v > 2) return { __future: true };
+  const list = Array.isArray(recs) ? recs : (recs && Array.isArray(recs.recs) ? recs.recs : null);
+  if (!list) return { __bad: true };
   const out = { y: 0, m: 0, w: 0, money: 0, popularity: 0, villagePoints: 0, eventsHeld: 0, rank: 0, villageName: "" };
   let name = [];
-  for (const r of recs) {
-    const p = r.payload;
+  for (const r of list) {
+    if (!r || typeof r.type !== "number") continue;
+    const p = Array.isArray(r.payload) ? r.payload.map((n) => (typeof n === "number" ? n | 0 : 0)) : [];
     if (r.type === 0x33) { out.y = p[0]; out.m = p[1]; out.w = p[2]; }
     else if (r.type === 0x36) { out.money = p[0] | (p[1] << 8); }
     else if (r.type === 0x22) { out.popularity = p[0] | (p[1] << 8); }
