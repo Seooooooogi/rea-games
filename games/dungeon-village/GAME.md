@@ -71,6 +71,8 @@ A prior developed-town probe reached a treasure dialogue at the mound rather tha
 
 Provenance: RELEASE.md separates regression, historical attribution and strict HUD evidence. “Recorded” below refers to legacy reports, not an independently certified case.
 
+Name-input retry (ㄸ′, 2026-12-15): the empty-slot route is blocked at the slot-screen **page control** — the `세이브 슬롯 1/2` header click does not flip pages, so page 2 (empty slot → setup → name modal) stayed unreachable and the typed `테스트마을` landed on a town screen with no input field (x2/x3 captures: town 6월 1주 / 6,060 G / 26 / 70 + tutorial dialog, no name change anywhere). Page-2 control candidates left unprobed: side arrows at the dialog edges or the `1/2` text itself. Side fact: the AUTO card now reads `1년 8월 4주 / 7,250 G` — a second boundary write after the 09:35 UTC idle write, reinforcing that AUTO advances at session boundaries.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
