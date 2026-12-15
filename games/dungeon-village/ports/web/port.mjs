@@ -165,6 +165,10 @@ function drawTown(s) {
     const x = 240 + i * 120, y = 580;
     px(x, y, 70, 46, "#a87f52"); px(x - 6, y - 18, 82, 20, "#7a4a2a");   // walls + roof
     px(x + 28, y + 18, 16, 28, "#5a3a1a");                                // door
+    if (s.levelUp) {   // R27 (h23 capture): floating `Level Up` world label over the facility
+      ctx.fillStyle = "#f4c542"; ctx.font = "bold 15px monospace";
+      ctx.fillText("Level Up", x + 4, y - 26);
+    }
   });
 }
 
