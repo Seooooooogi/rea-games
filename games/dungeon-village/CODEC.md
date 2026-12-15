@@ -157,6 +157,10 @@ Status as of this pass (dungeon-village, Steam 1859360, Unity/IL2CPP).
 - `kairo.unity.util` adds **StreamUtil** with the translate delegates as metadata lambdas: `<ReadTranslate>b__79_0` and `<WriteTranslate>b__80_0`, plus VersionObject/FinalDeserialize helpers — these are the delegate targets behind the 0x17c vtable slot; the 0x1d4 slot sits on the StreamUtil-family stream object the singleton getter returns.
 - `kairo.unity.secure` = the X-serializer types (XString/XByte/XProperty …), not a cipher; the cipher itself stays behind Encrypter + the Translate delegates.
 
+## Meta-store movement ledger ㉞
+- Two 295 B `0000` snapshots (save0000.bin old pull vs x0.bin current): identical magic offsets (24 records at 0/8/16/…/288) → same record structure; only **12 payload bytes move, across 6 records** (offsets 4–7, 51, 55, 75, 215–216, 251–253) between sessions — the meta store updates a handful of session fields in place; 18 records are fixed.
+- Exit/idle write test: SIGTERM→relaunch cycle leaves `0000` byte-identical (x0==x1); 90 s idle hold identical (t0==t1) → neither exit nor week tick writes; the rewrites observed across the campaign land on the boot/load boundary.
+
 ## Next single experiment
 
 ~~Block mode~~ — **run and dead**: per-block `[4B bitcount][tree][symbols]` with byte-aligned restart fails at the FIRST block header for every combination (raw/xor8 key × LE/BE bitcount × skip 0/8 × (0,1,0)/(1,1,0) polarities → `badhdr`, 0 blocks). Remaining suspects: tree stored after the symbol stream; the 23/41-leaf "trees" are block-1 of a stream whose block table lives somewhere else (jar directory flags?); or the whole `.bytes` is wrapped by the Encrypter with a per-file key derived at load time (not present in the file). Decisive move left: **runtime capture** — let the running game decode one table (lineup/language) and dump the decoded buffer from process memory, then diff against the stored bytes to read the transformation directly.
