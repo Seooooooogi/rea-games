@@ -11,7 +11,7 @@ export function initialState() {
     y: 1, m: 4, w: 1,          // date readout on the original: 1년 4월 1주
     money: 4000,               // 4,000 G in every recorded capture
     popularity: 50,            // 인기 50 gauge
-    villagePoints: 10,                // house-icon counter below the money box
+    villagePoints: 10,         // CAPTURED: fresh town 마을 포인트 (ka4 identifies HUD; k10–k16: 35 throughout).
     menuOpen: true,            // recording starts with the facility menu open
     panel: "facilities",       // "facilities" | "roster" | None
     rosterPage: 1,             // 모험가 리스트 1/3 paging
