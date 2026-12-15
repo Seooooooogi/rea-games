@@ -45,7 +45,8 @@ export function initialState() {
     giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
     rankNoticeAt: 0,                   // R11: timestamp of the last rank roll (transient notice)
     resultDelta: 0,                    // B3: the popularity delta the result modal reports, from state
-    placeMode: false,          // road placement mode (b15–b19)
+    placeMode: false,
+    placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
@@ -190,6 +191,9 @@ export function apply(state, input, _tape = []) {
       // recorded (b14->b15): with a priced row selected, a drag/hold/double-click on the
       // map leaves the panel and enters placement mode (blue tile cursor + prompt line)
       if ((s.menuOpen || s.panel === "facilities") && s.sel >= 0) { s.placeMode = true; s.menuOpen = false; }
+      break;
+    case "rotatePlace":
+      s.placeRot = ((s.placeRot ?? 0) + 1) % 2;   // R19
       break;
     case "exitPlace":
       // recorded (c4->d1): leaving placement commits the laid tiles, rolls the week

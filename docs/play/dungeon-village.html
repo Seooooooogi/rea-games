@@ -68,7 +68,8 @@ function initialState() {
     giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
     rankNoticeAt: 0,                   // R11: timestamp of the last rank roll (transient notice)
     resultDelta: 0,                    // B3: the popularity delta the result modal reports, from state
-    placeMode: false,          // road placement mode (b15–b19)
+    placeMode: false,
+    placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
@@ -213,6 +214,9 @@ function apply(state, input, _tape = []) {
       // recorded (b14->b15): with a priced row selected, a drag/hold/double-click on the
       // map leaves the panel and enters placement mode (blue tile cursor + prompt line)
       if ((s.menuOpen || s.panel === "facilities") && s.sel >= 0) { s.placeMode = true; s.menuOpen = false; }
+      break;
+    case "rotatePlace":
+      s.placeRot = ((s.placeRot ?? 0) + 1) % 2;   // R19
       break;
     case "exitPlace":
       // recorded (c4->d1): leaving placement commits the laid tiles, rolls the week
@@ -1141,12 +1145,21 @@ function drawPlacement(s) {
   px(110, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 120, 80);
   const inMap = placeCursor && placeCursor.x >= 100 && placeCursor.x <= 1180 && placeCursor.y >= 120 && placeCursor.y <= 640;
   const cx = inMap ? placeCursor.x : 624, cy = inMap ? placeCursor.y : 312;
+  // R19 (s10 capture): footprint swaps with 회전; invalid tiles get the red ⊘ marker over the cursor
+  const rot = (s.placeRot ?? 0) % 2;
+  const hw = rot ? 12 : 24, hh = rot ? 24 : 12;
   ctx.strokeStyle = inMap ? "#39c5cf" : "#c0392b"; ctx.lineWidth = 3;
-  ctx.strokeRect(cx - 24, cy - 12, 48, 24); ctx.strokeRect(cx - 12, cy - 24, 24, 48);
+  ctx.strokeRect(cx - hw, cy - hh, hw * 2, hh * 2);
+  if (!inMap) {   // red prohibition circle-slash over the cursor
+    ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy - 34, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 10, cy - 44); ctx.lineTo(cx + 10, cy - 24); ctx.stroke();
+  }
   px(400, 600, 480, 60, "#f6f2e8");
   px(410, 606, 48, 48, "#f4c542");
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
-  ctx.fillText(inMap ? "어디부터 깔겠습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);
+  ctx.fillText(inMap ? "어디에 지었습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);   // R19: building prompt (s10)
+  button(60, 660, 120, 40, "회전", () => { state = apply(state, { type: "rotatePlace" }); });   // R19
   button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
 }
 
@@ -1342,7 +1355,6 @@ function draw() {
     ctx.fillText("모두의 모험통신", 540, 310);
     ctx.fillText("이 발행되었습니다", 540, 340);
     button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeNews" }); });
-    hits.length = hits.filter((h) => h.y < 250 || h.y > 420).length ? hits : hits;
   }
   if (state.overWarn) drawOverWarn(state);
   if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }

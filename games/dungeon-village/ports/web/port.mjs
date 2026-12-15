@@ -623,12 +623,21 @@ function drawPlacement(s) {
   px(110, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 120, 80);
   const inMap = placeCursor && placeCursor.x >= 100 && placeCursor.x <= 1180 && placeCursor.y >= 120 && placeCursor.y <= 640;
   const cx = inMap ? placeCursor.x : 624, cy = inMap ? placeCursor.y : 312;
+  // R19 (s10 capture): footprint swaps with 회전; invalid tiles get the red ⊘ marker over the cursor
+  const rot = (s.placeRot ?? 0) % 2;
+  const hw = rot ? 12 : 24, hh = rot ? 24 : 12;
   ctx.strokeStyle = inMap ? "#39c5cf" : "#c0392b"; ctx.lineWidth = 3;
-  ctx.strokeRect(cx - 24, cy - 12, 48, 24); ctx.strokeRect(cx - 12, cy - 24, 24, 48);
+  ctx.strokeRect(cx - hw, cy - hh, hw * 2, hh * 2);
+  if (!inMap) {   // red prohibition circle-slash over the cursor
+    ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy - 34, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 10, cy - 44); ctx.lineTo(cx + 10, cy - 24); ctx.stroke();
+  }
   px(400, 600, 480, 60, "#f6f2e8");
   px(410, 606, 48, 48, "#f4c542");
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
-  ctx.fillText(inMap ? "어디부터 깔겠습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);
+  ctx.fillText(inMap ? "어디에 지었습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);   // R19: building prompt (s10)
+  button(60, 660, 120, 40, "회전", () => { state = apply(state, { type: "rotatePlace" }); });   // R19
   button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
 }
 
