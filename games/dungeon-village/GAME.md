@@ -63,6 +63,8 @@ Quest-map / options re-probes (ㄱ′/′, n=1 each): after a relaunch-resume th
 
 New-game branch (captured): the slot context menu's second item opens the `처음부터` setup screen — fields `마을 이름` (orange highlight; clicking it opens a **name-entry modal** with a text input pre-filled 모험 마을 plus 뒤로/결정 buttons), `모험가 이름` (한 모험), `성별` (남 with ◁▷ arrows and a hero sprite), and the `게임 스타트` confirm. The name-entry modal is the keyboard-input anchor for the name-encoding open item (xdotool typing route next). The AUTO slot card carried `1년 7월 1주 / 7,110 G` — an auto-save written at an earlier session boundary, corroborating the boundary-trigger finding. Context-item coordinates drift between vision reads (scale ambiguity), so the 이어하기-vs-처음부터 choice needs a grid-measured probe before the next chain; the result-modal clear gesture stayed unreached this round.
 
+Grid-measured context rows (ㄷ′): the slot context menu sits at x≈700–940 with rows 이어하기 (820,485) / 처음부터 (820,565) / 삭제하기 (820,650) on the 1280×720 grid — earlier vision-only estimates (460/760 x, y 185–248) were scale-confused misses. With the fixed coordinates the 이어하기 chain loads the town correctly (1년 6월 1주 / 6,060 G / 26 / 인기 70). In THAT early town stage the map is empty isometric terrain with **no cave/quest object**, so the quest map (`전환` shop route) is unreachable before the town develops; the (130,675) click was the 세이브 button (메시지 `게임 세이브 완료` + 확인 at ≈(688,528)), not a view toggle.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no passive clock). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
