@@ -135,6 +135,8 @@ Association-title round (R22, original captures x20–x23): wheel clicks release
 
 Rank-panel confirmation (R23, original captures y20–y22): the `마을 랭크업` modal reads out `모험 마을` with a five-star row, `★1 의 랭크업 조건`, and the four conditions as CURRENT/target pairs with red × — 마을 인기 50/300, 월간 수입 1,000G/5,000G, 이벤트 개최 횟수 0/2, `빵 가게(을)를 건설` — behind 확인. The port's drawRank renders exactly this set already (star row from `s.rank`, current values from state, ✓/× per condition), so the panel closes with zero port change; the 1,000G monthly figure also reconciles the ledger readings (weekly 수입 1,700G vs monthly 1,000G current).
 
+Slot-context and plot-indicator round (R24, original captures z20–z22): right-click on a slot card is a no-op (the title scroll stays up) and the double left click on the filled card loads straight into town again at `1년 6월 1주 / 5,260 G` — resume-boot semantics re-confirmed, and the 이어하기/처음부터/삭제하기 context trigger stays open with its single historical observation. The loaded town carries a plot/crop indicator the port had no model for: a yellow digit over the farmer plus a blue progress bar — now drawn from `state.plot` (4 at boot, zero suppresses the overlay), in-browser proof: `["4"]` at plot 4, empty at plot 0.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.

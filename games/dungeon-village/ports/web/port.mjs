@@ -147,6 +147,12 @@ function drawTown(s) {
   for (const [x, y, c] of [[560, 545, "#c0392b"], [620, 548, "#3a6ea5"], [700, 545, "#7a9a4a"]]) {
     px(x + 6, y, 12, 12, "#e8c8a0"); px(x, y + 12, 24, 22, c);        // villager sprites
   }
+  // R24 (z22 capture): plot/crop indicator — yellow digit + blue progress bar over the farmer
+  if (s.plot > 0) {
+    ctx.fillStyle = "#f4c542"; ctx.font = "bold 16px monospace";
+    ctx.fillText(String(s.plot), 236, 390);
+    px(248, 378, 40, 8, "#2a4a7a"); px(248, 378, 20, 8, "#4a90d9");
+  }
   px(596, 268, 8, 60, "#8a6a40");                                       // marker post
   ctx.fillStyle = "#f4c542"; ctx.font = "bold 30px monospace";
   ctx.fillText("!", 594, 258);

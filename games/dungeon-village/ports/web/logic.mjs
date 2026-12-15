@@ -49,6 +49,7 @@ export function initialState() {
     placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
     placePending: false,       // R21: confirm question raised (`어디에 지었습니까`)
     assocLine: 0,              // R22: 마을협회 대신 queue index (0 = idle)
+    plot: 4,                   // R24: plot/crop indicator digit over the farmer (z22 capture)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
