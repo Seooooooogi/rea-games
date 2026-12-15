@@ -560,6 +560,14 @@ window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
 window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
+let loadUntil = 0, lastScreen = null;                  // ㉜ resume loading overlay
+function drawLoading() {
+  px(440, 300, 400, 120, "#4a90d9");
+  ctx.fillStyle = "#fff"; ctx.font = "18px monospace";
+  ctx.fillText("로딩 중", 560, 340);
+  px(480, 360, 320, 16, "#2a6a3a");
+  px(484, 363, 312 * ((performance.now() % 1200) / 1200), 10, "#5ad06a");
+}
 window.addEventListener("wheel", (e) => {
   zoom = Math.min(3, Math.max(1, zoom + (e.deltaY < 0 ? 0.25 : -0.25)));
   cv.style.transform = `scale(${zoom})`;
@@ -598,6 +606,10 @@ function draw() {
   drawTown(state);
   if (state.screen === "town") drawSeason(state);
   drawHud(state);
+  const nowT = performance.now();                      // ㉜ loading overlay on screen transitions
+  if (state.screen === "town" && lastScreen !== "town") loadUntil = nowT + 1200;
+  lastScreen = state.screen;
+  if (nowT < loadUntil && state.screen === "town") drawLoading();
   // clickMap sits UNDER the side rows so rows win the reverse-order hit test
   if (state.side) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
   if (state.side) drawSide(state);
