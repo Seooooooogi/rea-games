@@ -43,6 +43,18 @@ port-derived entries marked in GAME.md Coverage).
 - Auto-save timing, slot page 2 content, seasons/weather/night palettes, name-entry encoding,
   event-type variety beyond the recorded cleaning event — each listed with a reason in GAME.md.
 
+## Draft release body (tag `dv-rebuild-1.0`)
+
+Dungeon Village (Steam 1859360, x86 IL2CPP) rebuilt as a verified web port.
+33 recorded cases / 70 inputs / 103 recorded states, all identical under
+`rea-games verify`. Highlights: save↔load round-trip identity (manual slot
+card 2, `0000`+`0001` stores), save-writer attribution (manual save + boot/load
+boundary; exit and week tick write nothing), resume/loading frame mirror,
+event phase model, rank panel, side-menu 5 rows, keyboard + focus ring +
+wheel-zoom + sound-toggle passes, record-store codec notes with per-type keys
+and re-encode identity. Open: payload cipher behind the Translate delegates,
+`.bytes` container codecs, auto-save as a timed trigger.
+
 ## Release gates
 
 1. verify green (32/32) — **met**

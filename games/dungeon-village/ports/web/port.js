@@ -40,11 +40,13 @@ const BGM = { title: "kairoquest_title.wav", town: "kairoquest_main.wav" };
 window.__se = null; window.__bgm = null;
 let bgmAud = null;
 function playSe(key) {
+  if (!soundOn) return;                                // ㉠' sound gate
   const f = SE_MAP[key]; if (!f) return;
   window.__se = key;
   try { const a = new Audio(`assets/audio/${f}.wav`); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
 }
 function setBgm(screen) {
+  if (!soundOn) return;                                // ㉠' sound gate
   const f = BGM[screen === "title" || screen === "slots" ? "title" : "town"];
   if (!f || (bgmAud && bgmAud.src.endsWith(f))) return;
   window.__bgm = f;
@@ -561,6 +563,8 @@ window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toStr
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
 let loadUntil = 0, lastScreen = null;                  // ㉜ resume loading overlay
+let soundOn = true;                                      // ㉠' sound toggle (port-only flag)
+window.__sound = () => soundOn;
 function drawLoading() {
   px(440, 300, 400, 120, "#4a90d9");
   ctx.fillStyle = "#fff"; ctx.font = "18px monospace";
@@ -655,6 +659,7 @@ function draw() {
     });
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
+    button(450, 660, 120, 40, soundOn ? "소리 ON" : "소리 OFF", () => { soundOn = !soundOn; playSe("marker"); });
   } else if (!state.placeMode) {
     button(1130, 660, 120, 40, "메뉴", () => {});
   }
