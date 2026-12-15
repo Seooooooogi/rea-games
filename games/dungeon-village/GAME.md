@@ -133,6 +133,8 @@ Placement-confirm round (R21, original captures w20–w23 on top of t10–t12): 
 
 Association-title round (R22, original captures x20–x23): wheel clicks release the frozen placement frame into a new dialogue queue with a second original speaker, `마을협회 대신` (Village Association representative) — `안녕하세요. 저는 모험가에게 전국의 마을을 소개하는 마을협회의 대신입니다.` followed by `모험 마을에는 아직 칭호가 없군요...` — establishing a village-title (칭호) mechanic and its NPC; the mound click at (250,430) advances this dialogue instead of opening a quest map, so the port's questScreen keeps its port-derived status with the title line recorded as the original hook.
 
+Rank-panel confirmation (R23, original captures y20–y22): the `마을 랭크업` modal reads out `모험 마을` with a five-star row, `★1 의 랭크업 조건`, and the four conditions as CURRENT/target pairs with red × — 마을 인기 50/300, 월간 수입 1,000G/5,000G, 이벤트 개최 횟수 0/2, `빵 가게(을)를 건설` — behind 확인. The port's drawRank renders exactly this set already (star row from `s.rank`, current values from state, ✓/× per condition), so the panel closes with zero port change; the 1,000G monthly figure also reconciles the ledger readings (weekly 수입 1,700G vs monthly 1,000G current).
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
