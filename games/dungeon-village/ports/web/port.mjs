@@ -257,6 +257,10 @@ fetch("assets/strings-from-memory.txt")
   .catch(() => console.log("corpus unavailable, using embedded lines"));
 
 const ADVENTURERS = ["전 논발", "금 강산", "이 풍작"];
+const ASSOC_LINES = [   // R22: 마을협회 대신 queue (x22/x23 captures)
+  "안녕하세요. 저는 모험가에게 전국의 마을을 소개하는 마을협회의 대신입니다.",
+  "모험 마을에는 아직 칭호가 없군요...",
+];
 const ROSTER_LINES = [
   "다음 화면에서 모험가에게 선물할 장비나 아이템을 고릅니다.",
   "좋은 장비를 선물하여 강력한 모험가로 성장시킵시다!!",
@@ -716,7 +720,9 @@ function drawDialog(s) {
     px(424, 338, 64, 20, "#e8dcc0");
   }
   ctx.fillStyle = "#303030"; ctx.font = "17px monospace";
-  const line = s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
+  const line = s.assocLine > 0
+    ? ASSOC_LINES[(s.assocLine - 1) % ASSOC_LINES.length]   // R22: association queue takes the box
+    : s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
     ? ROSTER_LINES[(s.dlg - 1) % ROSTER_LINES.length]
     : DIALOG_LINES[(s.dlg - 1) % DIALOG_LINES.length];
   // naive wrap
@@ -727,7 +733,7 @@ function drawDialog(s) {
   }
   if (cur) { ctx.fillText(cur, 500, y); y += 26; }
   ctx.fillStyle = "#8a6a40"; ctx.font = "15px monospace";
-  ctx.fillText(s.dlgSpeaker || "촌장님 딸", 424, 352);
+  ctx.fillText(s.assocLine > 0 ? "마을협회 대신" : (s.dlgSpeaker || "촌장님 딸"), 424, 352);   // R22
   px(820, 500, 40, 60, "#4a90d9"); px(828, 486, 24, 20, "#f4c542");
   hits.push({ x: 400, y: 210, w: 480, h: 370, action: () => { state = apply(state, { type: "clickDialog" }); } });
 }
@@ -795,10 +801,10 @@ function draw() {
   // clickMap sits UNDER the side rows so rows win the reverse-order hit test
   if (state.side || state.placeMode) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
   if (state.side) drawSide(state);
-  if (state.dlg > 0) drawDialog(state);
+  if (state.dlg > 0 || state.assocLine > 0) drawDialog(state);
   drawRoads(state);
   if (state.screen === "town" && !state.questScreen && !state.combatResult && !state.eventMenuOpen && state.eventPhase === "idle") {
-    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "openQuest" }); } });   // cave mound -> quest map (port-derived)
+    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "assocTalk" }); } });   // cave mound -> association rep (R22, x22); openQuest stays a hook
   }
   if (!state.panel && !state.placeMode && !state.menuOpen && !state.side) {
     // villager / exclamation marker (v0): opens the rank-up panel

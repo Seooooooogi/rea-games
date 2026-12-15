@@ -48,6 +48,7 @@ export function initialState() {
     placeMode: false,
     placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
     placePending: false,       // R21: confirm question raised (`어디에 지었습니까`)
+    assocLine: 0,              // R22: 마을협회 대신 queue index (0 = idle)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
@@ -202,6 +203,9 @@ export function apply(state, input, _tape = []) {
       } else if (s.placeMode) {
         s.placePending = true;   // first in-map click raises `어디에 지었습니까`
       }
+      break;
+    case "assocTalk":   // R22: mound click opens the association rep queue
+      s.assocLine = 1;
       break;
     case "rotatePlace":
       s.placeRot = ((s.placeRot ?? 0) + 1) % 2;   // R19
@@ -489,6 +493,7 @@ export function apply(state, input, _tape = []) {
     }
 
     case "clickDialog":
+      if (s.assocLine > 0) { s.assocLine = s.assocLine >= 3 ? 0 : s.assocLine + 1; break; }   // R22: association queue advances, 3 = close
       if (s.eventPhase === "run") { s.eventPhase = "result"; s.popularity += 10; s.resultDelta = 10; break; }   // recorded (k3)
       if (s.eventPhase === "result") { s.eventPhase = "idle"; break; }
       // recorded: a click on the 대화창 advances the message queue (g0 msg -> g1 msg), never closes it early

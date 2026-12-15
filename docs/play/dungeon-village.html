@@ -71,6 +71,7 @@ function initialState() {
     placeMode: false,
     placeRot: 0,               // R19: placement orientation (회전 button, s10 capture)          // road placement mode (b15–b19)
     placePending: false,       // R21: confirm question raised (`어디에 지었습니까`)
+    assocLine: 0,              // R22: 마을협회 대신 queue index (0 = idle)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
     tab: 0,                    // 0 설비, 1 일반, 2 음식
@@ -225,6 +226,9 @@ function apply(state, input, _tape = []) {
       } else if (s.placeMode) {
         s.placePending = true;   // first in-map click raises `어디에 지었습니까`
       }
+      break;
+    case "assocTalk":   // R22: mound click opens the association rep queue
+      s.assocLine = 1;
       break;
     case "rotatePlace":
       s.placeRot = ((s.placeRot ?? 0) + 1) % 2;   // R19
@@ -512,6 +516,7 @@ function apply(state, input, _tape = []) {
     }
 
     case "clickDialog":
+      if (s.assocLine > 0) { s.assocLine = s.assocLine >= 3 ? 0 : s.assocLine + 1; break; }   // R22: association queue advances, 3 = close
       if (s.eventPhase === "run") { s.eventPhase = "result"; s.popularity += 10; s.resultDelta = 10; break; }   // recorded (k3)
       if (s.eventPhase === "result") { s.eventPhase = "idle"; break; }
       // recorded: a click on the 대화창 advances the message queue (g0 msg -> g1 msg), never closes it early
@@ -799,6 +804,10 @@ fetch("assets/strings-from-memory.txt")
   .catch(() => console.log("corpus unavailable, using embedded lines"));
 
 const ADVENTURERS = ["전 논발", "금 강산", "이 풍작"];
+const ASSOC_LINES = [   // R22: 마을협회 대신 queue (x22/x23 captures)
+  "안녕하세요. 저는 모험가에게 전국의 마을을 소개하는 마을협회의 대신입니다.",
+  "모험 마을에는 아직 칭호가 없군요...",
+];
 const ROSTER_LINES = [
   "다음 화면에서 모험가에게 선물할 장비나 아이템을 고릅니다.",
   "좋은 장비를 선물하여 강력한 모험가로 성장시킵시다!!",
@@ -1258,7 +1267,9 @@ function drawDialog(s) {
     px(424, 338, 64, 20, "#e8dcc0");
   }
   ctx.fillStyle = "#303030"; ctx.font = "17px monospace";
-  const line = s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
+  const line = s.assocLine > 0
+    ? ASSOC_LINES[(s.assocLine - 1) % ASSOC_LINES.length]   // R22: association queue takes the box
+    : s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
     ? ROSTER_LINES[(s.dlg - 1) % ROSTER_LINES.length]
     : DIALOG_LINES[(s.dlg - 1) % DIALOG_LINES.length];
   // naive wrap
@@ -1269,7 +1280,7 @@ function drawDialog(s) {
   }
   if (cur) { ctx.fillText(cur, 500, y); y += 26; }
   ctx.fillStyle = "#8a6a40"; ctx.font = "15px monospace";
-  ctx.fillText(s.dlgSpeaker || "촌장님 딸", 424, 352);
+  ctx.fillText(s.assocLine > 0 ? "마을협회 대신" : (s.dlgSpeaker || "촌장님 딸"), 424, 352);   // R22
   px(820, 500, 40, 60, "#4a90d9"); px(828, 486, 24, 20, "#f4c542");
   hits.push({ x: 400, y: 210, w: 480, h: 370, action: () => { state = apply(state, { type: "clickDialog" }); } });
 }
@@ -1337,10 +1348,10 @@ function draw() {
   // clickMap sits UNDER the side rows so rows win the reverse-order hit test
   if (state.side || state.placeMode) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
   if (state.side) drawSide(state);
-  if (state.dlg > 0) drawDialog(state);
+  if (state.dlg > 0 || state.assocLine > 0) drawDialog(state);
   drawRoads(state);
   if (state.screen === "town" && !state.questScreen && !state.combatResult && !state.eventMenuOpen && state.eventPhase === "idle") {
-    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "openQuest" }); } });   // cave mound -> quest map (port-derived)
+    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "assocTalk" }); } });   // cave mound -> association rep (R22, x22); openQuest stays a hook
   }
   if (!state.panel && !state.placeMode && !state.menuOpen && !state.side) {
     // villager / exclamation marker (v0): opens the rank-up panel
