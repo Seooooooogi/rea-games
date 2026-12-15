@@ -43,6 +43,7 @@ export function initialState() {
     bgmOn: true,                   // G3: BGM independently toggleable
     giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
     rankNoticeAt: 0,                   // R11: timestamp of the last rank roll (transient notice)
+    resultDelta: 0,                    // B3: the popularity delta the result modal reports, from state
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -446,7 +447,7 @@ export function apply(state, input, _tape = []) {
     }
 
     case "clickDialog":
-      if (s.eventPhase === "run") { s.eventPhase = "result"; s.popularity += 10; break; }   // recorded (k3)
+      if (s.eventPhase === "run") { s.eventPhase = "result"; s.popularity += 10; s.resultDelta = 10; break; }   // recorded (k3)
       if (s.eventPhase === "result") { s.eventPhase = "idle"; break; }
       // recorded: a click on the 대화창 advances the message queue (g0 msg -> g1 msg), never closes it early
       if (s.dlg === 1 && s.advSel >= 0) { s.panel = "gift"; s.dlg = 0; }

@@ -16,6 +16,9 @@ window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage
 function readKey(k) {   // P0-1: a corrupt payload reads as a marker, never as a throw
   try { const r = localStorage.getItem(k); return r == null ? null : JSON.parse(r); } catch (e) { return { __corrupt: true }; }
 }
+let opts = {};
+try { opts = JSON.parse(localStorage.getItem("dv-opt") || "{}"); } catch (e) { opts = {}; }
+const optSave = () => localStorage.setItem("dv-opt", JSON.stringify(opts));
 let state = (() => {
   let st = null, notice = null;
   const raw = readKey("dv-save");
@@ -36,6 +39,7 @@ let state = (() => {
   st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
   st.soundOn = localStorage.getItem("dv-sound") !== "0";   // G3: persisted flag seeds state at boot
   if (typeof st.soundOn !== "boolean") st.soundOn = true;
+  st.speed = typeof opts.speed === "number" ? opts.speed : 1;   // B2: the speed option seeds state at boot
   st.rankNoticeAt = 0;   // R11: a reload never re-fires the notice
   return st;
 })();
@@ -477,9 +481,7 @@ function drawCombatResult(s) {
 }
 
 let optsOpen = false;                                        // P0' options panel (port-only settings)
-let opts = {};
-try { opts = JSON.parse(localStorage.getItem("dv-opt") || "{}"); } catch (e) { opts = {}; }
-const optSave = () => localStorage.setItem("dv-opt", JSON.stringify(opts));
+
 window.__opts = () => JSON.parse(JSON.stringify(opts));
 window.__optsOpen = () => optsOpen;
 function drawOptions(s) {
@@ -564,7 +566,7 @@ function drawEventResult(s) {
   px(850, 210, 30, 40, "#3a6ea5"); px(856, 200, 18, 14, "#e8c8a0");
   px(430, 360, 420, 60, "#ffffff");
   ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
-  ctx.fillText("마을의 인기가 10 상승했습니다!", 450, 382);
+  ctx.fillText(`마을의 인기가 ${s.resultDelta} 상승했습니다!`, 450, 382);   // B3: state-driven, not a constant
   ctx.fillStyle = "#8a6a40"; ctx.fillText("▼", 820, 408);
   hits.push({ x: 330, y: 150, w: 620, h: 380, action: () => { state = apply(state, { type: "clickDialog" }); } });
 }
