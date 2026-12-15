@@ -181,6 +181,12 @@ Live-memory retry (2026-12-15, n=4, corrected): the Windows x86 `GameAssembly.dl
 
 ~~Block mode~~ — **run and dead**: per-block `[4B bitcount][tree][symbols]` with byte-aligned restart fails at the FIRST block header for every combination (raw/xor8 key × LE/BE bitcount × skip 0/8 × (0,1,0)/(1,1,0) polarities → `badhdr`, 0 blocks). Remaining suspects: tree stored after the symbol stream; the 23/41-leaf "trees" are block-1 of a stream whose block table lives somewhere else (jar directory flags?); or the whole `.bytes` is wrapped by the Encrypter with a per-file key derived at load time (not present in the file). Decisive move left: **runtime capture** — let the running game decode one table (lineup/language) and dump the decoded buffer from process memory, then diff against the stored bytes to read the transformation directly.
 
+## Read (Ghidra, 2026-12-16)
+
+`StreamUtil$$Read` (provider 0x108639e0) is the full-read primitive: `count == -1` returns 0 as a sentinel; otherwise a loop calls the stream's vtable **0x114** slot as `read(stream, buffer, 0, remaining, vtable 0x118 arg)` and accumulates until the requested count is met, returning the buffer. A negative result with bytes still missing builds a five-part diagnostic string (including `Int32__ToString` of the requested count and of the bytes read so far) and throws `java_io_EOFException` — so short reads fail loudly with a logged count pair rather than silently truncating. Pseudocode: `codec-read.c`.
+
+Consequence: the codec's byte intake is a strict full-read contract over vtable 0x114/0x118 (read + sink arg), complementing ReadVersion's 0x11c/0x120 post-read pair; the port's save reader can mirror the sentinel and the loud-EOF behavior directly.
+
 ## WriteTranslate (Ghidra, 2026-12-16)
 
 `StreamUtil$$WriteTranslate` (provider 0x10868430) is the write-side mirror of ReadTranslate: same `length < 0x80` guard, same `Regex__IsMatch` + three `StartsWith` exclusions and the same four `String__Replace` token pairs, but the dictionary outcome inverts — a token already in `Dictionary<char, object>` returns early, and an unknown token is **interned**: its length goes through `Int32__ToString` + `String__Concat` into `Log__Info` (a logged miss), then `set_Item(token, token)` registers it in both dictionary halves; the tail enumerates the dictionary into a `StringBuilder` (separator prefix when non-empty, then per-entry `Concat(key, delim, value)`) and hands the delimited token list to the writer after a Steamworks `TestIfPlatformSupported` probe. Pseudocode: `codec-writetranslate.c`.
