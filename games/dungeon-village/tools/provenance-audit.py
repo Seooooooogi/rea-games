@@ -18,10 +18,10 @@ for c in cases:
     note = json.load(open(c)).get("note") or ""
     if "gate assertion" in note:
         buckets["gate"].append(name)
+    elif name in derived_tail:      # recorded chains keep their tail bucket even when the note mentions provenance
+        buckets["recorded+derived-tail"].append(name)
     elif "port-derived" in note:
         buckets["derived"].append(name)
-    elif name in derived_tail:
-        buckets["recorded+derived-tail"].append(name)
     else:
         buckets["recorded"].append(name)
 # every non-clean bucket (and the recorded tails) needs a note and a Coverage line

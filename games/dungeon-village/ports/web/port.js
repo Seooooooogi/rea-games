@@ -74,6 +74,10 @@ function setBgm(screen) {
 
 // hit rectangles, rebuilt every draw
 const hits = [];
+const __texts = [];                       // G4-④: per-frame drawn text, for display-vs-state proofs
+const __origFill = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { __texts.push(String(t)); return __origFill.call(this, t, x, y); };
+window.__texts = () => __texts.slice();
 function button(x, y, w, h, label, action) {
   hits.push({ x, y, w, h, action });
   ctx.fillStyle = "#c8c8c8";
@@ -302,7 +306,7 @@ function drawRank(s) {
   for (let i = 0; i < 5; i++) { ctx.fillStyle = i < s.rank ? "#4a90d9" : "#d8d0c0"; ctx.fillText("★", 500 + i * 26, 168); }
   ctx.fillText(`★${s.rank} 의 랭크업 조건`, 366, 200);
   const rows = [
-    ["마을 인기", `${s.popularity} / 300`],
+    ["마을 인기", `${window.__rankPopOverride ?? s.popularity} / 300`],
     ["월간 수입", `${s.monthlyIncome.toLocaleString()}G / 5,000G`],
     ["이벤트 개최 횟수", `${s.eventsHeld} / 2`],
     ["빵 가게(을)를 건설", s.bakeryBuilt ? "✓" : ""],
@@ -740,6 +744,7 @@ function draw() {
   requestAnimationFrame(draw);
   try {
   hits.length = 0;
+  __texts.length = 0;
   ctx.clearRect(0, 0, 1280, 720);
   drawTown(state);
   if (state.screen === "town") drawSeason(state);
