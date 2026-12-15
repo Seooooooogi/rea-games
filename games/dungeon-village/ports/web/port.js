@@ -1,0 +1,657 @@
+// Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
+import { initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs?b=12";
+
+const cv = document.getElementById("cv");
+cv.tabIndex = 0;                                    // ㉡ focusable canvas
+cv.setAttribute("aria-label", "던전마을 웹 리빌드 캔버스");
+const ctx = cv.getContext("2d");
+ctx.textBaseline = "top";
+
+window.addEventListener("error", (e) => { window.__err = String(e.message); });
+window.__screen = () => state.screen;
+window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: state.side, panel: state.panel, sel: state.sel, placeMode: state.placeMode, contextSlot: state.contextSlot, sideSel: state.sideSel, dlg: state.dlg });
+window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
+window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
+let state = (() => {
+  try {
+    const raw = localStorage.getItem("dv-save");
+    if (raw) { const st = JSON.parse(raw); st.screen = "town"; return st; }
+    const rec = localStorage.getItem("dv-save-rec");
+    if (rec) { return { ...initialState(), ...parseSave(JSON.parse(rec)), screen: "town" }; }
+  } catch (e) { /* fresh start */ }
+  return initialState();
+})();
+
+// the 69-tex dump is one castle/sun emblem in size + watermark variants (vision-mapped);
+// clean (no DEMO/LWY3/forAU/得) picks only
+const TEX = [
+  { src: "assets/tex/128_5_128x128.png", w: 128, h: 128 },    // row/gift icon
+  { src: "assets/tex/512_35_512x512.png", w: 512, h: 512 },   // HUD emblem
+  { src: "assets/tex/16_73_16x16.png", w: 16, h: 16 },        // portrait fallback
+];
+const imgs = TEX.map((t) => { const i = new Image(); i.src = t.src; return i; });
+let se = null;
+try { se = new Audio("assets/audio/se_09.wav"); } catch (e) { /* optional */ }
+
+// audio wiring (port-derived mapping: which SE fires on which gesture was never recorded;
+// the 26 wav dump names carry the themes: title/main BGM, yorokobi = commit cheer)
+const SE_MAP = { click: "se_00", commit: "kairoquest_yorokobishort", save: "se_07", marker: "se_01" };
+const BGM = { title: "kairoquest_title.wav", town: "kairoquest_main.wav" };
+window.__se = null; window.__bgm = null;
+let bgmAud = null;
+function playSe(key) {
+  const f = SE_MAP[key]; if (!f) return;
+  window.__se = key;
+  try { const a = new Audio(`assets/audio/${f}.wav`); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
+}
+function setBgm(screen) {
+  const f = BGM[screen === "title" || screen === "slots" ? "title" : "town"];
+  if (!f || (bgmAud && bgmAud.src.endsWith(f))) return;
+  window.__bgm = f;
+  bgmAud = new Audio(`assets/audio/${f}`);
+  bgmAud.loop = true; bgmAud.volume = 0.35;
+  bgmAud.play().catch(() => {});
+}
+
+// hit rectangles, rebuilt every draw
+const hits = [];
+function button(x, y, w, h, label, action) {
+  hits.push({ x, y, w, h, action });
+  ctx.fillStyle = "#c8c8c8";
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "#8a8a8a";
+  ctx.fillRect(x, y + h - 4, w, 4);
+  ctx.fillRect(x + w - 4, y, 4, h);
+  ctx.fillStyle = "#303030";
+  ctx.font = "20px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(label, x + w / 2, y + h / 2 - 10);
+  ctx.textAlign = "left";
+}
+
+function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+
+function drawTown(s) {
+  // ground + fence + path + decor (procedural stand-ins; original town sprites live in image.bytes, codec unresolved)
+  px(0, 0, 1280, 720, "#7ec850");
+  px(0, 0, 1280, 26, "#e07030");                       // top banner
+  px(0, 694, 1280, 26, "#e07030");                     // bottom banner
+  for (let x = 40; x < 1240; x += 24) { px(x, 60, 8, 26, "#b5854a"); px(x, 634, 8, 26, "#b5854a"); }
+  px(40, 66, 1200, 6, "#b5854a"); px(40, 640, 1200, 6, "#b5854a");
+  // path
+  px(120, 560, 900, 40, "#d8b070"); px(600, 300, 60, 300, "#d8b070");
+  // pines
+  for (const [x, y] of [[90, 120], [150, 170], [60, 220], [210, 130]]) {
+    px(x + 14, y + 40, 10, 26, "#7a5230");
+    px(x, y + 10, 38, 34, "#2e7d32"); px(x + 6, y - 8, 26, 26, "#388e3c");
+  }
+  // boulders
+  px(180, 520, 44, 26, "#9e9e9e"); px(196, 508, 26, 16, "#bdbdbd");
+  // farmhouse
+  px(330, 300, 150, 90, "#c9a06a"); px(330, 270, 150, 34, "#8a6a40");
+  px(390, 262, 40, 14, "#4a90d9"); px(392, 340, 30, 50, "#c0392b");
+  px(500, 300, 12, 60, "#dddddd"); px(506, 288, 18, 12, "#eeeeee");
+  // construction site + plot
+  px(560, 300, 120, 80, "#a07848");
+  for (let x = 560; x < 680; x += 20) px(x, 300, 6, 80, "#7a5230");
+  px(600, 386, 70, 18, "#c0392b");
+  // shop (blue roof) — built facilities appear here
+  let bx = 640;
+  s.facilities.forEach((f, i) => {
+    if (!f.built) return;
+    px(bx, 430, 110, 70, "#e8d8b0"); px(bx, 404, 110, 30, "#3f76c1");
+    px(bx + 40, 396, 30, 12, "#f4c542"); px(bx + 44, 452, 26, 48, "#8a5a2a");
+    bx += 150;
+  });
+  // gates
+  px(1080, 320, 26, 90, "#b5854a"); px(1140, 320, 26, 90, "#b5854a");
+  px(1080, 314, 86, 10, "#8a6a40");
+  // phase-2 composition (e0/t1 captures): cave mound left, castle top-right,
+  // covered wagon right, villagers on the path, visible "!" marker post
+  ctx.fillStyle = "#6aa84f";
+  ctx.beginPath(); ctx.ellipse(180, 470, 150, 70, 0, Math.PI, 0); ctx.fill();
+  px(140, 430, 80, 44, "#4a3a2a"); px(156, 442, 48, 32, "#241c12");   // cave mouth
+  px(980, 90, 150, 120, "#e8d8b0"); px(980, 60, 150, 34, "#d2691e");   // castle keep + roof
+  px(1030, 30, 50, 34, "#d2691e"); px(1048, 6, 6, 26, "#8a6a40"); px(1054, 8, 26, 14, "#f4c542");
+  px(1010, 150, 24, 60, "#8a5a2a"); px(1080, 150, 24, 60, "#8a5a2a");
+  px(1150, 470, 110, 46, "#8a5a2a"); px(1146, 430, 118, 44, "#e8e0d0");  // covered wagon
+  px(1160, 512, 26, 26, "#5a4a2a"); px(1226, 512, 26, 26, "#5a4a2a");
+  for (const [x, y, c] of [[560, 545, "#c0392b"], [620, 548, "#3a6ea5"], [700, 545, "#7a9a4a"]]) {
+    px(x + 6, y, 12, 12, "#e8c8a0"); px(x, y + 12, 24, 22, c);        // villager sprites
+  }
+  px(596, 268, 8, 60, "#8a6a40");                                       // marker post
+  ctx.fillStyle = "#f4c542"; ctx.font = "bold 30px monospace";
+  ctx.fillText("!", 594, 258);
+  for (const [x, y] of [[300, 620], [420, 640], [760, 630], [900, 620]]) {
+    px(x, y, 6, 6, "#e05a9a"); px(x + 8, y - 4, 6, 6, "#f4c542"); px(x + 16, y, 6, 6, "#ffffff");
+  }
+  // built facility huts (state-driven)
+  (s.built || []).forEach((b, i) => {
+    if (!b) return;
+    const x = 240 + i * 120, y = 580;
+    px(x, y, 70, 46, "#a87f52"); px(x - 6, y - 18, 82, 20, "#7a4a2a");   // walls + roof
+    px(x + 28, y + 18, 16, 28, "#5a3a1a");                                // door
+  });
+}
+
+function drawHud(s) {
+  ctx.font = "22px monospace";
+  ctx.fillStyle = "#fff2cc";
+  if (imgs[1] && imgs[1].complete) ctx.drawImage(imgs[1], 4, 4, 40, 40);
+  px(50, 26, 230, 30, "#5a4a2a");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(`${s.y}년 ${s.m}월 ${s.w}주`, 58, 32);
+  px(1050, 26, 180, 30, "#f4e9c8");
+  ctx.fillStyle = "#5a4a2a";
+  ctx.fillText(`${s.money.toLocaleString()} G`, 1062, 32);
+  px(1150, 62, 80, 26, "#f4e9c8");
+  px(1156, 68, 14, 14, "#8a6a40");
+  ctx.fillStyle = "#5a4a2a";
+  ctx.fillText(String(s.villagePoints), 1176, 66);
+  // popularity gauge
+  ctx.beginPath();
+  ctx.arc(1180, 640, 34, 0, Math.PI * 2);
+  ctx.fillStyle = "#f4e9c8"; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(1180, 640, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.popularity / 100));
+  ctx.strokeStyle = "#e05a9a"; ctx.lineWidth = 8; ctx.stroke();
+  ctx.beginPath();                                                  // needle + tick ring
+  const ang = -Math.PI / 2 + Math.PI * 2 * (s.popularity / 100);
+  ctx.moveTo(1180, 640); ctx.lineTo(1180 + 22 * Math.cos(ang), 640 + 22 * Math.sin(ang));
+  ctx.strokeStyle = "#5a4a2a"; ctx.lineWidth = 3; ctx.stroke();
+  for (let k = 0; k <= 10; k++) {
+    const a = -Math.PI / 2 + Math.PI * 2 * (k / 10);
+    px(1180 + 30 * Math.cos(a) - 2, 640 + 30 * Math.sin(a) - 2, 4, 4, "#8a6a40");
+  }
+  ctx.fillStyle = "#5a4a2a";
+  ctx.font = "16px monospace";
+  ctx.fillText(`인기 ${s.popularity}`, 1146, 676);
+}
+
+function drawMenu(s) {
+  px(430, 90, 420, 520, "#f6fbe8");
+  px(430, 90, 420, 40, "#f4c542");
+  const tabs = ["설비", "일반", "음식"];
+  tabs.forEach((t, i) => {
+    const x = 440 + i * 130;
+    px(x, 96, 120, 28, i === s.tab ? "#ffe27a" : "#e8e0c0");
+    ctx.fillStyle = "#5a4a2a"; ctx.font = "18px monospace";
+    ctx.fillText(t, x + 8, 102);
+    if (i > 0) { px(x + 78, 92, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", x + 84, 94); }
+    hits.push({ x, y: 96, w: 120, h: 28, action: () => { state = apply(state, { type: "setTab", i }); } });
+  });
+  s.facilities.forEach((f, i) => {
+    const y = 150 + i * 100;
+    if (s.sel === i) px(450, y, 380, 84, "#ffd9a0");
+    if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 460, y + 6, 72, 72);
+    else px(460, y + 6, 72, 72, "#b0c4de");
+    ctx.fillStyle = "#303030"; ctx.font = "18px monospace";
+    const names = { steamBunShop: "찐빵 가게", breadShop: "빵 가게", road: "길", demolish: "철거", recruit: "입주모집", sunflower: "해바라기" };
+    ctx.fillText(names[f.key] ?? f.key, 546, y + 22);
+    ctx.fillText(f.built ? "지음" : `${f.price} G`, 700, y + 48);
+    hits.push({ x: 450, y, w: 380, h: 84, action: () => { state = apply(state, { type: "clickRow", i }); if (se) { se.currentTime = 0; se.play().catch(() => {}); } } });
+  });
+  for (let i = s.facilities.length; i < 5; i++) {
+    const y = 150 + i * 100;
+    ctx.fillStyle = "#9aa08a"; ctx.font = "18px monospace";
+    ctx.fillText("---", 610, y + 30);
+  }
+  // b11 stats box (labels clipped in-frame; read as 수입/경비/총계)
+  px(60, 150, 150, 130, "#f6f2e8");
+  ctx.fillStyle = "#b03030"; ctx.font = "15px monospace";
+  ctx.fillText("수입 1,580 G", 68, 172);
+  ctx.fillText("경비 2,320 G", 68, 202);
+  ctx.fillText("총계   740 G", 68, 232);
+  button(560, 560, 160, 36, "건설", () => { state = apply(state, { type: "confirmBuild" }); });
+  button(960, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closeMenu" }); });
+  button(60, 660, 120, 40, "정보", () => {});
+}
+
+let DIALOG_LINES = [
+  "새로운 시설이 완성되어 마을의 인기가 올라갔습니다!!",
+  "인기가 높을수록 많은 모험가가 찾게 됩니다. 앞으로의 발전이 기대네요.",
+  "앗, 마을 입구에 모험가가 찾아왔습니다!!",
+  "모험가는 마을의 상점에서 전투 준비를 하고 몬스터 퇴치에 나섭니다.",
+  "몬스터를 많이 잡을수록 마을발전이 빨라집니다.",
+  "여기에선 모험가에게 선물을 줄 수 있습니다.",
+  "상점이 많을수록 마을의 인기가 올라갑니다.",
+  "이 조건을 채우면 마을 랭크가 올라가고 칭호를 얻을 수 있는듯하네요.",
+];
+
+// real UI text from the live-process corpus (2,088 lines); embedded lines are the fallback
+fetch("assets/strings-from-memory.txt")
+  .then((r) => r.text())
+  .then((txt) => {
+    const lines = txt.split("\n").map((s) => s.trim()).filter((s) => s.length >= 8);
+    if (lines.length > 50) { DIALOG_LINES = lines; cv.dataset.corpus = String(lines.length); console.log("corpus loaded", lines.length); }
+  })
+  .catch(() => console.log("corpus unavailable, using embedded lines"));
+
+const ADVENTURERS = ["전 논발", "금 강산", "이 풍작"];
+const ROSTER_LINES = [
+  "다음 화면에서 모험가에게 선물할 장비나 아이템을 고릅니다.",
+  "좋은 장비를 선물하여 강력한 모험가로 성장시킵시다!!",
+];
+
+const GIFT_ITEMS = [
+  { name: "철검", atk: 3, mag: 0 },
+  { name: "단검", atk: 1, mag: 0 },
+];
+
+function drawGift(s) {
+  px(300, 90, 680, 540, "#c9a06a");
+  px(316, 106, 648, 508, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("선물 1/5", 336, 116);
+  px(340, 150, 130, 40, "#f4c542");
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("무기", 372, 160);
+  ctx.fillText("가격", 840, 160);
+  GIFT_ITEMS.forEach((it, i) => {
+    const y = 200 + i * 70;
+    px(330, y, 620, 60, i === 0 ? "#ffd9a0" : "#e8dcc0");
+    if (imgs[0] && imgs[0].complete) ctx.drawImage(imgs[0], 340, y + 8, 44, 44);
+    else px(340, y + 8, 44, 44, "#9aa8c0");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText(it.name, 400, y + 22);
+    px(820, y + 14, 60, 20, "#4a90d9");
+  });
+  ctx.fillStyle = "#b03030"; ctx.font = "15px monospace";
+  ctx.fillText(`공격 +${GIFT_ITEMS[0].atk}`, 480, 470);
+  ctx.fillStyle = "#3050b0"; ctx.font = "15px monospace";
+  ctx.fillText(`마법 +${GIFT_ITEMS[0].mag}`, 660, 470);
+  button(900, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawRoads(s) {
+  const n = s.roadsPlaced ? 6 : 0;   // boolean in state; tile count unmodelled
+  for (let i = 0; i < n; i++) {
+    px(430, 240 + i * 45, 40, 22, "#c8a06a");
+    px(430, 240 + i * 45, 40, 4, "#a87f52");            // kerb edge
+  }
+}
+
+function drawRank(s) {
+  px(330, 100, 620, 500, "#c9a06a");
+  px(346, 116, 588, 468, "#f6f2e8");
+  px(346, 116, 588, 36, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("마을 랭크업", 366, 126);
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("모험 마을", 366, 168);
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < s.rank ? "#4a90d9" : "#d8d0c0"; ctx.fillText("★", 500 + i * 26, 168); }
+  ctx.fillText(`★${s.rank} 의 랭크업 조건`, 366, 200);
+  const rows = [
+    ["마을 인기", `${s.popularity} / 300`],
+    ["월간 수입", `${s.monthlyIncome.toLocaleString()}G / 5,000G`],
+    ["이벤트 개최 횟수", `${s.eventsHeld} / 2`],
+    ["빵 가게(을)를 건설", s.bakeryBuilt ? "✓" : ""],
+  ];
+  rows.forEach((r, i) => {
+    const y = 236 + i * 56;
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(r[0], 380, y);
+    ctx.fillText(r[1], 620, y);
+    const met = (i === 0 && s.popularity >= 300) || (i === 1 && s.monthlyIncome >= 5000) || (i === 2 && s.eventsHeld >= 2) || (i === 3 && s.bakeryBuilt);
+    ctx.fillStyle = met ? "#2a8a3a" : "#b03030"; ctx.fillText(met ? "✓" : "×", 880, y);
+  });
+  button(560, 540, 160, 40, "확인", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawTitle(s) {
+  ctx.fillStyle = "#8fd0f0"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "#7ab55c"; ctx.fillRect(0, 430, cv.width, cv.height - 430);
+  ctx.textAlign = "center";
+  ctx.font = "bold 44px monospace"; ctx.fillStyle = "#e8b020";
+  ctx.fillText("Dungeon Village", cv.width / 2, 200);
+  ctx.font = "14px monospace"; ctx.fillStyle = "#fff";
+  ctx.fillText("©KAIROSOFT", 120, cv.height - 60);
+  ctx.fillText("ver 2.56", cv.width - 120, cv.height - 60);
+  ctx.textAlign = "left";
+  hits.push({ x: 0, y: 0, w: cv.width, h: cv.height, action: () => { state = apply(state, { type: "clickTitle" }); } });
+}
+
+function drawSlots(s) {
+  ctx.fillStyle = "#8fd0f0"; ctx.fillRect(0, 0, cv.width, cv.height);
+  px(300, 90, 680, 520, "#c9a06a");
+  px(316, 106, 648, 488, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText(`세이브 슬롯 ${s.slotPage + 1}/2`, 420, 116);
+  ctx.fillStyle = "#3a6ea5"; ctx.font = "15px monospace";
+  ctx.fillText("세이브 데이터를 로드", 480, 156);
+  if (s.slotPage === 1) {
+    px(340, 180, 580, 96, "#d8d4cc");
+    px(352, 192, 64, 64, "#a09888");
+    ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.fillText("AUTO", 360, 228);
+    ctx.fillStyle = "#605848"; ctx.font = "15px monospace";
+    ctx.fillText("중단 데이터 없음", 440, 226);
+    px(340, 290, 580, 96, "#ffffff");
+    px(352, 302, 64, 64, "#3a6ea5");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText("빈 슬롯", 440, 336);
+    hits.push({ x: 340, y: 290, w: 580, h: 96, action: () => { state = apply(state, { type: "clickEmptySlot" }); } });
+  }
+  if (s.slotPage === 0) s.slots.forEach((sl, i) => {
+    const y = 180 + i * 110;
+    px(340, y, 580, 96, "#ffffff");
+    px(352, y + 12, 64, 64, sl.auto ? "#b03030" : "#3a6ea5");
+    if (sl.auto) { ctx.fillStyle = "#fff"; ctx.font = "10px monospace"; ctx.fillText("AUTO", 360, y + 48); }
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(sl.name, 440, y + 40);
+    ctx.font = "12px monospace";
+    ctx.fillText(sl.date, 440, y + 66);
+    ctx.fillText(`${sl.money.toLocaleString()} G`, 780, y + 66);
+    if (s.contextSlot === i) px(430, y + 20, 300, 30, "#cfd8f0");
+    hits.push({ x: 340, y: y, w: 580, h: 96, action: () => { state = apply(state, { type: "clickSlot", i: i }); } });
+  });
+  ctx.fillStyle = "#808080"; ctx.font = "12px monospace";
+  ctx.fillText("데이터를 선택하여 주십시오", 470, 420);
+  if (s.contextSlot >= 0) {
+    px(700, 200, 180, 150, "#c9a06a");
+    ["이어하기", "처음부터", "삭제하기"].forEach((label, i) => {
+      px(710, 210 + i * 44, 160, 36, "#f6f2e8");
+      ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+      ctx.fillText(label, 740, 222 + i * 44);
+      hits.push({ x: 710, y: 210 + i * 44, w: 160, h: 36, action: () => { state = apply(state, { type: "clickContext", kind: ["continue", "new", "delete"][i] }); } });
+    });
+  }
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
+  hits.push({ x: 320, y: 100, w: 40, h: 30, action: () => { state = apply(state, { type: "slotPage", d: -1 }); } });
+  hits.push({ x: 920, y: 100, w: 40, h: 30, action: () => { state = apply(state, { type: "slotPage", d: 1 }); } });
+}
+
+function drawNewGame(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("처음부터", 366, 144);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을 이름", 380, 210);
+  px(560, 196, 260, 30, "#e8a020");
+  ctx.fillStyle = "#fff"; ctx.font = "15px monospace";
+  ctx.fillText(s.villageName, 570, 202);
+  ctx.fillStyle = "#303030";
+  ctx.fillText("모험가 이름", 380, 270);
+  ctx.fillText(s.heroName, 570, 270);
+  ctx.fillText("성별", 380, 330);
+  hits.push({ x: 400, y: 316, w: 40, h: 30, action: () => { state = apply(state, { type: "cycleGender" }); } });
+  ctx.fillText("◀", 408, 322);
+  ctx.fillText(s.gender, 570, 330);
+  hits.push({ x: 640, y: 316, w: 40, h: 30, action: () => { state = apply(state, { type: "cycleGender" }); } });
+  ctx.fillText("▶", 648, 322);
+  button(520, 480, 200, 40, "게임 스타트", () => { state = apply(state, { type: "startGame" }); });
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
+}
+
+function drawEventRun(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 174);
+  px(430, 190, 420, 160, "#8fd0f0");
+  px(430, 380, 420, 22, "#3a3a3a");
+  px(432, 382, 210, 18, "#4a9a3a");                       // progress bar, partly filled
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("청소 활동(을)를 실행 중", 470, 420);
+  hits.push({ x: 330, y: 150, w: 620, h: 380, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+function drawEventResult(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 174);
+  px(430, 190, 420, 150, "#8fd0f0");
+  px(380, 210, 30, 40, "#c0392b"); px(386, 200, 18, 14, "#e8c8a0");     // cheering sprites
+  px(850, 210, 30, 40, "#3a6ea5"); px(856, 200, 18, 14, "#e8c8a0");
+  px(430, 360, 420, 60, "#ffffff");
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을의 인기가 10 상승했습니다!", 450, 382);
+  ctx.fillStyle = "#8a6a40"; ctx.fillText("▼", 820, 408);
+  hits.push({ x: 330, y: 150, w: 620, h: 380, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+function drawEventMenu(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("이벤트 개최", 366, 144);
+  ["여름", "남용", "가격"].forEach((lab, i) => {
+    px(360 + i * 130, 186, 110, 34, i === 0 ? "#e8a020" : "#d8d0c0");
+    ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+    ctx.fillText(lab, 380 + i * 130, 196);
+  });
+  px(360, 236, 560, 60, "#ffd9a0");
+  ctx.fillStyle = "#303030"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 380, 258);
+  ctx.fillText("20", 860, 258);
+  hits.push({ x: 360, y: 236, w: 560, h: 60, action: () => { state = apply(state, { type: "clickEventList" }); } });
+  ctx.fillStyle = "#303030"; ctx.font = "14px monospace";
+  ctx.fillText("마을의 인기가 상승합니다", 430, 330);
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawEventConfirm(s) {
+  px(330, 120, 620, 460, "#c9a06a");
+  px(346, 136, 588, 428, "#f6f2e8");
+  px(346, 136, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("청소 활동", 366, 144);
+  px(430, 190, 420, 180, "#8fd0f0");
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText("마을이 깨끗해지고 인기도 상승", 420, 400);
+  button(430, 440, 180, 40, "개최한다", () => { playSe("commit"); state = apply(state, { type: "holdEvent" }); });
+  button(640, 440, 200, 40, "개최하지 않는다", () => { state = apply(state, { type: "closePanel" }); });
+  button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawPlacement(s) {
+  // b15–b19: panel closed, blue tile cursor, prompt bubble, resource counters top-left
+  px(30, 70, 26, 26, "#4a90d9"); ctx.fillStyle = "#fff"; ctx.font = "14px monospace"; ctx.fillText("1", 40, 80);
+  px(70, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 80, 80);
+  px(110, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 120, 80);
+  ctx.strokeStyle = "#39c5cf"; ctx.lineWidth = 3;
+  ctx.strokeRect(600, 300, 48, 24); ctx.strokeRect(612, 288, 24, 48);
+  px(400, 600, 480, 60, "#f6f2e8");
+  px(410, 606, 48, 48, "#f4c542");
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+  ctx.fillText("어디부터 깔겠습니까", 470, 620);
+  button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
+}
+
+function drawRoster(s) {
+  px(300, 90, 680, 540, "#c9a06a");
+  px(316, 106, 648, 508, "#f6f2e8");
+  px(316, 106, 648, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText(`모험가 리스트 ${s.rosterPage}/3`, 336, 116);
+  px(880, 110, 26, 26, "#4a90d9"); px(910, 110, 26, 26, "#4a90d9");
+  ctx.fillStyle = "#ffffff"; ctx.font = "16px monospace";
+  ctx.fillText("◀", 886, 118); ctx.fillText("▶", 916, 118);
+  hits.push({ x: 880, y: 110, w: 26, h: 26, action: () => { state = apply(state, { type: "rosterPage", dir: -1 }); } });
+  hits.push({ x: 910, y: 110, w: 26, h: 26, action: () => { state = apply(state, { type: "rosterPage", dir: 1 }); } });
+  ctx.fillStyle = "#3a2a1a"; ctx.font = "15px monospace";
+  ctx.fillText("이름", 340, 156); ctx.fillText("장비", 560, 156);
+  ADVENTURERS.forEach((name, i) => {
+    const y = 170 + i * 90;
+    const hot = s.advSel === i;
+    px(330, y, 620, 80, hot ? "#ffd9a0" : "#e8dcc0");
+    if (imgs[2] && imgs[2].complete) ctx.drawImage(imgs[2], 340, y + 8, 64, 64);
+    else px(340, y + 8, 64, 64, "#7a9a4a");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText(name, 420, y + 30);
+    for (let e = 0; e < 4; e++) px(420 + e * 34, y + 44, 28, 28, e === 0 ? "#9aa8c0" : "#d8d0c0");
+    hits.push({ x: 330, y, w: 620, h: 80, action: () => { state = apply(state, { type: "pickAdventurer", i }); } });
+  });
+  ctx.fillStyle = "#8a6a40"; ctx.font = "14px monospace";
+  ctx.fillText("모험가를 선택하여 주십시오", 340, 460);
+  button(900, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
+}
+
+function drawSide(s) {
+  const rows = ["건설", "모험", "관리", "정보", "시스템"];
+  rows.forEach((label, i) => {
+    const y = 150 + i * 70;
+    const hot = s.sideSel === i || (i === 0 && s.subMenu === "gift");
+    px(60, y, 240, 60, hot ? "#ffd9a0" : "#c9a06a");
+    px(60, y + 56, 240, 4, "#8a6a40");
+    // per-row glyphs: hammer / sword / person / book / crossed tools
+    const gx = 74, gy = y + 16;
+    ctx.fillStyle = "#3a2a1a";
+    if (i === 0) { px(gx, gy, 22, 8, "#8a8a8a"); px(gx + 8, gy + 8, 7, 18, "#8a5a2a"); }
+    else if (i === 1) { px(gx + 4, gy - 6, 6, 26, "#b8b8c8"); px(gx - 2, gy + 8, 18, 6, "#8a6a40"); }
+    else if (i === 2) { px(gx + 6, gy - 6, 10, 10, "#e8c8a0"); px(gx + 2, gy + 6, 18, 16, "#3a6ea5"); }
+    else if (i === 3) { px(gx, gy, 10, 16, "#f6f2e8"); px(gx + 11, gy, 10, 16, "#f6f2e8"); px(gx + 9, gy, 3, 16, "#8a6a40"); }
+    else { px(gx, gy, 22, 6, "#8a8a8a"); px(gx + 8, gy - 6, 6, 22, "#8a8a8a"); }
+    ctx.font = "20px monospace";
+    ctx.fillText(label, 110, y + 20);
+    if (i === 0) { px(252, y + 4, 40, 14, "#f4c542"); ctx.fillStyle = "#a03030"; ctx.font = "10px monospace"; ctx.fillText("NEW", 258, y + 6); }
+    hits.push({ x: 60, y, w: 240, h: 60, action: () => { state = apply(state, { type: "clickSide", i }); } });
+  });
+  if (s.sideSel === 2 && !s.subMenu) {
+    px(320, 260, 160, 50, "#f4c542");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
+    ctx.fillText("이벤트 개최", 336, 276);
+    hits.push({ x: 320, y: 260, w: 160, h: 50, action: () => { state = apply(state, { type: "clickEventOpen" }); } });
+  }
+  if (s.subMenu === "gift") {
+    px(320, 220, 160, 50, "#f4c542");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "18px monospace";
+    ctx.fillText("선물하기", 340, 235);
+    hits.push({ x: 320, y: 220, w: 160, h: 50, action: () => { state = apply(state, { type: "clickSub" }); } });
+  }
+}
+
+function drawDialog(s) {
+  px(400, 210, 480, 370, "#f6f2e8");
+  px(400, 210, 480, 40, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "18px monospace";
+  ctx.fillText("대화창", 420, 220);
+  px(416, 262, 448, 250, "#ffffff");
+  if (imgs[2] && imgs[2].complete) {
+    ctx.drawImage(imgs[2], 424, 270, 64, 64);           // speaker portrait (16x16 tex)
+    px(424, 338, 64, 20, "#e8dcc0");
+  }
+  ctx.fillStyle = "#303030"; ctx.font = "17px monospace";
+  const line = s.advSel >= 0 && s.dlg <= ROSTER_LINES.length
+    ? ROSTER_LINES[(s.dlg - 1) % ROSTER_LINES.length]
+    : DIALOG_LINES[(s.dlg - 1) % DIALOG_LINES.length];
+  // naive wrap
+  let y = 276; let cur = "";
+  for (const ch of line) {
+    cur += ch;
+    if (cur.length >= 18) { ctx.fillText(cur, 500, y); y += 26; cur = ""; }
+  }
+  if (cur) { ctx.fillText(cur, 500, y); y += 26; }
+  ctx.fillStyle = "#8a6a40"; ctx.font = "15px monospace";
+  ctx.fillText(s.dlgSpeaker || "촌장님 딸", 424, 352);
+  px(820, 500, 40, 60, "#4a90d9"); px(828, 486, 24, 20, "#f4c542");
+  hits.push({ x: 400, y: 210, w: 480, h: 370, action: () => { state = apply(state, { type: "clickDialog" }); } });
+}
+
+window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
+window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
+window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
+
+window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
+  document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
+  if (e.key === " " || e.key === "Enter") { state = apply(state, { type: "clickDialog" }); }
+  else if (e.key === "Escape") { state = apply(state, { type: "closePanel" }); }
+  else if (e.key >= "1" && e.key <= "5") { if (!state.side) state = apply(state, { type: "openMenu" }); state = apply(state, { type: "clickSide", i: Number(e.key) - 1 }); }
+});
+
+function drawSeason(s) {
+  const m = s.m;
+  const tint = m === 12 || m <= 2 ? [220, 235, 250] : m >= 9 ? [250, 220, 180] : m >= 6 ? [250, 245, 200] : [225, 245, 220];
+  ctx.fillStyle = `rgba(${tint[0]},${tint[1]},${tint[2]},0.22)`;
+  ctx.fillRect(0, 60, 1280, 600);
+  if (s.weather === "rain") {
+    ctx.strokeStyle = "rgba(90,120,170,0.5)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 97) % 1280, y = 80 + ((i * 173) % 560);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 16); ctx.stroke();
+    }
+  }
+  if (m === 12 || m <= 2) {
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    for (let i = 0; i < 40; i++) px((i * 131) % 1280, 90 + ((i * 211) % 540), 4, 4, "rgba(255,255,255,0.8)");
+  }
+}
+function draw() {
+  requestAnimationFrame(draw);
+  try {
+  hits.length = 0;
+  ctx.clearRect(0, 0, 1280, 720);
+  drawTown(state);
+  if (state.screen === "town") drawSeason(state);
+  drawHud(state);
+  // clickMap sits UNDER the side rows so rows win the reverse-order hit test
+  if (state.side) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
+  if (state.side) drawSide(state);
+  if (state.dlg > 0) drawDialog(state);
+  drawRoads(state);
+  if (!state.panel && !state.placeMode && !state.menuOpen && !state.side) {
+    // villager / exclamation marker (v0): opens the rank-up panel
+    hits.push({ x: 570, y: 250, w: 80, h: 80, action: () => { playSe("marker"); state = apply(state, { type: "clickMarker" }); } });
+  }
+  if (state.screen === "title") { window.__dbg.title++; drawTitle(state); return; }
+  if (state.screen === "slots") {
+    window.__dbg.slots++;
+    if (state.setupOpen) drawNewGame(state);
+    else drawSlots(state);
+    return;
+  }
+  window.__dbg.other++;
+  if (state.msgBox) {
+    px(440, 240, 400, 200, "#c9a06a");
+    px(452, 252, 376, 176, "#f6f2e8");
+    px(452, 252, 376, 30, "#8a6a40");
+    ctx.fillStyle = "#fff2cc"; ctx.font = "14px monospace";
+    ctx.fillText("메시지", 470, 258);
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText("게임 세이브 완료", 520, 310);
+    button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeMsg" }); });
+  }
+  if (state.eventPhase === "run") drawEventRun(state);
+  else if (state.eventPhase === "result") drawEventResult(state);
+  if (state.eventConfirm) drawEventConfirm(state);
+  else if (state.eventMenuOpen) drawEventMenu(state);
+  if (state.panel === "rank") drawRank(state);
+  if (state.placeMode) drawPlacement(state);
+  if (state.panel === "roster") drawRoster(state);
+  if (state.panel === "gift") drawGift(state);
+  if (state.menuOpen) drawMenu(state);
+  else if (!state.side && !state.placeMode) {
+    button(60, 660, 120, 40, "세이브", () => {
+      playSe("save");
+      localStorage.setItem("dv-save", JSON.stringify(state));
+      localStorage.setItem("dv-save-rec", JSON.stringify(serializeSave(state)));
+      state = apply(state, { type: "saveSlot" });
+    });
+    button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
+    button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
+  } else if (!state.placeMode) {
+    button(1130, 660, 120, 40, "메뉴", () => {});
+  }
+  } catch (e) { window.__dbg.drawerr = String(e && e.message || e); }
+}
+
+cv.addEventListener("dblclick", () => { state = apply(state, { type: "enterPlace" }); });
+cv.addEventListener("pointerdown", (ev) => {
+  playSe("click"); setBgm(state.screen);
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * (1280 / r.width);
+  const y = (ev.clientY - r.top) * (720 / r.height);
+  for (let i = hits.length - 1; i >= 0; i--) {   // topmost (last pushed) wins
+    const h = hits[i];
+    if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { h.action(); break; }
+  }
+});
+
+draw();

@@ -1,0 +1,216 @@
+{
+  "game": "dungeon-village",
+  "name": "save-load-rec",
+  "initial": {
+    "y": 1,
+    "m": 4,
+    "w": 1,
+    "villagePoints": 10,
+    "money": 4000,
+    "popularity": 50,
+    "menuOpen": false,
+    "tab": 0,
+    "sel": -1,
+    "dlg": 0,
+    "side": false,
+    "subMenu": null,
+    "sideSel": -1,
+    "panel": null,
+    "rosterPage": 1,
+    "advSel": -1,
+    "placeMode": false,
+    "roadsPlaced": true,
+    "built": [
+      false
+    ],
+    "dlgSpeaker": "촌장님 딸",
+    "msgBox": false,
+    "expeditionPending": false,
+    "rank": 1,
+    "monthlyIncome": 2420,
+    "eventsHeld": 0,
+    "bakeryBuilt": false,
+    "screen": "town",
+    "slotPage": 0,
+    "contextSlot": -1,
+    "slots": [],
+    "setupOpen": false,
+    "villageName": "모험 마을",
+    "heroName": "한 모험",
+    "gender": "남",
+    "eventMenuOpen": false,
+    "eventConfirm": false,
+    "eventPhase": "idle",
+    "weather": "clear"
+  },
+  "tape": [],
+  "inputs": [
+    {
+      "type": "loadRec",
+      "recs": [
+        {
+          "type": 51,
+          "payload": [
+            1,
+            5,
+            4,
+            0
+          ]
+        },
+        {
+          "type": 54,
+          "payload": [
+            164,
+            16,
+            0,
+            0
+          ]
+        },
+        {
+          "type": 34,
+          "payload": [
+            70,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "type": 48,
+          "payload": [
+            26,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "type": 50,
+          "payload": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "type": 43,
+          "payload": [
+            235,
+            170,
+            168,
+            237
+          ]
+        },
+        {
+          "type": 43,
+          "payload": [
+            151,
+            152,
+            32,
+            235
+          ]
+        },
+        {
+          "type": 43,
+          "payload": [
+            167,
+            136,
+            236,
+            157
+          ]
+        },
+        {
+          "type": 43,
+          "payload": [
+            132,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "placeMode": false,
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "screen": "town",
+      "slots": [],
+      "slotPage": 0,
+      "contextSlot": -1,
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle",
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "expeditionPending": false,
+      "roadsPlaced": true,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "y": 1,
+      "m": 4,
+      "w": 1,
+      "money": 4000,
+      "popularity": 50,
+      "villagePoints": 10,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "built": []
+    },
+    {
+      "placeMode": false,
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "screen": "town",
+      "slots": [],
+      "slotPage": 0,
+      "contextSlot": -1,
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle",
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "expeditionPending": false,
+      "roadsPlaced": true,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "y": 1,
+      "m": 5,
+      "w": 4,
+      "money": 4260,
+      "popularity": 70,
+      "villagePoints": 26,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "built": []
+    }
+  ],
+  "note": "㉖: record-store mirror load path (parseSave hydrates the town state)"
+}

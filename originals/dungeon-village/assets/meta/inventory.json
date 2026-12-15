@@ -1,0 +1,278 @@
+{
+ "inventory": {
+  "PlayerSettings": 1,
+  "InputManager": 1,
+  "TagManager": 1,
+  "AudioManager": 1,
+  "ScriptMapper": 1,
+  "MonoManager": 1,
+  "GraphicsSettings": 1,
+  "TimeManager": 1,
+  "DelayedCallManager": 1,
+  "PhysicsManager": 1,
+  "BuildSettings": 1,
+  "QualitySettings": 1,
+  "ResourceManager": 1,
+  "NavMeshProjectSettings": 1,
+  "Physics2DSettings": 1,
+  "RuntimeInitializeOnLoadManager": 1,
+  "StreamingManager": 1,
+  "VFXManager": 1,
+  "PreloadData": 2,
+  "Material": 5,
+  "Shader": 1050,
+  "MonoScript": 1739,
+  "Texture2D": 73,
+  "TextAsset": 25,
+  "AudioClip": 26,
+  "Font": 4,
+  "Sprite": 69,
+  "SpriteMeta": 69,
+  "GameObject": 1,
+  "Transform": 1,
+  "Camera": 1,
+  "LightingSettings": 1
+ },
+ "fails": [
+  [
+   "resources.assets",
+   "Texture2D",
+   5,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   6,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   7,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   8,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   9,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   10,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   11,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   12,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   13,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   14,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   15,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   16,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   17,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   18,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   19,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   20,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   21,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   22,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   23,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   24,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   25,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   26,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   27,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   28,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   29,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   30,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   31,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   32,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   33,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   34,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   35,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   36,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   37,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   38,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   39,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   40,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   41,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   42,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   43,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ],
+  [
+   "resources.assets",
+   "Texture2D",
+   44,
+   "TypeError(\"'NoneType' object is not callable\")"
+  ]
+ ]
+}

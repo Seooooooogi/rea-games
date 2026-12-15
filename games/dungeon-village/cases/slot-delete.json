@@ -1,0 +1,260 @@
+{
+  "game": "dungeon-village",
+  "name": "slot-delete",
+  "initial": {
+    "y": 1,
+    "m": 4,
+    "w": 1,
+    "money": 4000,
+    "popularity": 50,
+    "villagePoints": 10,
+    "menuOpen": false,
+    "tab": 0,
+    "sel": -1,
+    "dlg": 0,
+    "side": false,
+    "subMenu": null,
+    "sideSel": -1,
+    "panel": null,
+    "rosterPage": 1,
+    "advSel": -1,
+    "placeMode": false,
+    "roadsPlaced": true,
+    "built": [
+      false
+    ],
+    "dlgSpeaker": "촌장님 딸",
+    "msgBox": false,
+    "expeditionPending": false,
+    "rank": 1,
+    "monthlyIncome": 2420,
+    "eventsHeld": 0,
+    "bakeryBuilt": false,
+    "screen": "slots",
+    "slotPage": 0,
+    "contextSlot": -1,
+    "slots": [
+      {
+        "auto": true,
+        "name": "모험 마을",
+        "date": "1년 5월 4주",
+        "money": 5760
+      }
+    ],
+    "facilities": [
+      {
+        "key": "road",
+        "price": 10,
+        "built": false
+      }
+    ],
+    "setupOpen": false,
+    "villageName": "모험 마을",
+    "heroName": "한 모험",
+    "gender": "남",
+    "eventMenuOpen": false,
+    "eventConfirm": false,
+    "eventPhase": "idle"
+  },
+  "tape": [],
+  "inputs": [
+    {
+      "type": "clickTitle"
+    },
+    {
+      "type": "clickSlot",
+      "i": 0
+    },
+    {
+      "type": "clickContext",
+      "kind": "delete"
+    }
+  ],
+  "trace": [
+    {
+      "y": 1,
+      "m": 4,
+      "w": 1,
+      "money": 4000,
+      "popularity": 50,
+      "villagePoints": 10,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "placeMode": false,
+      "roadsPlaced": true,
+      "built": [
+        false
+      ],
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "expeditionPending": false,
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "screen": "slots",
+      "slotPage": 0,
+      "contextSlot": -1,
+      "slots": [
+        {
+          "auto": true,
+          "name": "모험 마을",
+          "date": "1년 5월 4주",
+          "money": 5760
+        }
+      ],
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle"
+    },
+    {
+      "y": 1,
+      "m": 4,
+      "w": 1,
+      "money": 4000,
+      "popularity": 50,
+      "villagePoints": 10,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "placeMode": false,
+      "roadsPlaced": true,
+      "built": [
+        false
+      ],
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "expeditionPending": false,
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "screen": "slots",
+      "slotPage": 0,
+      "contextSlot": -1,
+      "slots": [
+        {
+          "auto": true,
+          "name": "모험 마을",
+          "date": "1년 5월 4주",
+          "money": 5760
+        }
+      ],
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle"
+    },
+    {
+      "y": 1,
+      "m": 4,
+      "w": 1,
+      "money": 4000,
+      "popularity": 50,
+      "villagePoints": 10,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "placeMode": false,
+      "roadsPlaced": true,
+      "built": [
+        false
+      ],
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "expeditionPending": false,
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "screen": "slots",
+      "slotPage": 0,
+      "contextSlot": 0,
+      "slots": [
+        {
+          "auto": true,
+          "name": "모험 마을",
+          "date": "1년 5월 4주",
+          "money": 5760
+        }
+      ],
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle"
+    },
+    {
+      "y": 1,
+      "m": 4,
+      "w": 1,
+      "money": 4000,
+      "popularity": 50,
+      "villagePoints": 10,
+      "menuOpen": false,
+      "tab": 0,
+      "sel": -1,
+      "dlg": 0,
+      "side": false,
+      "subMenu": null,
+      "sideSel": -1,
+      "panel": null,
+      "rosterPage": 1,
+      "advSel": -1,
+      "placeMode": false,
+      "roadsPlaced": true,
+      "built": [
+        false
+      ],
+      "dlgSpeaker": "촌장님 딸",
+      "msgBox": false,
+      "expeditionPending": false,
+      "rank": 1,
+      "monthlyIncome": 2420,
+      "eventsHeld": 0,
+      "bakeryBuilt": false,
+      "screen": "slots",
+      "slotPage": 0,
+      "contextSlot": -1,
+      "slots": [],
+      "setupOpen": false,
+      "villageName": "모험 마을",
+      "heroName": "한 모험",
+      "gender": "남",
+      "eventMenuOpen": false,
+      "eventConfirm": false,
+      "eventPhase": "idle"
+    }
+  ]
+}

@@ -57,3 +57,4 @@ existing game, and the genre's best-known name is the trademark above.
 
 The recordings (games/*/cases) are measurements of how the originals behave: input lists, random numbers (and, for
 cruel-mines, the mine layouts its solver returned) and resulting game states.
+dungeon-village: Kairosoft Dungeon Village (Steam 1859360), proprietary, vendored under originals/dungeon-village.

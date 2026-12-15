@@ -1,0 +1,2121 @@
+﻿0,accessory,0-1,Normal Pendant
+1,accessory,1-1,Heart Pendant
+2,accessory,2-1,Lucky Pendant
+3,accessory,3-1,Leather Gloves
+4,accessory,4-1,Red Gloves
+5,accessory,5-1,Atomic Gloves
+6,accessory,6-1,Silver Fauld
+7,accessory,7-1,Golden Fauld
+8,accessory,8-1,Raven Charm
+9,accessory,9-1,Winged Charm
+10,accessory,10-1,Old Armlet
+11,accessory,11-1,Knight Armlet
+12,accessory,12-1,Hero Armlet
+13,accessory,13-1,Holy Armlet
+14,accessory,14-1,Bronze Ring
+15,accessory,15-1,Silver Ring
+16,accessory,16-1,Golden Ring
+17,accessory,17-1,Forest Earrings
+18,accessory,18-1,Ancient Earrings
+19,accessory,19-1,Golden Earrings
+20,accessory,20-1,Dewdrop Pendant
+21,accessory,21-1,Lightning Pendant
+22,accessory,22-1,Snow Pendant
+23,accessory,23-1,Fire Pendant
+24,accessory,24-1,Amethyst Ring
+25,accessory,25-1,Sapphire Ring
+26,accessory,26-1,Bronze Medal
+27,accessory,27-1,Silver Medal
+28,accessory,28-1,Gold Medal
+29,accessory,29-1,Kairo Medal
+30,armour,0-1,Old Helm
+31,armour,1-1,Knight Helm
+32,armour,2-1,Golden Helm
+33,armour,3-1,Bronze Helm
+34,armour,4-1,Silver Helm
+35,armour,5-1,Ultra Gold Helm
+36,armour,6-1,Leather Cap
+37,armour,7-1,Viking Hood
+38,armour,8-1,Battle Hood
+39,armour,9-1,Bandana
+40,armour,10-1,Sea Bandana
+41,armour,11-1,Desert Bandana
+42,armour,12-1,Golden Circlet
+43,armour,13-1,Lucky Circlet
+44,armour,14-1,Hero Crown
+45,armour,15-1,Magic Hat
+46,armour,16-1,Cursed Hat
+47,armour,17-1,Monk Hat
+48,armour,18-1,Priest Hat
+49,armour,19-1,Old Shield
+50,armour,20-1,Knight Shield
+51,armour,21-1,Golden Shield
+52,armour,22-1,Bronze Shield
+53,armour,23-1,Silver Counter
+54,armour,24-1,Golden Counter
+55,armour,25-1,Warrior Shield
+56,armour,26-1,Magic Shield
+57,armour,27-1,Goddess Shield
+58,armour,28-1,Light Guard
+59,armour,29-1,Atomic Guard
+60,armour,30-1,Hero Shield
+61,armour,31-1,Monk Shield
+62,armour,32-1,Priest Shield
+63,armour,33-1,Nomad Clothes
+64,armour,34-1,Trader Clothes
+65,armour,35-1,Monk Robe
+66,armour,36-1,Priest Robe
+67,armour,37-1,Kung Fu Garb
+68,armour,38-1,Combat Garb
+69,armour,39-1,Doctor Suit
+70,armour,40-1,Black Suit
+71,armour,41-1,Overalls
+72,armour,42-1,Nice Overalls
+73,armour,43-1,Bronze Armor
+74,armour,44-1,Silver Armor
+75,armour,45-1,Red Armor
+76,armour,46-1,Hero Armor
+77,armour,47-1,Knight Armor
+78,armour,48-1,Golden Armor
+79,armour,49-1,Holy Armor
+80,aseventdata,0-1,BBQ Contest
+81,aseventdata,0-9&1-9&2-9&3-9,Boosts adventurer Satisfaction.
+82,aseventdata,0-10,Try lots of choice meats.
+83,aseventdata,1-1,Melon Eating Contest
+84,aseventdata,1-10,Watch the seeds go flying.
+85,aseventdata,2-1,Stew Party
+86,aseventdata,2-10,Have some nice seafood stew.
+87,aseventdata,3-1,Cake Contest
+88,aseventdata,3-10,Make and eat cakes.
+89,aseventdata,4-1,Marathon
+90,aseventdata,4-9&5-9,Adventurer Health increases.
+91,aseventdata,4-10,Have a friendly race.
+92,aseventdata,5-1,Athletic Meet
+93,aseventdata,5-10,Be a good sport!
+94,aseventdata,6-1,Joint Training
+95,aseventdata,6-9,Boosts Strength.
+96,aseventdata,6-10,Test your mettle in training.
+97,aseventdata,7-1,Training Camp
+98,aseventdata,7-9,Adventurer Strength increases.
+99,aseventdata,7-10,Have a pillow fight before bed.
+100,aseventdata,8-1,Melee Training
+101,aseventdata,8-9&9-9,Adventurer Dexterity increases.
+102,aseventdata,8-10,Learn some simple techniques.
+103,aseventdata,9-1,Weapons Lecture
+104,aseventdata,9-10,Learn how to use weapons.
+105,aseventdata,10-1,Weight Lifting
+106,aseventdata,10-9&11-9,Adventurer Toughness increases.
+107,aseventdata,10-10,Learn popular exercises.
+108,aseventdata,11-1,Sea Training
+109,aseventdata,11-10,Get soothed by the waves.
+110,aseventdata,12-1,Magic Theory 1
+111,aseventdata,12-9&13-9,Adventurer Spirit increases.
+112,aseventdata,12-10,A beginner's course.
+113,aseventdata,13-1,Magic Theory 2
+114,aseventdata,13-10,With a special instructor.
+115,aseventdata,14-1,Meteor Viewing
+116,aseventdata,14-9&15-9,Adventurer Luck increases.
+117,aseventdata,14-10,Wish 3 times for good luck.
+118,aseventdata,15-1,Casino Party
+119,aseventdata,15-10,Improve gambler's instincts.
+120,aseventdata,16-1,Art Show
+121,aseventdata,16-9&17-9&18-9&19-9&20-9&21-9&22-9&23-9&24-9,Boosts town Popularity.
+122,aseventdata,16-10,Get an artistic image.
+123,aseventdata,17-1,Concert
+124,aseventdata,17-10,Be soothed by classical music.
+125,aseventdata,18-1,Product Show
+126,aseventdata,18-10,Exhibit local products.
+127,aseventdata,19-1,Fireworks Show
+128,aseventdata,19-10,Ooh! Aah!
+129,aseventdata,20-1,Dance Party
+130,aseventdata,20-10,Invite townspeople to a dance.
+131,aseventdata,21-1,Museum Tour
+132,aseventdata,21-10,Get an intellectual image.
+133,aseventdata,22-1,Circus Party
+134,aseventdata,22-10,Attract attention to the town.
+135,aseventdata,23-1,Cleaning Party
+136,aseventdata,23-10,Clean up to boost Popularity.
+137,aseventdata,24-1,Town Watch
+138,aseventdata,24-10,Patrol to preserve safety.
+139,aseventdata,25-1,Expand Town 1
+140,aseventdata,25-9&25-10&26-9&26-10,Expand your town.
+141,aseventdata,26-1,Expand Town 2
+142,aseventdata,27-1,
+143,aseventdata,28-1,Expand Cauldron 1
+144,aseventdata,28-9&28-10&29-9&29-10,Expand your Cauldron.
+145,aseventdata,29-1,Expand Cauldron 2
+146,aseventdata,30-1,Add Cauldron
+147,aseventdata,30-9&30-10,Add a Cauldron.
+148,character,0-1,John Dungeon
+149,character,1-1,Clown Stripe
+150,character,2-1,Lance Alot
+151,character,3-1,Fluffie Kiss
+152,character,4-1,Donkey Hotty
+153,character,5-1,Sid Pervia
+154,character,6-1,Gilly Gamesh
+155,character,7-1,Angie Jelly
+156,character,8-1,Bamza Reoulv
+157,character,9-1,Jill Nabath
+158,character,10-1,Seffy Roth
+159,character,11-1,Harry Gorn
+160,character,12-1,Stumblemore
+161,character,13-1,May Le Tigre
+162,character,14-1,Frod Bigguns
+163,character,15-1,Masque Mann
+164,character,16-1,Chung Lailai
+165,character,17-1,May Akiba
+166,character,18-1,Flippin Book
+167,character,19-1,Book Shields
+168,character,20-1,Voldy Moore
+169,character,21-1,Harly Potler
+170,character,22-1,Max Spellman
+171,character,23-1,Sam Ganges
+172,character,24-1,Lily Raven
+176,evtmsgs,3-1,<0> complete!
+177,evtmsgs,4-1,<0> cleared!
+178,evtmsgs,5-1,Holding the <0> increased everyone's Satisfaction!
+179,evtmsgs,6-1,Everyone is thrilled that <0> went up in rank!
+180,evtmsgs,7-1,Completing the quest increased your town's Popularity!
+181,evtmsgs,8-1,The adventurers are disappointed that the quest was canceled...
+182,evtmsgs,9-1,Adventurers everywhere are talking about <0>!
+183,item,0-1,Snow Potato
+184,item,0-23,A hearty potato.
+185,item,1-1,Fresh Milk
+186,item,1-23,Milk fresh from the cow.
+187,item,2-1,Giant Melon
+188,item,2-23,An unusual watermelon.
+189,item,3-1,Fancy Ham
+190,item,3-23,Sliced very thin.
+191,item,4-1,Meatballs
+192,item,4-23,Perfect for a boxed lunch.
+193,item,5-1,Marbled Steak
+194,item,5-23,Made from top-grade beef.
+195,item,6-1,Real Cheese
+196,item,6-23,Melty delicious cheese.
+197,item,7-1,Choice Herring
+198,item,7-23,A fish from the nearby sea.
+199,item,8-1,Fresh Tuna
+200,item,8-23,A fish from icy waters.
+201,item,9-1,Iron Pipe
+202,item,9-23,Used for plumbing work.
+203,item,10-1,Cheap Bra
+204,item,10-23,It was on sale...
+205,item,11-1,Meteorite
+206,item,11-23,Part of a falling star.
+207,item,12-1,Beehive
+208,item,12-23,Bears love honey!
+209,item,13-1,Bat Wing
+210,item,13-23,Said to be good luck.
+211,item,14-1,Magic Lamp
+212,item,14-23,A lamp with a long history...
+213,item,15-1,Champagne
+214,item,15-23,The bubbles tickle your nose.
+215,item,16-1,Light Diamond
+216,item,16-23,Glows with holy light.
+217,item,17-1,Angel Crystal
+218,item,17-23,Lost by a forgetful angel.
+219,item,18-1,Fluffy Blanket
+220,item,18-23,Made of top-grade cotton.
+221,item,19-1,Sleepy Pillow
+222,item,19-23,Puts you right to sleep.
+223,item,20-1,Chocolate Bar
+224,item,20-23,Sweet sweet chocolate...
+225,item,21-1,Party Pinata
+226,item,21-23,Sometimes doesn't break.
+227,item,22-1,Fancy Melon
+228,item,22-23,A rare imported melon.
+229,item,23-1,Master Violin
+230,item,23-23,A master's handmade violin.
+231,item,24-1,Gold Bar
+232,item,24-23,A must-have for the mega-rich.
+233,item,25-1,Nata de Coco
+234,item,25-23,Coconut jelly! Yum!
+235,item,26-1,Stuffed Toy
+236,item,26-23,Based on a popular character.
+237,item,27-1,Old Spellbook
+238,item,27-23,Contains ancient spells.
+239,item,28-1,Ancient Book
+240,item,28-23,Holds the wisdom of the ages.
+241,item,29-1,Salve
+242,item,29-23,Restores 50 HP.
+243,item,30-1,Powerful Salve
+244,item,30-23,Restores 200 HP.
+245,item,31-1,Ultimate Salve
+246,item,31-23,Restores 1,000 HP.
+247,item,32-1,Fire Spellbook
+248,item,32-23,Teaches fire magic.
+249,item,33-1,Ice Spellbook
+250,item,33-23,Teaches ice magic.
+251,item,34-1,Lightning Spellbook
+252,item,34-23,Teaches lightning magic.
+253,item,35-1,Healing Spellbook
+254,item,35-23,Teaches healing magic.
+255,job,0-1,Adventurer
+256,job,0-22&11-22&12-22&14-22&15-22&16-22&17-22&21-22&22-22,Gives high tax income.
+257,job,1-1,Farmer
+258,job,1-22,Reduces the cost of plants.
+259,job,2-1,Carpenter
+260,job,2-22,Fast construction speed.
+261,job,3-1,Merchant
+262,job,4-1,Warrior
+263,job,4-22&8-22,Boosts Combat School prices.
+264,job,5-1,Mage
+265,job,5-22&6-22&18-22,Boosts Magic Lab prices.
+266,job,6-1,Monk
+267,job,7-1,Archer
+268,job,7-22,Boosts Archery Range prices.
+269,job,8-1,Knight
+270,job,9-1,Cook
+271,job,10-1,Clown
+272,job,10-22,Boosts Circus prices.
+273,job,11-1,Bard
+274,job,12-1,Ninja
+275,job,13-1,Black Marketer
+276,job,14-1,Kung Fu Master
+277,job,15-1,Mercenary
+278,job,16-1,Wrestler
+279,job,17-1,Hero
+280,job,18-1,Wizard
+281,job,19-1,King
+282,job,19-22&20-22,Boosts Castle prices.
+283,job,20-1,Princess
+284,job,21-1,Kairobot
+285,job,22-1,Princess Prin
+286,magicpot,1-1,Marbled Steak
+287,magicpot,2-1,Meteorite
+288,magicpot,3-1,Magic Lamp
+289,magicpot,4-1,Angel Crystal
+290,magicpot,5-1,Master Violin
+291,magicpot,6-1,Gold Bar
+292,magicpot,7-1,Salve
+293,magicpot,8-1,Powerful Salve
+294,magicpot,9-1,Ultimate Salve
+295,magicpot,10-1,Fire Spellbook
+296,magicpot,11-1,Ice Spellbook
+297,magicpot,12-1,Lightning Spellbook
+298,magicpot,13-1,Healing Spellbook
+299,magicpot,14-1,Fire Axe
+300,magicpot,15-1,Ice Sword
+301,magicpot,16-1,Ice Arrow
+302,magicpot,17-1,Ice Lance
+303,magicpot,18-1,Lightning Spear
+304,magicpot,19-1,Fiery Rod
+305,magicpot,20-1,Fire Arrow
+306,magicpot,21-1,Demon Axe
+307,magicpot,22-1,Lucky Circlet
+308,magicpot,23-1,Hero Crown
+309,magicpot,24-1,Magic Hat
+310,magicpot,25-1,Cursed Hat
+311,magicpot,26-1,Golden Counter
+312,magicpot,27-1,Goddess Shield
+313,magicpot,28-1,Hero Shield
+314,magicpot,29-1,Hero Armor
+315,magicpot,30-1,Dewdrop Pendant
+316,magicpot,31-1,Lightning Pendant
+317,magicpot,32-1,Snow Pendant
+318,magicpot,33-1,Fire Pendant
+319,magicpot,34-1,Hero Armlet
+320,magicpot,35-1,Witch's House
+321,magicpot,36-1,Fortuneteller
+322,magicpot,37-1,Haunted House
+323,magicpot,38-1,Cannon Shop
+324,magicpot,39-1,Sacred Tree
+325,manual,0-0,Dungeon Village<br>This is a town development simulation set in a fantasy world of swords and sorcery. You must help adventurers grow stronger while developing your town.
+,,,▼Game Flow<br>Develop your town's facilities and equipment to attract adventurers and allow them to complete quests. Try to get your town a 5-star rating!
+,,,▼Adventurer Behavior<br>Adventurers use the town to prepare for fighting monsters. They will eventually move on, but in some cases they will decide to stay in town permanently.
+,,,▼Adventurer Attributes 1<br>HP<br>Hit Points go down when an adventurer takes damage. When it reaches 0, they fall unconscious. Armor and accessories can boost HP.
+,,,▼Adventurer Attributes 2<br>Attack<br>Higher Attack allows adventurers to do more damage to monsters. Weapons can boost Atk.
+,,,▼Adventurer Attributes 3<br>Defense<br>Higher Defense allows adventurers to take less damage from monsters. Armor and accessories can boost Def.
+,,,▼Adventurer Attributes 4<br>Sprt<br>The higher the Spirit, the more damage magical attacks will inflict. Weapons can boost Spirit.
+,,,▼Basic Attributes<br>Health: Affects HP<br>Strength: Affects Attack<br>Dexterity: Affects number of attacks<br>Toughness: Affects Defense<br>Magic: Affects Spirit<br>Luck: Affects treasure chest contents
+,,,▼Work<br>Increasing adventurers' Work attribute boosts their "basic" attributes. This helps them defeat a lot of monsters and lets them contribute to the development of the town.
+,,,▼Satisfaction<br>Satisfaction goes up when adventurers use high-quality facilities or are given items as presents.
+,,,▼Auras<br>Auras are more likely to be triggered when an adventurer has a high Work attribute. Auras boost Attack, the number of attacks, and Defense.
+,,,▼Moving to Town<br>Adventurers will want to move into town once their Satisfaction reaches a certain level.<br>Select "Vacant House" from the "Build" menu to build a house.
+,,,▼Taxes<br>Adventurers with homes in town will pay taxes each year depending on the number of monsters they have defeated. The more monsters they defeat, the more they pay.
+,,,▼Presents<br>Giving presents of items or equipment to adventurers increases their Satisfaction and Work attribute. This can be key to developing the town.
+,,,▼Jobs<br>You can use Town Points to change an adventurer's job. Attributes are carried over, so once one job is mastered, you can switch to another to make your adventurers stronger.
+,,,▼Facilities 1<br>Inn<br>Staying at an inn fully restores an adventurer's HP. Adventurers defeated in battle are also taken there, so building one in your town is definitely a good idea!
+,,,▼Facilities 2<br>Shops<br>Adventurers can use equipment purchased at weapon, accessory, and armor shops. New equipment can be found in dungeons.
+,,,▼Facilities 3<br>Other Facilities<br>Adventurers pay to use other facilities, which can increase their attributes. If the quality is high enough, their Satisfaction will also rise.
+,,,▼Improving Facilities<br>Using items on a facility can boost its price, quality, and appeal to adventurers. More appealing facilities will be used more often.
+,,,▼Town Points<br>You will get Town Points each month based on the number of monsters you defeat. They can be used to change adventurers' jobs or purchase facilities.
+,,,▼Town Popularity<br>Satisfying visiting adventurers and building facilities will increase your town's Popularity, attracting new adventurers to your town.
+,,,▼Quests 1<br>Dungeon Exploration<br>Explore dungeons that are discovered near town to look for treasure. The more adventurers that join an expedition, the faster it can be completed.
+,,,▼Quest 2<br>Defeating Monsters<br>Defeat groups of monsters that appear outside of town. The more adventurers that take part, the easier the victory.
+,,,▼Town Ranking<br>Fulfill certain conditions to rise in rank. This improves the selection of products in shops and allows you to take on more advanced quests.
+,,,▼Events<br>Hold events to make the town more lively, increasing adventurer attributes and Satisfaction. You can only hold a limited number of events each season.
+,,,▼Magic Cauldron<br>Put items from shops or monsters into a Cauldron to store up Magic Points and convert them into rare facilities and equipment. Discover new recipes with research.
+,,,▼Medals<br>You can give medals to adventurers who have performed well. This can greatly affect their Satisfaction and Work attributes, so choose your recipients well.
+,,,▼Ending<br>The game "ends" after the 3rd month of the 16th year. Your high score is calculated based on your funds and Clear Points, but you can continue to play as long as you like.
+,,,▼Other<br>When you start a new game after clearing the game once, some of your data will be carried over, making it easier to beat your high score.
+326,monster,0-1,Balbo
+327,monster,0-14,A cute and jiggly enemy.
+328,monster,1-1,Mozar
+329,monster,1-14,Looks for food with tentacles.
+330,monster,2-1,Kakakari
+331,monster,2-14,Hard appearance, soft heart.
+332,monster,3-1,Pow-Pow
+333,monster,3-14,Attacks with sharp ears.
+334,monster,4-1,Mush-Roo
+335,monster,4-14,A mutated wild mushroom.
+336,monster,5-1,Orblob
+337,monster,5-14,Soft, with lots of moisture.
+338,monster,6-1,Mojo-Jobo
+339,monster,6-14,A wild Moja on a stroll.
+340,monster,7-1,Crabkin
+341,monster,7-14,Side-walking master.
+342,monster,8-1,Maskoro
+343,monster,8-14,Mysterious masked warrior.
+344,monster,9-1,Banshetta
+345,monster,9-14,A haunting spirit.
+346,monster,10-1,Sparkee
+347,monster,10-14,Hotter thank it looks.
+348,monster,11-1,Bilbo
+349,monster,11-14,Slime that walks on 2 legs.
+350,monster,12-1,Death Fairy
+351,monster,12-14,A mischievous flying spirit.
+352,monster,13-1,Loxo
+353,monster,13-14,Arm-wrestling runner-up.
+354,monster,14-1,Slabby
+355,monster,14-14,An iron-hard jelly.
+356,monster,15-1,Kingclick
+357,monster,15-14,Struggles with heavy pinchers.
+358,monster,16-1,Arbon
+359,monster,16-14,Rogue tree spirit.
+360,monster,17-1,Targ
+361,monster,17-14,Runaway from a wealthy family.
+362,monster,18-1,Pellpo
+363,monster,18-14,Has a generator on its head.
+364,monster,19-1,Kappton
+365,monster,19-14,Hails from the Far East.
+366,monster,20-1,Moledo
+367,monster,20-14,Bought sunglasses on vacation.
+368,monster,21-1,Shrood
+369,monster,21-14,A mutated mushroom.
+370,monster,22-1,Hatskee
+371,monster,22-14,Attacks with sound waves.
+372,monster,23-1,Simibot
+373,monster,23-14,Robot with latest technology.
+374,monster,24-1,Bramblee
+375,monster,24-14,Looking for fallen leaves.
+376,monster,25-1,Mothrad
+377,monster,25-14,Flaps wings 30k times/second.
+378,monster,26-1,Pegasee
+379,monster,26-14,Roams the skies on batlike wings.
+380,monster,27-1,Boxobot
+381,monster,27-14,Arm-wrestling champion.
+382,monster,28-1,Devvino
+383,monster,28-14,Looking for tomato juice.
+384,monster,29-1,Draggi
+385,monster,29-14,Said to be world's scariest monster.
+386,monster,30-1,Draggo
+387,monster,30-14,Dragon family's eldest son.
+388,monster,31-1,Dragga
+389,monster,31-14,Dragon family's eldest daughter.
+390,monster,32-1,Dragtoise
+391,monster,32-14,Dragon family's second son.
+392,monster,33-1,Dragtwins
+393,monster,33-14,Dragon family identical twins.
+394,monster,34-1,Magic
+395,monster,34-14,Dragon family's protective mother.
+396,monster,35-1,Dragofsky
+397,monster,35-14,Dragon family's armor-clad eldest son.
+398,news,0-1,A New Beginning
+399,news,0-2,While frequent monster attacks have hampered <0>'s reputation, it seems that things may be improving for the little town. The arrival of a new mayor has spurred visits by a handful of adventurers wanting to try their luck.<br><br>"We want to make our town a safe haven for the monster hunter, so please stop by and see what we have to offer," said the mayor with a smile.<br><br>We will certainly be keeping an eye on future developments in <0>.
+400,news,1-1,Dungeon Cleared
+401,news,1-2,We've just heard news that adventurers visiting <0> have cleared their first dungeon. While there had long been rumors of treasure in the area, the monsters living in the dungeon had hampered any attempts to retrieve it. But thanks to the efforts of a few brave individuals, the treasure has now been recovered.<br><br>"I'd like to use this town as my base," said one participant in the expedition. "Now that I've had a taste of adventure, I can't get enough of it! I just know I have a bright future ahead of me!"<br><br>Perhaps the same can be said of <0>.
+402,news,2-1,Monsters Defeated
+403,news,2-2,More good news from <0>! It seems that adventurers working from the struggling outpost town have succeeded in defeating a group of monsters that had been causing trouble in the area.<br><br>"They've really been working hard. I wasn't sure how things would work out at first, but now I can honestly say that the town wouldn't be the same without them!" said the ebullient mayor of the town, surreptitiously fingering a small dagger. It seems everyone wants to try their luck at monster hunting!
+404,news,3-1,A New Home
+405,news,3-2,Our sources indicate that <0> regular <1> liked the town enough to build a house there. When we paid a visit, <1> was smiling happily in front of a cozy fireplace.<br><br>When adventurers use high-quality facilities or are given presents, their Satisfaction increases, making them more likely to want to build homes in town.<br><br>Will <0> be able to attract more residents this way? We will be watching closely.
+406,news,4-1,The Perfect Base
+407,news,4-2,A recent survey revealed that all of the adventurers who visited <0> have built homes there. Many have expressed surprise at the way this little town has convinced these normally nomadic folk to settle down.<br><br>We asked one adventurer about his decision to move there. "They've got a wealth of facilities, plus the highest quality arms and armor. What more does an adventurer need?" he said with a smile as he headed off to hunt monsters.
+408,news,5-1,Homebodies
+409,news,5-2,Do your adventurers do nothing but lie around the house? Do you wish they'd get out there and actually fight some monsters? We've managed to determine the main reason that some adventurers fail to live up to expectations.<br><br>Each adventurer has a "Work" attribute that represents how hard they are willing to work to improve the town. The higher it is, the more motivated they are to fight monsters.<br><br>You can help motivate them by giving them items or even awarding medals at the end of the year. Try it with one of your homebodies today!
+410,news,6-1,First Star Rating
+411,news,6-2,We have been following the progress of <0> with interest and are happy to report that the town has received its first star rating. Town representatives were overjoyed at the news, which comes so quickly after their change in management.<br><br>"This just goes to show that our efforts to create a comfortable environment for adventurers have paid off," said the mayor. "But this is only the first step. We'll keep working hard!"<br><br>Indeed, we hope this is just the first of many victories for <0>.
+412,news,8-1,3-Star Rating
+413,news,8-2,We have just learned that <0>, the outpost town that we have been following with interest since its change in management, has received a coveted 3-star rating from the Adventurers Guild.<br><br>The town's many facilities and growing population have attracted attention from the surrounding area, even causing some mayors to look to <0> for advice on how to turn their own towns around. We hope things continue to go well for <0>.
+414,news,10-1,5 Stars
+415,news,10-2,We have just received word that <0> has received a 5-star rating--the highest rating conferred by the Adventurers Guild. Upon hearing the news, the residents of the town began dancing in the streets.<br><br>"To think that our quiet little town in the middle of nowhere could receive such an honor... It's unbelievable!" said the mayor, sitting in the empty meeting hall after the celebration had ended.<br><br>Well done, mayor. Well done.
+416,news,11-1,Combat School
+417,news,11-2,<0> has been making some impressive additions recently, including a Combat School.<br><br>"Once I swing my sword 1,000 more times, I should be ready to try it on a real monster!" said one student who was recuperating from muscle pain.<br><br>We wonder what <0> has in store next.
+418,news,12-1,Magical Research
+419,news,12-2,Mages are no strangers to <0>, and now a Magic Lab has been built there.<br><br>"First we have students read the Magicus Horribilus, also known as the 'Mage's Bible,'" said the school's headmaster. "Then we have them move on to simple charms and enchantments. They should be ready to fight real monsters in a few short decades."<br><br>We expect that many more aspiring mages will be visiting <0> in the future.
+420,news,13-1,Witch's House
+421,news,13-2,A witch's house made of gingerbread has been built (or baked?) in <0>.<br><br>"We've asked the wicked witch to retire so that people feel more at ease using it. We've opened it up to anyone who wants to come and have a bit of gingerbread," said the manager with a smile, taking a large bite out of a wall.<br><br>Just don't forget to brush afterward!
+422,news,14-1,Casino Crazy
+423,news,14-2,The town of <0> now features a casino, attracting gambling adventurers from miles around.<br><br>"If I fight some red monsters today, I think I'll put all of my money on red!" said one adventurer setting out on an expedition. Such comments are frequently heard lately, as the casino has already become an integral part of the town.<br><br>We just hope adventurers don't forget what they're there for: fighting monsters!
+424,news,15-1,Museum Piece
+425,news,15-2,The development in <0> is showing no signs of slowing, as this time the town adds a museum.<br><br>"Now adventurers can hone their minds as well as their sword arms," said the new curator proudly.<br><br>The new facility includes exhibits of ancient scrolls and dinosaur bones. "I'm going to bring the bones from the giant boar I ate last night," declared one adventurer, perhaps misunderstanding the purpose of a museum.<br><br>Stay tuned for all the latest <0> news!
+426,news,16-1,Great Sword
+427,news,16-2,Everyone seems to be talking about <0> these days, and that's not likely to change now that a legendary great sword has been discovered there. The weapon, which many thought to be nothing more than a myth, was found in the hands of the king.<br><br>"I had no idea that it was a famous sword. I've just been using it to cut bread. Sorry!" <br><br>Now the sword will be available to adventurers. We wonder who will be the first to use it.
+428,news,17-1,A Fierce Enemy
+429,news,17-2,Dragofsky, head of the infamous Dragon family, has been defeated at last.<br><br>The fact that the brave adventurers responsible were able to defeat an enemy many times their size has been the talk of the monster hunting community.<br><br>There was a brief kerfuffle, however, when about five different adventurers insisted that they were the ones to strike the finishing blow.
+430,news,18-1,A Mage Arrives
+431,news,18-2,<0> has rapidly become a mecca for adventurers, and now it has attracted a mage.<br><br>"This guy showed up mumbling something and waving his hands around," said one adventurer. "I thought he was crazy, but it turns out he's just a mage. He still seems kind of crazy, though..."<br><br>Since hearing that some jobs would allow them to use magic, the number of adventurers walking around mumbling and waving their hands has greatly increased.
+432,news,19-1,Bubble Bubble...
+433,news,19-2,<0> has recently added a magic cauldron to the town. Items found on quests or in shops can be placed in the cauldron to store up Magic Points, converting them into rare items or facilities.<br><br>We visited in hopes of glimpsing the moment of transmutation but ended up falling asleep just beforehand. With luck, we'll catch it next time.
+434,news,20-1,1,000 Popularity
+435,news,20-2,According to our calculations, the Popularity of <0> has reached 1,000. We visited the town to get the reactions of the residents. "Oh, really? I had no idea," said one adventurer. "I bet it's all thanks to me, right? Heh."<br><br>Congratulations. We hope the town will continue growing and attracting new adventurers.
+436,news,21-1,3,000 Popularity
+437,news,21-2,Amazingly, the town of <0> has reached a Popularity of 3,000. Even the most optimistic of our editors were surprised at the speed with which the town has grown.<br><br>We wasted no time visiting the town to convey the news to the mayor's assistant. She was eating lunch and promptly dropped her ice cream sundae in surprise. We were later invoiced for it but were happy to pay.
+438,news,22-1,5,000 Popularity
+439,news,22-2,The town of <0> has reached a Popularity of 5,000. The editor in charge of calculating the totals couldn't believe it at first, and other towns nearby have also expressed their surprise. We sent an undercover reporter to the town to try to determine the secret of their success.<br><br>"It has an abundance of well chosen facilities. And don't forget the presents! I can certainly understand why people like it there," he said upon his return, his arms piled high with gifts.<br><br>Unfortunately, our undercover reporting was exposed when the reporter couldn't help sending a "thank you" card from our editorial offices...
+440,news,23-1,10,000 Popularity
+441,news,23-2,When we discovered that <0> had reached 10,000 Popularity, a cheer went up throughout our editorial offices. Asked for comment, the mayor said, "It's hard to put my feelings into words. We've had a lot of laughter and tears, but I have to give my thanks to all of the adventurers who have helped us. But we still have work to do." The mayor blinked back tears, clearly overcome with emotion.<br><br>Congratulations!
+442,news,24-1,20,000 Popularity
+443,news,24-2,We have just learned that <0> has achieved an unprecedented 20,000 Popularity. The editor performing the calculation initially thought there had been some sort of mistake, but if any town can do it, <0> can.<br><br>The town has attracted attention not only in the immediate area but throughout the world, keeping it at the top of every "most admired town" list.<br><br>We asked the mayor for comment. "It doesn't matter how big or small your town is; you just have to work hard, day after day. Eventually your time will come. I'm living proof of that."<br><br>Congratulations on this amazing achievement!
+444,news,25-1,10th Anniversary
+445,news,25-2,Ten years have passed since the rejuvenation of <0>. The mayor said a few words of appreciation at a small party attended by the town's leaders and adventurers. "It's thanks to all of you that we've come this far. Let's keep working to bring more adventurers here."<br><br>We look forward to seeing what happens in the coming years.
+446,news,26-1,20th Anniversary
+447,news,26-2,Twenty years have passed since the rejuvenation of <0>. The mayor spoke briefly at a large party attended by adventurers, town leaders, and other local luminaries, seemingly overcome by emotion. "Thank you. I will never forget how I feel tonight."<br><br>We look forward to seeing what happens in the coming years.
+448,news,27-1,50th Anniversary
+449,news,27-2,Today marks the 50th anniversary of <0>! While the town started out modestly, this bustling burg is now at the top of every adventurer's list.<br><br>A grand party was held in honor of the occasion, where a small band performed a song composed by none other than the town's mayor.<br><br>"It should go without saaaying ♪<br>Thank you for plaaaying ♪<br>But this isn't the eeend ♪<br>We'll meet agaaaain...someday ♪<br>Goodbye and good luck!"
+450,questdata,0-1&4-1&9-1,Swamp Exploration
+451,questdata,0-2,Swamp
+452,questdata,1-1&5-1,Grotto Exploration
+453,questdata,1-2,Grotto
+454,questdata,2-1&7-1&11-1&15-1,Cave Exploration
+455,questdata,2-2,Cave
+456,questdata,3-1&12-1&16-1&21-1&28-1,Spooky Woods Exploration
+457,questdata,3-2&12-2&16-2&21-2&28-2,Spooky Woods
+458,questdata,4-2&9-2,Venomous Swamp
+459,questdata,5-2,Large Grotto
+460,questdata,6-1&10-1&14-1,Monument Investigation
+461,questdata,6-2&10-2&14-2,Historic(?) Monument
+462,questdata,7-2&11-2&15-2,Gloomy Cave
+463,questdata,8-1&20-1&27-1,Deep Cave Exploration
+464,questdata,8-2&20-2&27-2,Yawning Cave
+465,questdata,13-1&22-1&29-1,Haunted Spot Exploration
+466,questdata,13-2&22-2&29-2,Haunted Spot
+467,questdata,17-1&19-1&25-1,Ruins Exploration
+468,questdata,17-2&19-2&25-2,Ominous Ruins
+469,questdata,18-1&30-1,Stone Statue Exploration
+470,questdata,18-2&23-2&30-2,Stone Statue
+471,questdata,23-1,Stone Statue Investigation
+472,questdata,24-1&31-1,Old Palace Exploration
+473,questdata,24-2&31-2,Old Palace
+474,questdata,26-1,Volcano Exploration
+475,questdata,26-2,Dangerous Volcano
+476,questdata,32-1,Tower Exploration
+477,questdata,32-2,Enigmatic Building
+478,questdata,33-1&40-1&48-1&56-1&64-1&73-1,Fight the Monster Mob
+479,questdata,33-2&34-2&40-2&41-2&48-2&49-2&56-2&57-2&64-2&65-2&73-2&74-2,Monster Mob
+480,questdata,34-1,Defeat the Monster Army
+481,questdata,35-1,Fight Balbo
+482,questdata,35-2,Balbo Mob
+483,questdata,36-1,Mozar Outbreak
+484,questdata,36-2,Mozar Mob
+485,questdata,37-1,Kakakari Outbreak
+486,questdata,37-2,Kakakari Mob
+487,questdata,38-1,Pow-Pow Outbreak
+488,questdata,38-2,Pow-Pow Mob
+489,questdata,39-1,Fight Draggo
+490,questdata,39-2,Rampaging Draggo
+491,questdata,41-1,Defeat the Monster Party
+492,questdata,42-1,Mush-Roo Outbreak
+493,questdata,42-2,Mush-Roo Mob
+494,questdata,43-1,Orblob Outbreak
+495,questdata,43-2,Orblob Mob
+496,questdata,44-1,Mojo-Jobo Outbreak
+497,questdata,44-2,Mojo-Jobo Mob
+498,questdata,45-1,Crabkin Outbreak
+499,questdata,45-2,Crabkin Mob
+500,questdata,46-1,Maskoro Outbreak
+501,questdata,46-2,Maskoro Mob
+502,questdata,47-1,Fight Dragga
+503,questdata,47-2,Rampaging Dragga
+504,questdata,49-1,Defeat the Monster Team
+505,questdata,50-1,Banshetta Outbreak
+506,questdata,50-2,Banshetta Mob
+507,questdata,51-1,Sparkee Outbreak
+508,questdata,51-2,Sparkee Mob
+509,questdata,52-1,Bilbo Outbreak
+510,questdata,52-2,Bilbo Mob
+511,questdata,53-1,Death Fairy Outbreak
+512,questdata,53-2,Death Fairy Mob
+513,questdata,54-1,Loxo Outbreak
+514,questdata,54-2,Loxo Mob
+515,questdata,55-1,Fight Dragtoise
+516,questdata,55-2,Rampaging Dragtoise
+517,questdata,57-1,Defeat the Monster Unit
+518,questdata,58-1,Slabby Outbreak
+519,questdata,58-2,Slabby Mob
+520,questdata,59-1,Kingclick Outbreak
+521,questdata,59-2,Kingclick Mob
+522,questdata,60-1,Arbon Outbreak
+523,questdata,60-2,Arbon Mob
+524,questdata,61-1,Targ Outbreak
+525,questdata,61-2,Targ Mob
+526,questdata,62-1,Pellpo Outbreak
+527,questdata,62-2,Pellpo Mob
+528,questdata,63-1,Fight Dragtwins
+529,questdata,63-2,Rampaging Dragtwins
+530,questdata,65-1,Fight the Monster Union
+531,questdata,66-1,Kappton Outbreak
+532,questdata,66-2,Kappton Mob
+533,questdata,67-1,Moledo Outbreak
+534,questdata,67-2,Moledo Mob
+535,questdata,68-1,Shrood Outbreak
+536,questdata,68-2,Shrood Mob
+537,questdata,69-1,Hatskee Outbreak
+538,questdata,69-2,Hatskee Mob
+539,questdata,70-1,Simibot Outbreak
+540,questdata,70-2,Simibot Mob
+541,questdata,71-1,Bramblee Outbreak
+542,questdata,71-2,Bramblee Mob
+543,questdata,72-1,Fight Magic
+544,questdata,72-2,Rampaging Magic
+545,questdata,74-1,Fight Monster Alliance
+546,questdata,75-1,Mothrad Outbreak
+547,questdata,75-2,Mothrad Mob
+548,questdata,76-1,Pegasee Outbreak
+549,questdata,76-2,Pegasee Mob
+550,questdata,77-1,Boxobot Outbreak
+551,questdata,77-2,Boxobot Mob
+552,questdata,78-1,Devvino Outbreak
+553,questdata,78-2,Devvino Mob
+554,questdata,79-1,Draggi Outbreak
+555,questdata,79-2,Draggi Mob
+556,questdata,80-1,Dragofsky
+557,questdata,80-2,Rampaging Dragofsky
+558,softkey,0-1,Quit
+559,softkey,1-1,Back
+560,softkey,2-1,Save
+561,softkey,3-1,Menu
+562,softkey,4-1,Site
+563,softkey,5-1,Switch
+564,softkey,6-1,Info
+565,softkey,7-1,Follow
+566,softkey,8-1,Rotate
+567,softkey,9-1,Cancel
+568,softkey,10-1,Job
+569,softkey,11-1,Start
+570,talk,0-4,Well done. <0> years have now passed. This ends the first part of the game.
+,,,Your Clear Points will now be calculated.
+571,talk,1-4,Total Clear Points:<br><0>
+,,,Congratulations! You beat your highest score!
+,,,Try for an even higher score next time!
+572,talk,2-4,Total Clear Points:<br><0>
+,,,Too bad. You didn't beat your highest score!
+,,,Try for an even higher score next time!
+573,talk,3-4,From this point on, your high score won't change.
+,,,But keep playing for as long as you like!
+,,,We hope you enjoy yourself!
+574,talk,4-4,Hello.
+,,,I'll be your assistant. I look forward to working with you!
+,,,Lots of adventurers visit this outpost town.
+,,,But recent monster attacks have really put the brakes on the town's development...
+,,,We need to turn this into a 5-star town that any adventurer worth his salt will want to visit!
+,,,First, select "Build" from the menu and build a shop.
+575,talk,5-4,<0> adventurers are taking part. I can't wait to see the results!
+576,talk,6-4,<0> adventurers are taking part in your first expedition.
+,,,I'm sure they'll bring back lots of treasure! I can't wait!
+577,talk,7-4,Thanks for your business.
+578,talk,8-4,You don't have enough money.
+579,talk,9-4,You don't have enough Town Points.
+580,talk,10-4,There's nothing to sell.
+581,talk,11-4,You don't have any items on hand.
+582,talk,12-4,You don't have any items.
+583,talk,13-4,There isn't anyone wanting to move in right now... Try raising adventurer Satisfaction to attract new residents!
+584,talk,14-4,You have no facilities at the moment.
+585,talk,15-4,You don't have enough Magic Points.
+586,talk,16-4,Your Cauldron is full. Try waiting a bit.
+587,talk,17-4,That is the current job.
+588,talk,18-4,It's the end of the year. We got a medal from the Adventurers Guild.
+,,,Give adventurers medals to boost their Satisfaction and Work as well as their combat ability.
+,,,Your choice of medal recipients will greatly affect how <0> develops.
+589,talk,19-4,That concludes the awards ceremony. Good luck next year!
+590,talk,20-4,Medals left:  <0>.
+591,talk,21-4,Thank you! I'll keep working hard to develop the town!
+592,talk,22-4,I'm so happy! Well, back to adventuring!
+593,talk,23-4,Medals needed to change to this job:  <0>.
+594,talk,24-4,There are no quests available at the moment.
+595,talk,25-4,While I was adventuring, I found a promising location!
+596,talk,26-4,Let's go explore it!
+597,talk,27-4,I just love this town. I'm thinking of moving here.
+,,,Do you think you could find me a place to live?
+,,,I'll be waiting!
+598,talk,28-4,I'm so happy to have my own home. I'd like to spend the rest of my life here.
+,,,I'm going to work hard to make this town a place that other adventurers want to live.
+599,talk,29-4,Thank you so much for building me a house. I know my parents back home would be very happy.
+,,,I plan to stay here for a long, long time.
+600,talk,30-4,I don't know what to say... I'm filled with gratitude.
+,,,I'll do whatever I can to help improve this town!
+601,talk,31-4,Thank you so much! I'll never forget what you've done for me. Probably.
+,,,I'll do my best to repay you by helping to develop this town.
+602,talk,32-4,Thank you. I'm looking forward to my new life.
+,,,I just know I'm going to enjoy my days here. And I'll help develop the town as well.
+603,talk,33-4,Yes. Well done.
+,,,...Don't tell the people at the castle, okay?
+604,talk,34-4,Take this with my thanks.
+605,talk,35-4,Please take this.
+606,talk,36-4,Please accept this gift.
+607,talk,37-4,Hello. I'm the head of the Adventurers Guild. We help introduce adventurers to towns across the country.
+,,,I see that <0> doesn't have a star rating yet...
+,,,You can get a star rating if you fulfill the required conditions. I hope you'll give it a try.
+,,,Getting a star rating will help increase your town's Popularity and attract new adventurers.
+608,talk,38-4,So if we fulfill these conditions, our town will rise in rank and get a star rating.
+,,,Check the conditions under "Menu" > "Upgrade Town" and try to fulfill them!
+609,talk,39-4,I have some news...
+,,,Our town has fulfilled the conditions for promotion! Congratulations!
+610,talk,40-4,Congratulations. The town has met the conditions for promotion!
+,,,Let's go to the awards ceremony right away!
+611,talk,41-4,We haven't fulfilled the conditions yet. Try again when we've met all the conditions!
+612,talk,42-4,We just have one more thing to do before we can get a star rating!
+,,,We can do it!
+613,talk,43-4,Here are the conditions for achieving the next rank.
+614,talk,44-4,Hello.
+,,,The conditions for reaching the next rank have been announced.
+615,talk,45-4,Let's work hard to meet our goals!
+616,talk,46-4,Hello.
+,,,I'm quite impressed by your town's progress.
+,,,I hereby declare <0> a <1>-star town. You will now be able to purchase new facilities and hold new events. Use them well.
+,,,Please take this with my congratulations.
+617,talk,47-4,Well done.
+,,,I honestly didn't think you would make it this far...
+,,,Please take this with my congratulations for reaching the highest rank!
+618,talk,48-4,<0> has finally become a 5-star town!
+,,,When I think of all the years I've spent here... I'm getting a little choked up.
+,,,But there's still more we can do to develop <0>. And I'll be right here by your side.
+619,talk,49-4,We've already reached the highest rank. Isn't that great?
+620,talk,50-4,There are no available events at the moment.
+621,talk,51-4,We can't hold any more events this season.
+622,talk,52-4,There's no available advertising at the moment.
+623,talk,53-4,I just heard that a dungeon was discovered outside of town!
+624,talk,54-4,The dungeon will show up as a quest under "Adventure" > "Quests" on the menu.
+,,,There might be lots of treasure hidden there. We should explore it right away!
+625,talk,55-4,Oh, dear! A group of monsters has appeared outside of town!
+,,,A quest has been added under "Adventure" on the menu. Let's  go defeat the monsters and restore peace to our town!
+626,talk,56-4,We can now hold events in <0>.
+,,,Events contribute greatly to a town's development, so hold as many as you can!
+627,talk,57-4,"<0>" is currently in progress.
+628,talk,58-4,No more adventurers can join.
+629,talk,59-4,Thank you!
+630,talk,60-4,<0> months have passed since the quest began.
+,,,Additional funds are needed to continue the quest.
+631,talk,61-4,An adventurer's home can be built here.
+,,,If adventurers are satisfied with the town, they will want to live here.
+632,talk,62-4,It looks like an adventurer wants to move to <0>!
+,,,Select "Build" from the menu and build a "Vacant House" from the "General" section. Then check it.
+633,talk,63-4,If you don't have any vacant houses, you won't get people asking to move to the town.
+,,,So try to have extra vacant houses available.
+634,talk,64-4,Here they sell weapons, which are vital for fighting off monsters. Adventurers can buy equipment here.
+,,,You can get new weapons as the town develops, or by clearing dungeons.
+635,talk,65-4,Here they sell armor for adventurers. It helps reduce damage taken in combat.
+636,talk,66-4,This is an accessory shop. They sell the accessories you find on quests or elsewhere.
+637,talk,67-4,Adventurers can stay at an inn to recover HP.
+,,,The inn's rates will go up when other facilities are nearby or if you use items on it.
+638,talk,68-4,Completing the new facility has boosted the town's Popularity!
+,,,The more popular the town is, the more adventurers will visit. I can't wait to see how the town develops.
+639,talk,69-4,An adventurer has come to the gates of the town!
+,,,Adventurers buy equipment in town before going out to fight monsters.
+640,talk,70-4,There's a battle going on outside town! Let's go watch!
+641,talk,71-4,They successfully defeated the monsters!
+,,,When adventurers defeat monsters, they get Experience Points and the town gets money.
+,,,Try to defeat a lot of monsters to help the town develop.
+642,talk,72-4,Well done. Your first dungeon quest is now complete.
+,,,As you can see, some dungeons have valuable treasure inside.
+,,,When other dungeons are discovered, try to send out adventurers to explore them right away!
+643,talk,73-4&133-4,Hello.
+,,,I've been to a lot of towns, but I think this one has just what I've been looking for.
+,,,I'd love to move here, if you could build a house for me.
+644,talk,74-4,Hello.
+,,,What an amazing town! I love it.
+,,,This is the place for me. I just know it! I'd appreciate it if you could build me a house.
+645,talk,75-4&135-4,Hello.
+,,,I'm surprised to find such a wonderful town out here.
+,,,Please build me a house. I want to move in right away.
+646,talk,76-4,Hello.
+,,,I finally found the town that's perfect for me! This is it!
+,,,I'd love to move here, so please build me a house.
+647,talk,77-4,Here you can buy and sell items and purchase new facilities.
+,,,They get new items in regularly, so check back from time to time.
+648,talk,78-4,Here you can give a present to an adventurer.
+,,,If you find someone you'd like to help out, try sending items or equipment!
+649,talk,79-4,On the next screen, select the equipment or item that you want to send.
+,,,Try sending some strong equipment to help them become a powerful adventurer!
+650,talk,80-4,Here you can use Town Points (displayed at the upper right) to hold events in town.
+,,,They can be effective in boosting the town's Popularity or adventurer attributes.
+651,talk,81-4,Here you can use a Cauldron to develop a variety of things.
+,,,I can't wait to see what you come up with!
+652,talk,82-4,Congratulations! You can now develop things using your Cauldron!
+,,,Select "Develop" from the menu and put in an item. You can develop new equipment, facilities, and even rare items!
+653,talk,83-4,Items you place in the Cauldron will gradually cook away, turning into Magic Points.
+,,,You can use Magic Points to make things according to recipes.
+,,,You can discover new recipes as you learn new things in the game.
+654,talk,84-4,You already have a <0>.
+655,talk,85-4,You created a <0>.
+656,talk,86-4,It seems that an adventurer got enough Experience Points to go up in level.
+,,,Their HP and Attack have gone up, allowing them to take on even stronger monsters.
+657,talk,87-4,An expedition turned up a "<0>"!
+,,,Weapons you discover will be sold at the town's weapon shop for other adventurers to buy.
+,,,You can also give them directly to an adventurer you want to make stronger.
+658,talk,88-4,Here you can check adventurers' attributes and equipment.
+,,,You can also follow adventurers or give them presents.
+659,talk,89-4,Here you can change an adventurer's job.
+,,,Each job has different strengths and special abilities, so choose jobs carefully.
+660,talk,90-4,Thanks to <0>'s efforts, the number of available jobs has increased!
+,,,You can change jobs at the Adventurer Info screen.
+661,talk,91-4,First, select "Armor Shop" from the "General" tab.
+662,talk,92-4,Some of your facilities aren't connected to the town's entrance.
+,,,Be careful. Adventurers won't be able to use those facilities.
+663,talk,93-4,One of the adventurers now has an aura!
+,,,Auras temporarily increase an adventurer's Attack and Defense.
+,,,Adventurers with a high Work attribute are more likely to develop auras.
+664,talk,94-4,Tap on a vacant location to see a list of people who want to move in.
+665,talk,95-4,We finally have some private homes in our town.
+,,,Adventurers with homes in town will pay taxes according to the number of monsters they defeat.
+666,talk,96-4,Congratulations! You've mastered the "<0>" job!
+,,,Adventurers retain their attributes even after switching jobs.
+,,,Have adventurers change jobs over and over to help them develop!
+667,talk,97-4,Hello there. I travel from town to town selling items and facilities.
+,,,Until recently, I've been too scared of the monsters nearby to visit your town, but now I feel safe.
+,,,I have a variety of items that will come in handy for your town and adventurers. Take a look.
+,,,Would you like to buy something?
+668,talk,98-4,You can shop at any time by selecting "Manage" from the menu and then selecting "Shop."
+,,,As your town rises in rank, I'll be able to sell you more items.
+669,talk,99-4,It's time to collect taxes from resident adventurers.
+670,talk,100-4,You got <0>G!
+,,,We have to try to attract more adventurers to the town.
+671,talk,101-4,Hello.
+,,,I've heard that <0> is rather popular among adventurers recently.
+,,,You should try holding an event to drum up more interest.
+672,talk,102-4,Hello.
+,,,The Adventurers Guild has received reports of many adventurers working out of <0>.
+,,,I've brought a medal that you can give to one of your adventurers. Use it well.
+673,talk,103-4,Hello.
+,,,I've heard that <0> is rather popular among adventurers recently.
+,,,Have you thought about expanding the town to make it a bit more lively?
+674,talk,104-4,Look! The Popularity gauge at the bottom right is full!
+675,talk,105-4,Thank you.
+,,,There used to be a group of monsters blocking the road, but now I can get to the next town for supplies.
+,,,Now I've got more products available in my store, so please stop in for a look.
+676,talk,106-4,Hello.
+,,,I've heard that <0> is a wonderful town.
+,,,I think I'll be stopping by from time to time. Thanks.
+677,talk,107-4,Congratulations. You can now expand your town.
+,,,I encourage you to expand the town so we can accommodate even more adventurers.
+,,,Select "Event" from the menu, then select "Expand Town."
+678,talk,108-4,It seems that the adventurers aren't doing very well against the monsters lately...
+,,,Why don't you try giving them some new equipment?
+679,talk,109-4,While we were investigating an area outside of town...
+,,,we discovered: <0>.
+,,,I smell treasure. Let's go explore!
+680,talk,110-4,A <0> was discovered outside of town.
+,,,Let's take care of them before they have a chance to cause trouble!
+681,talk,111-4,Some massive ruins were discovered outside of town!
+,,,I've heard tell of a giant dragon who has destroyed countless towns... You don't suppose...?
+682,talk,112-4,I see. I guess we haven't done enough to get a medal.
+,,,We'll have to wait for the next awards ceremony.
+683,talk,113-4,Oh, no... My house...
+684,talk,114-4,That poor adventurer. Why don't you build another house?
+685,talk,115-4,<0> is currently not in town...
+686,talk,116-4,Oh my goodness... The dreaded monster <0> has appeared!
+,,,We'd better defeat it quickly or the town's Popularity will plummet!
+687,talk,117-4,Darn you! You haven't heard the last of me!
+688,talk,118-4,Eeek! You're not supposed to really try to beat me!
+689,talk,119-4,Ugh... I'm not feeling my best today, so I'll let you win this time! Ow...
+690,talk,120-4,Waaah! I'm gonna tell my mom on you!
+691,talk,121-4,Don't forget! You haven't beaten me yet!
+692,talk,122-4,You beat me, I admit it. I won't be bad anymore. I'm sorry.
+693,talk,123-4,Hello.
+,,,I came as soon as I heard you beat <0>. Well done.
+,,,Please take this with my congratulations.
+694,talk,124-4,Items that adventurers find outside of town will be sent to the town's warehouse.
+,,,Items in the warehouse can be given to adventurers, used to upgrade facilities, or be sold in the shop.
+,,,Remember to make the most of your items.
+695,talk,125-4,Nice to meet you.
+,,,I'm a monster from the area. I thought I'd come and attack your town.
+,,,I'm sure we'll be seeing a lot of each other in future skirmishes. Well, bye!
+696,talk,126-4,Hello.
+,,,I smelled some tasty townspeople in the area, so I decided to stop by.
+,,,I think you'll find I'm much stronger than the run-of-the-mill monster.
+697,talk,127-4,Hello.
+,,,This area has been so lively recently that I decided to move in.
+,,,It's quite nice. In fact, I think I'll make it mine... Yes, you'll be seeing a lot of me...
+698,talk,128-4,Hello.
+,,,I've heard this area gets lots of nice sunlight.
+,,,Hmm... Those buildings are in the way! I'm going to blow them down!!
+699,talk,129-4,Hateful humans!
+,,,I have returned from beyond!
+,,,I hate this lively town! I'm going to drag these disgusting humans back with me to the underworld!
+700,talk,130-4,Ha ha ha!
+,,,I'm undefeated in the monster world, so I've come to see if any of you humans can stand up to me!
+,,,Come on, then. Let's see what you've got! Come at me! Ha ha ha!
+701,talk,131-4,Hm?
+,,,I was digging through the ground when I happened upon this town.
+,,,I won't stand for anyone getting in the way of my digging!
+702,talk,132-4,Screech! Whirr! Clank!
+,,,When I heard my friends were defeated by the adventurers here, I just had to come!
+,,,Can you defeat someone with a high-tech body like me?
+703,talk,134-4,Hello.
+,,,This town is perfect for training! I love it!
+,,,I can't think of anywhere else I'd like to live. Please build me a house!
+704,talk,136-4,Hello.
+,,,I finally found the town that's perfect for me! This is it!
+,,,I'd love to move here, so please build me a house.
+705,talk,137-4,Hello.
+,,,I can learn so much by watching the adventurers in this town.
+,,,That's why I've decided to live here. Could you build me a house?
+706,talk,138-4,Hello.
+,,,This town surprised me. I never thought I'd find so many unusual items and equipment here...
+,,,I'd like to choose this town for my training. Please build me a house!
+707,talk,139-4,Hello.
+,,,What an amazing town. I've never found a town with so many fearsome foes nearby.
+,,,I think it's perfect for making my name as an adventurer. I'd love to live here, so please build me a house!
+708,talk,140-4,Hello.
+,,,When I'm not out fighting, I like to shop in town and go to cafes.
+,,,I'd like to stay here for a long time, so would you consider building me a house?
+709,talk,141-4,Hello.
+,,,I love this town. You can get so many types of equipment and items here. I love it.
+,,,If I lived here, I'd have the first shot at all the rarest items. Could you build me a house?
+710,talk,142-4,Hello.
+,,,This town is the best! I can get any kind of equipment I need!
+,,,I would love to live here, if you could build me a house!
+711,talk,143-4,Hello.
+,,,This town is fantastic. Everything is of the highest quality.
+,,,If you could build me a house, I'd be happy to move in.
+712,talk,144-4,Hello.
+,,,My study of magic has been going wonderfully here. I think this town is a perfect fit for me.
+,,,I'd love to keep practicing my spells here, if you could build me a house.
+713,talk,145-4,Hello.
+,,,The people of this town are so kind. I've really enjoyed myself.
+,,,I'd love to be able to live here. Could you build me a house, by any chance?
+714,talk,146-4,Hello.
+,,,This is a wonderful town! Being able to use so many different weapons is opening up new worlds for me.
+,,,But if I lived here, I think I'd be able to achieve even more. Do you think you could build me a house?
+715,talk,147-4,Hello.
+,,,I've never seen such a challenging town. Finally, somewhere that's a match for me.
+,,,If I lived here, I'd be able to fight these monsters every day! How about building me a house?
+716,talk,148-4,Hello.
+,,,The air is so nice and clean here. I love it. I can breathe clearly, even through my mask.
+,,,I'd like to start a mask-lovers club here in town, if you'd be willing to build me a house.
+717,talk,149-4,Ni hao.
+,,,I've seen all sorts of towns, but this is the one that I've been looking for.
+,,,I'd like to move here. If you'd be willing to build me a house, that is.
+718,talk,150-4,Hello.
+,,,I just love this town. There are so many wonderful shops!
+,,,Can you make me a wonderful house to go with them?
+719,talk,151-4,Greetings!
+,,,There are so many interesting people here. I feel like I can learn new moves just by being here.
+,,,I love to have my imagination stimulated like this. If you could build me a house, I'd move right in.
+720,talk,152-4,Hello.
+,,,I think this town can really bring out my hidden talents!
+,,,I'd love to live here, if someone would only build me a house...
+721,talk,153-4,Heh heh.
+,,,I love it here. Where else can I find so many rare and valuable products?
+,,,I'd like to make this my base of operations, so would you mind building me a house?
+722,talk,154-4,Hello.
+,,,This town has the best equipment and the fiercest enemies. It's perfect for training!
+,,,I'd like to live here so I can train full time. Could you build me a house, by any chance?
+723,talk,155-4,Ahem...
+,,,It seems that I've finally found a place that will let me test my skills.
+,,,I want to keep refining my magic, so would you build me a house? I can live another 100 years or so...
+724,talk,156-4,Hello!
+,,,Yes, this is a fantastic town. Much more fun than the castle, and better exercise, too.
+,,,I'd like to have a vacation home here, if you don't mind.
+725,talk,157-4,Greetings!
+,,,Every day I spend in this town has been thrilling!
+,,,Would you mind building me a vacation home here?
+726,talk,158-4,These are your facility sales for one month.
+727,talk,159-4,This is the number of facilities in town.
+728,talk,160-4,This is the number of adventurers living in <0>.
+729,talk,161-4,You need to build the specified facilities in town.
+730,talk,162-4,This is the number of quests you've cleared.
+731,talk,163-4,This is the town's Popularity.
+,,,Raise it by building facilities and satisfying adventurers.
+732,talk,164-4,This is the number of events you've held.
+733,talk,165-4,Hello.
+,,,You've no doubt heard of my exploits, but let me warn you: I'm even stronger than the stories say.
+,,,Allow me to demonstrate...
+734,talk,166-4,Hello.
+,,,When I heard that someone in this town had been bullying my brother,<br>I came right away.
+,,,I'm going to return my brother's suffering a hundredfold!
+,,,...You should probably get the first-aid kit ready.
+735,talk,167-4,Hello.
+,,,So this is the town that's caused my brothers and sisters so much<br>trouble.
+,,,I'm a lot stronger than them, so prepare yourselves!
+736,talk,168-4,Hello.
+,,,When we heard of  my brothers' defeat, my mother told me to<br>come and see for myself.
+,,,You don't look very strong. So I'll try not to hurt you too much.
+737,talk,169-4,So you're the ones who've been bullying my precious children?!
+,,,You should know better than to make a mother angry!
+,,,Time for a spanking!
+738,talk,170-4,I never thought my turn would come...
+,,,My family has never been humiliated like this.
+,,,I had to rush back from a business trip in Kuala Lumpur because of<br>you!
+,,,I have to admit, you've got skills. However...
+,,,Playtime is now over! I'll send you all to the next world!
+739,talk,171-4,What?! Our funds have dipped into the negative...
+,,,It just so happens that I have 3,000G saved in this lockbox, but please use it wisely...
+,,,You can get more money by selling items in the shop or using items on facilities to boost sales.
+,,,Well, good luck!
+740,talk,172-4,The quest was canceled. Too bad...
+,,,Why not train some adventurers and try again later.
+,,,To strengthen adventurers, try holding events or giving them new equipment.
+741,talk,173-4,At the moment, there are <1> shops in <0>.
+,,,The more shops you have, the more popular the town will become.
+,,,Even building several shops of the same type can help boost Popularity.
+742,talk,174-4,Your funds are in the negative...
+,,,Try selling some items to make more money.
+743,talk,175-4,Heh. It's been a long time.
+,,,Our family has used those bitter experiences to start a new life!
+,,,We've been eating protein pudding every day to help strengthen our bodies!
+,,,We're much stronger than before, make no mistake!
+,,,We'll beat you this time for sure!
+744,talk,176-4,We've been working hard to improve ourselves...
+,,,But I think we have reached our limit.
+,,,Still, we'll keep fighting!
+,,,As long as our family--and Kairosoft--remains.
+745,talk,177-4,We're back, and we've brought more friends!
+,,,We won't lose this time!
+746,talk,178-4,Yes!
+,,,There's lots of treasure in this dungeon! This is so much fun!
+747,talk,179-4,Wh-What?!
+,,,I've never seen so much treasure! I thought about sleeping through this one, but I'm glad I came!
+748,talk,180-4,Wow!
+,,,This dungeon is filled to the brim with monsters! We need reinforcements!
+749,talk,181-4,Wh-What?!
+,,,There're so many monsters! That must mean they're guarding some amazing treasure! How exciting!
+750,tenantdata,0-1,Grotto
+751,tenantdata,1-1,Volcano
+752,tenantdata,2-1,Plains
+753,tenantdata,3-1,Flower Field
+754,tenantdata,4-1,Monument
+755,tenantdata,5-1,Cave
+756,tenantdata,6-1,Swamp
+757,tenantdata,7-1,Ruins
+758,tenantdata,8-1,Deep Cave
+759,tenantdata,9-1,Spooky Woods
+760,tenantdata,10-1,Haunted Spot
+761,tenantdata,11-1,Cryptic Statue
+762,tenantdata,12-1,Ancient Palace
+763,tenantdata,13-1,Tower
+764,tenantdata,14-1,
+765,tenantdata,15-1,
+766,tenantdata,16-1,
+767,tenantdata,18-1,Path
+768,tenantdata,19-1&20-1&21-1&22-1,
+769,tenantdata,23-1,
+770,tenantdata,24-1,Vacant House
+771,tenantdata,25-1,House
+772,tenantdata,26-1,House 2
+773,tenantdata,27-1,House 3
+774,tenantdata,28-1,Inn
+776,tenantdata,30-1,Weapon Shop
+777,tenantdata,31-1,Armor Shop
+778,tenantdata,32-1,Accessory Shop
+779,tenantdata,33-1,Cake Shop
+780,tenantdata,34-1,Ice Cream Shop
+781,tenantdata,35-1,Bakery
+782,tenantdata,36-1,Cafe
+783,tenantdata,37-1,Fruit Shop
+784,tenantdata,38-1,Curry Shop
+785,tenantdata,39-1,Stew Shop
+786,tenantdata,40-1,Restaurant
+787,tenantdata,41-1,BBQ Shop
+788,tenantdata,42-1,Pub
+789,tenantdata,43-1,Fancy Bar
+790,tenantdata,44-1,Witch's House
+791,tenantdata,45-1,Florist
+792,tenantdata,46-1,Pharmacy
+793,tenantdata,47-1,Toy Shop
+794,tenantdata,48-1,Antique Shop
+795,tenantdata,49-1,General Store
+796,tenantdata,50-1,Fireworks Shop
+797,tenantdata,51-1,Sideshow
+798,tenantdata,52-1,Public Bath
+799,tenantdata,53-1,Windmill
+800,tenantdata,54-1,Casino
+801,tenantdata,55-1,Circus
+802,tenantdata,56-1,Fortuneteller
+803,tenantdata,57-1,Haunted House
+805,tenantdata,59-1,Combat School
+806,tenantdata,60-1,Archery Range
+807,tenantdata,61-1,Library
+808,tenantdata,62-1,Magic Lab
+809,tenantdata,63-1,School
+810,tenantdata,64-1,Museum
+811,tenantdata,65-1,Castle
+812,tenantdata,66-1,Sunflowers
+813,tenantdata,67-1,Tulips
+814,tenantdata,68-1,Fir Tree
+815,tenantdata,69-1,Narcissus
+816,tenantdata,70-1,Maple
+817,tenantdata,71-1,Firewood
+818,tenantdata,72-1,Cosmos
+819,tenantdata,73-1,Cacao Tree
+820,tenantdata,74-1,Sacred Tree
+821,text,0-1,Error
+822,text,1-1,Starting app...
+823,text,2-1,Starting app...
+824,text,3-1,Authenticating...
+825,text,4-1,Could not read data.
+826,text,5-1,An error has occurred.
+827,text,6-1,Kairo News
+828,text,7-1,Go to Kairo Park.
+829,text,8-1,Go to app intro page.
+830,text,9-1,Connect to Kairo Park.
+831,text,10-1,Connect to app intro page.
+832,text,11-1,Go to website.
+833,text,12-1,Autosave Data<0>
+834,text,13-1,Save Data<0>
+835,text,14-1,Send all data
+836,text,15-1,Show error log
+837,text,16-1,Receive save data
+838,text,17-1,Receiving save data.
+839,text,18-1,Yes
+840,text,19-1,No
+841,text,20-1,Send all data?
+842,text,21-1,Sending everything.
+843,text,22-1,Send autosave data <0>?
+844,text,23-1,Send save data <0>?
+845,text,24-1,Complete
+846,text,25-1,Data sent.<br>Thanks for your cooperation.<br>We hope you'll stick with us!
+847,text,26-1,An error has occurred.<br>Retry?
+848,text,27-1,Incompatible data detected.
+849,text,28-1,Failed.
+850,text,29-1,File not found.
+851,text,30-1,Data received.
+852,text,31-1,Send Save Data
+853,text,32-1,Choose data to send.
+854,text,33-1,Sending data...
+855,text,34-1,Do not turn the device off.
+856,text,35-1,Receiving data...
+857,text,36-1,Message
+858,text,37-1,Quit the game?
+859,text,38-1,Load failed.
+860,text,39-1,START
+861,text,40-1,No save data.
+862,text,41-1,Save Slot <0>/2
+863,text,42-1,Load Autosave Data
+864,text,43-1,Load Save Data
+865,text,44-1,No Autosave Data
+866,text,45-1,Empty slot
+867,text,46-1,Y<0> M<1> W<2>
+868,text,47-1,Select save data.
+869,text,48-1,No entry.
+870,text,49-1,Be sure to allow connection to network<br>and check your signal strength.
+871,text,50-1,An error occurred. Retry?
+872,text,51-1,[Error Info]
+873,text,52-1,Use [*] to copy.
+874,text,53-1,Select OK to start sending.
+875,text,54-1,Sending save data...
+876,text,55-1,Game saved.
+877,text,56-1,Save failed (<0>).
+878,text,57-1,Full Version
+879,text,58-1,Thanks for playing! This is the end of the Lite version of the game.
+880,text,59-1,The Full Version has no limit on the in-game years, letting you play to your heart's content! Build a bustling town 
+881,text,60-1,the land's finest mages and heroes can call home, ridding the outskirts of countless dangers--including the infamous Dragon family!
+882,text,61-1,After this, you will be able to visit the official game site.
+883,text,62-1,We hope to see you again!
+884,text,63-1,Get the full version to upload your high scores!
+885,text,64-1,High Scores
+886,text,65-1,Top Clear Points
+887,text,66-1,Top Funds by Y<0>
+888,text,67-1,High Scores
+889,text,68-1,Changes the game speed.
+890,text,69-1,Clearing the game unlocks this.
+891,text,70-1,Adjusts the volume.
+892,text,71-1,
+893,text,72-1,Changes the game currency.
+894,text,73-1,\100 = $1.
+895,text,74-1,Toggles screen rotation
+896,text,75-1,between automatic and fixed.
+897,text,76-1,Priority
+898,text,77-1,Graphics
+899,text,78-1,Perf.
+900,text,79-1,Selecting “Perf.” prioritizes
+901,text,80-1,performance over graphics.
+902,text,81-1,A server error has occurred.
+903,text,82-1,Authentication failed. Please use the account you used to purchase the app and check your signal.
+904,text,83-1,Enable wireless connections and check your signal.
+905,text,84-1,Authentication failed.
+906,text,85-1,Please use the account you used to purchase the app and check your signal.
+907,text,86-1,Hth
+908,text,87-1,Str
+909,text,88-1,Dex
+910,text,89-1,Tgh
+911,text,90-1,Sprt
+912,text,91-1,Luck
+913,text,92-1,HP
+914,text,93-1,Atk
+915,text,94-1,Def
+916,text,95-1,Mag
+917,text,96-1,Weapons
+918,text,97-1,Armor 1
+919,text,98-1,Armor 2
+920,text,99-1,Accessories
+921,text,100-1,Fire Magic
+922,text,101-1,Ice Magic
+923,text,102-1,Lightning Magic
+924,text,103-1,Healing Magic
+925,text,104-1,Acquire by mastering a certain job.
+926,text,105-1,Has learned 1 kind of magic.
+927,text,106-1,Has learned 2 kinds of magic.
+928,text,107-1,Has learned 3 kinds of magic.
+929,text,108-1,Has learned all kinds of magic.
+930,text,109-1,M
+931,text,110-1,F
+932,text,111-1,John Dungeon
+933,text,112-1,Jane Dungeon
+934,text,113-1,Boosts Satisfaction and Work.
+935,text,114-1,Sells for a high price at shops.
+936,text,115-1,Used as a magic ingredient.
+937,text,116-1,Restores HP.
+938,text,117-1,Teaches <0>.
+939,text,118-1,Teaches <co=0065FF><0></co>.
+940,text,119-1, increases.
+941,text,120-1, max value increases.
+942,text,121-1,Income
+943,text,122-1,Facilities
+944,text,123-1,Houses
+945,text,124-1,Build <0>
+946,text,125-1,Cleared Quests
+947,text,126-1,Popularity
+948,text,127-1,Events Held
+949,text,128-1,
+950,text,129-1,Build where?
+951,text,130-1,Start where?
+952,text,131-1,End where?
+953,text,132-1,Remove what?
+954,text,133-1,Start where?
+955,text,134-1,End where?
+956,text,135-1,Move what?
+957,text,136-1,Move where?
+958,text,137-1,Select a map location.
+959,text,138-1,Select a location in town.
+960,text,139-1,There is a building there.
+961,text,140-1,Insufficient money.
+962,text,141-1,You can't build there.
+963,text,142-1,Removal complete.
+964,text,143-1,Construction complete.
+965,text,144-1,Path complete.
+966,text,145-1,Price
+967,text,146-1,Quality
+968,text,147-1,Appeal
+969,text,148-1,G
+970,text,149-1,Select a quest.
+971,text,150-1,Cost
+972,text,151-1,Explore
+973,text,152-1,OK
+974,text,153-1,Build
+975,text,154-1,Adventure
+976,text,155-1,Manage
+977,text,156-1,Develop
+978,text,157-1,Trade
+979,text,158-1,Info
+980,text,159-1,System
+981,text,160-1,Quest
+982,text,161-1,Cancel Quest
+983,text,162-1,Presents
+984,text,163-1,Upgrade Town
+985,text,164-1,Shop
+986,text,165-1,Events
+987,text,166-1,Cauldron
+988,text,167-1,Town Info
+989,text,168-1,Adventurers
+990,text,169-1,Income Info
+991,text,170-1,Inventory
+992,text,171-1,Equipment
+993,text,172-1,Jobs
+994,text,173-1,Save
+995,text,174-1,Settings
+996,text,175-1,How to Play
+997,text,176-1,Online Rankings
+998,text,177-1,Quit Game
+999,text,178-1,Continue
+1000,text,179-1,Start
+1001,text,180-1,Delete
+1002,text,181-1,Title Screen
+1003,text,182-1,Yes\tNo
+1004,text,183-1,Speed
+1005,text,184-1,Music
+1006,text,185-1,SFX
+1007,text,186-1,Rotation
+1008,text,187-1,Fast
+1009,text,188-1,Normal
+1010,text,189-1,Auto
+1011,text,190-1,Lock
+1012,text,191-1,Currency
+1013,text,192-1,\
+1014,text,193-1,$
+1015,text,194-1,Assistant
+1016,text,195-1,Pumpkin Products
+1017,text,196-1,Adventurers Guild Head
+1018,text,197-1,Adventurers
+1019,text,198-1,Facilities
+1020,text,199-1,Cleared Quests
+1021,text,200-1,Events Held
+1022,text,201-1,
+1023,text,202-1,View facility stats
+1024,text,203-1,Saving game...
+1025,text,204-1,No jobs available.
+1026,text,205-1,Message Window
+1027,text,206-1,Event
+1028,text,207-1,About This Game
+1029,text,208-1,Dungeon Village
+1030,text,209-1,Lite
+1031,text,210-1,(C) Kairosoft Co., Ltd.
+1032,text,211-1,Adventure News
+1033,text,212-1,Equipment
+1034,text,213-1,General
+1035,text,214-1,Food/Drink
+1036,text,215-1,Remove
+1037,text,216-1,Rearrange
+1038,text,217-1,Quest Selection
+1039,text,218-1,Name
+1040,text,219-1,Select a quest.
+1041,text,220-1,Adventurers wanted!
+1042,text,221-1,Recruit adventurers
+1043,text,222-1,Total
+1044,text,223-1,Participants
+1045,text,224-1,<0> participants
+1046,text,225-1,Work
+1047,text,226-1,Recruit more adventurers
+1048,text,227-1,<0> in progress...
+1049,text,228-1,Let's go !
+1050,text,229-1,Request <0>/2
+1051,text,230-1,Costs
+1052,text,231-1,Select an adventurer.
+1053,text,232-1,Start quest
+1054,text,233-1,Start
+1055,text,234-1,Cancel
+1056,text,235-1,quest is next!
+1057,text,236-1,Victory!
+1058,text,237-1,cleared!
+1059,text,238-1,Clearing the quest
+1060,text,239-1,Popularity boosted by
+1061,text,240-1,!
+1062,text,241-1,Spoils
+1063,text,242-1,Defeated
+1064,text,243-1,Down
+1065,text,244-1,<0> cleared!
+1066,text,245-1,You got some treasure!
+1067,text,246-1,Continue quest?
+1068,text,247-1,Down
+1069,text,248-1,I can do it!
+1070,text,249-1,Too bad...
+1071,text,250-1,Continue
+1072,text,251-1,Quit
+1073,text,252-1,<0> types
+1074,text,253-1,Adventurers <0>/<1>
+1075,text,254-1,Equipment
+1076,text,255-1,House
+1077,text,256-1,Sat.
+1078,text,257-1,Contributed
+1079,text,258-1,Used
+1080,text,259-1,Acquired
+1081,text,260-1,There are <co=0064FF><0></co> adventurers visiting.
+1082,text,261-1,Income Info <0>/2
+1083,text,262-1,Monthly
+1084,text,263-1,Annual
+1085,text,264-1,Income
+1086,text,265-1,Expenses
+1087,text,266-1,Profit
+1088,text,267-1,Monthly income info.
+1089,text,268-1,Annual income info.
+1090,text,269-1,Stock
+1091,text,270-1,Equipment <0>/<1>
+1092,text,271-1,You have no items.
+1093,text,272-1,?????
+1094,text,273-1,You have <co=0064FF><0></co> types.
+1095,text,274-1,Facilities
+1096,text,275-1,<0> #<1>
+1097,text,276-1,Tap to move to the shop.
+1098,text,277-1,Cauldron
+1099,text,278-1,Ingredients
+1100,text,279-1,Knowledge
+1101,text,280-1,Add item
+1102,text,281-1,Check recipe
+1103,text,282-1,Add items to get Magic Points.
+1104,text,283-1,Use Magic Points to create items.
+1105,text,284-1,left
+1106,text,285-1,Recipe Selection <0>/2
+1107,text,286-1,Item to Create
+1108,text,287-1,Stock
+1109,text,288-1,Not Acquired
+1110,text,289-1,Acquired
+1111,text,290-1,Research Report
+1112,text,291-1,Bubble bubble...
+1113,text,292-1,Create Recipe
+1114,text,293-1,
+1115,text,294-1,
+1116,text,295-1,can now be created!
+1117,text,296-1,Create?
+1118,text,297-1,Insufficient Magic Points
+1119,text,298-1,Create!
+1120,text,299-1,Rating Conditions
+1121,text,300-1,Raise your rank!
+1122,text,301-1,Apply
+1123,text,302-1,Spr
+1124,text,303-1,Sum
+1125,text,304-1,Aut
+1126,text,305-1,Wnt
+1127,text,306-1,left
+1128,text,307-1,Boosts adventurer <co=0065FF>Satisfaction</co>.
+1129,text,308-1,Boosts town <co=0065FF>Popularity</co>.
+1130,text,309-1,Adventurer
+1131,text,311-1,Hold
+1132,text,312-1,Don't hold
+1133,text,313-1,Hold
+1134,text,314-1,Don't hold
+1135,text,315-1,Adventurer Satisfaction
+1136,text,316-1,increased!
+1137,text,317-1,Adventurer
+1138,text,318-1,increased.
+1139,text,319-1,Town expansion complete!
+1140,text,320-1,Cauldron expansion
+1141,text,321-1,complete!
+1142,text,322-1,Addition of Cauldron
+1143,text,323-1,Event Complete
+1144,text,324-1,Increased
+1145,text,325-1,Well done!
+1146,text,326-1,Hi!
+1147,text,327-1,The <0>
+1148,text,328-1,<0>
+1149,text,329-1,will now visit your town!
+1150,text,330-1,Adventurer Info
+1151,text,331-1,Down
+1152,text,332-1,No equipment
+1153,text,333-1,Magic Learned
+1154,text,334-1,Give healing item
+1155,text,335-1,Change job
+1156,text,336-1,Tap to give present.
+1157,text,337-1,Jobs <0>/2
+1158,text,338-1,No.
+1159,text,339-1,Salary/Month
+1160,text,340-1,Job Bonus
+1161,text,341-1,Shop Prices UP
+1162,text,342-1,Restaurant Prices UP
+1163,text,343-1,Jobs <0>/<1>
+1164,text,344-1,This is the current job.
+1165,text,345-1,Insufficient Town Points
+1166,text,346-1,Change Job
+1167,text,347-1,<0>
+1168,text,348-1,Change to: <0>
+1169,text,349-1,Presents <0>/5
+1170,text,350-1,Change equipment with a present
+1171,text,351-1,Give present
+1172,text,352-1,HP restored!
+1173,text,353-1,Get <0>
+1175,text,354-1,Work Bonus
+1176,text,355-1,Boost <0>
+1177,text,356-1,Basic Attributes
+1178,text,358-1,Change Equipment
+1179,text,359-1,newly equipped.
+1180,text,360-1,New equipment boosted attributes.
+1181,text,361-1,Boosted Attributes
+1182,text,362-1,given as present!
+1183,text,363-1,Present boosted attributes.
+1184,text,364-1,Job Mastered
+1185,text,365-1,<0> 
+1186,text,366-1, <0> mastered!
+1187,text,367-1,Master Bonus:
+1188,text,368-1,Acquired!
+1189,text,369-1,Cancel
+1190,text,370-1,Equipment Info
+1191,text,371-1,Equipment Info <0>/<1>
+1192,text,372-1,Facility Info <0>/2
+1193,text,373-1,Facility Info
+1194,text,374-1,Types
+1195,text,375-1,Facility Bonus
+1196,text,376-1,Cost
+1197,text,377-1,<0>'s house
+1198,text,378-1,Adventurer rest area.
+1199,text,379-1,Armor
+1200,text,380-1,Selling <0>.
+1201,text,381-1,No one wants to move in now.
+1202,text,382-1,Current applicants waiting: <0>
+1203,text,383-1,Reached max level.
+1204,text,384-1,To next level:
+1205,text,385-1,No bonus
+1206,text,386-1,View Stock
+1207,text,387-1,Applicant List
+1208,text,388-1,Positive effect on surroundings.
+1209,text,389-1,Use item
+1210,text,390-1,Bonus from surrounding facilities
+1211,text,391-1,Upgrade Facility
+1212,text,392-1,Store Stock <0>/2
+1213,text,393-1,<0> types in stock.
+1214,text,394-1,Applicant Selection
+1215,text,395-1,Select an applicant.
+1216,text,396-1,Level Up
+1217,text,397-1,Level has increased to
+1218,text,398-1,
+1219,text,399-1,!
+1220,text,400-1,Welcome!
+1221,text,401-1,Buy Items
+1222,text,402-1,Sell Items
+1223,text,403-1,Buy Facilities
+1224,text,404-1,Buy items.
+1225,text,405-1,Sell items.
+1226,text,406-1,Buy facilities.
+1227,text,407-1,Pumpkin Products <0>/2
+1228,text,408-1,Facility
+1229,text,409-1,Purchase with Town Points.
+1230,text,410-1,Money
+1231,text,411-1,purchased.
+1232,text,412-1,sold.
+1233,text,413-1,Awards Ceremony <0>/3
+1234,text,414-1,Medal
+1235,text,415-1,<0>
+1236,text,416-1,Awards Ceremony
+1237,text,417-1,Congrats!
+1238,text,418-1,Yay!
+1239,text,419-1,New Monster
+1240,text,420-1,has appeared!
+1241,text,421-1,Tax Income
+1242,text,422-1,Residents
+1243,text,423-1,New Game
+1246,text,426-1,Gender
+1247,text,427-1,Start Game
+1248,text,428-1,Monster Info
+1249,text,429-1,+
+1250,text,430-1,Enemies Defeated:
+1251,text,431-1,Adventurers Defeated:
+1252,text,432-1,Look!
+1253,text,433-1,Enjoy!
+1254,text,434-1,<co=0065FF><0></co>
+1255,text,435-1,obtained.
+1256,text,436-1,<co=0065FF><0></co> Town Points
+1257,text,437-1,For the first time,
+1258,text,438-1,<co=0065FF><0></co>
+1259,text,439-1,will start visiting the town.
+1260,text,440-1,<co=0065FF><0></co>
+1261,text,441-1,was introduced.
+1262,text,442-1,"<co=0065FF><0></co>"
+1263,text,443-1,can now be built.
+1264,text,444-1,"<co=0065FF><0></co>"
+1265,text,445-1,"<co=0065FF><0></co>"
+1266,text,446-1,can now be selected.
+1267,text,447-1,Thanks to <0>'s introduction,
+1268,text,448-1,obtained.
+1269,text,449-1,can now be held.
+1270,text,450-1,can now be held.
+1271,text,451-1,Home Completed
+1272,text,452-1,<0>'s house
+1273,text,453-1,has been completed!
+1274,text,454-1,Boss!
+1275,text,455-1,Cancel the<br>quest in progress?
+1276,text,456-1,Quit the game and<br>
+1277,text,457-1,The current data<br>will be overwritten.
+1278,text,458-1,The current data<br>will be deleted.
+1279,text,459-1,Award a medal<br>to <0>.
+1280,text,460-1,Cancel the awards ceremony?
+1281,text,461-1,Could not start game.
+1282,text,462-1,Clear Points
+1283,text,463-1,It's time to calculate
+1284,text,464-1,your Clear Points!
+1285,text,465-1,To Clear Points:
+1286,text,466-1,pts added!
+1287,text,467-1,New high score!
+1288,text,468-1,And now...
+1289,text,469-1,Clear Point calculation
+1290,text,470-1,is complete
+1291,text,471-1,Current Points:
+1292,text,472-1,High Score:
+1293,text,473-1,<0> pts
+1294,text,474-1,Buy what?
+1295,text,475-1,Sell what?
+1296,text,476-1,Thank you!
+1297,text,477-1,Settings
+1298,text,478-1,Adventure Town
+1299,text,424-1&479-1,Town Name
+1300,text,425-1&480-1,Adventurer Name
+1301,text,481-1,Ow!
+1302,text,482-1,Hot
+1303,text,483-1,Ugh...
+1304,text,484-1,Eek!
+1305,text,485-1,Owie!
+1306,text,486-1,Oof!
+1307,text,487-1,Oops!
+1308,text,488-1,Take this!
+1309,text,489-1,Ha!
+1310,text,490-1,Hiya!
+1311,text,491-1,Die!
+1312,text,492-1,No...
+1313,text,493-1,Too bad...
+1314,text,494-1,I'm beat
+1315,text,495-1,Healing...
+1316,text,496-1,Zzzz
+1317,text,497-1,I'm tired...
+1318,text,498-1,I'm back!
+1319,text,499-1,That's better!
+1320,text,500-1,Yes!
+1321,text,501-1,I won!
+1322,text,502-1,Victory!
+1323,text,503-1,Battle!
+1324,text,504-1,An enemy!
+1325,text,505-1,Haaa!
+1326,text,506-1,Help!
+1327,text,507-1,Li'l help?
+1328,text,508-1,Here I am!
+1329,text,509-1,I'll help!
+1330,text,510-1,Just strolling!
+1331,text,511-1,Hum-de-dum
+1332,text,512-1,Peaceful!
+1333,text,513-1,Oh, look!
+1334,text,514-1,Nice!
+1335,text,515-1,Wonderful!
+1336,text,516-1,Good!
+1337,text,517-1,Great!
+1338,text,518-1,I'll be back!
+1339,text,519-1,Fantastic!
+1340,text,520-1,Hm...
+1341,text,521-1,What?!
+1342,text,522-1,Feeling good!
+1343,text,523-1,Time to go!
+1344,text,524-1,I'll work hard!
+1345,text,525-1,Let's go home!
+1346,text,526-1,Bye!
+1347,text,527-1,Got an item!
+1348,text,528-1,Let me help
+1349,text,529-1,Man down!
+1350,text,530-1,Oh dear!
+1351,text,531-1,Got treasure!
+1352,text,532-1,Almost there!
+1353,text,533-1,Hang in there!
+1354,text,534-1,Can't go home...
+1355,text,535-1,Fr
+1356,text,536-1,Ic
+1357,text,537-1,Lt
+1358,text,538-1,Dr
+1359,text,539-1,I've got this!
+1360,text,540-1,I'll do it!
+1361,text,541-1,I'll join!
+1362,text,542-1,What fun!
+1363,text,543-1,<0> Lvl. <co=0064FF><1></co>
+1364,text,544-1,You got <co=0064FF><0></co> Town Points!
+1365,text,545-1,You got: <co=0064FF><0></co>!
+1366,text,546-1,Maintenance costs of <0> paid.
+1367,text,547-1,You got: <co=0064FF><0></co>
+1368,text,548-1,Adventurer added.
+1369,text,549-1,Event added: <co=0064FF><0></co>
+1370,text,550-1,New advertising added.
+1371,text,551-1,You can now build a <co=0064FF><0></co>!
+1372,text,552-1,Adventurer Sat. increased by <co=0064FF><0></co>!
+1373,text,553-1,You got a weapon: <co=0064FF><0></co>
+1374,text,554-1,You got some armor: <co=0064FF><0></co>
+1375,text,555-1,You got an accessory: <co=0064FF><0></co>
+1376,text,556-1,New Quest: <co=0064FF><0></co>
+1377,text,557-1,Start <co=0064FF><0></co>
+1378,text,558-1,New items in stock at the shop.
+1379,text,559-1,New items are now in stock.
+1380,text,560-1,New facilities are now in stock.
+1381,text,561-1,Someone wants to move into town.
+1382,text,562-1,People are waiting to move into town.
+1383,text,563-1,You got a <co=0064FF>Medal</co>!
+1384,text,564-1,Town Pop. increased by <co=0064FF><0></co>!
+1385,text,565-1,You can now use the shop.
+1386,text,566-1,A quest battle has begun.
+1387,text,567-1,Continuing the quest!
+1388,text,568-1,Quest canceled. Town Pop. <co=FF0E01>-10</co>.
+1389,text,569-1,1 month left in the quest period!
+1390,text,570-1,You got: <co=0064FF><0></co>!
+1391,text,571-1,A giant monster has awakened!
+1392,text,572-1,Giant monster sighted near town!
+1393,text,573-1,Giant monster's footsteps heard!
+1394,text,574-1,on the rampage! Town Pop. <co=FF0E01>-10</co>.
+1395,text,575-1,You can now switch to the <co=0064FF><0></co> job.
+1396,text,576-1,You got: <co=0064FF><0></co>!
+1397,text,577-1,Monsters Defeated
+1398,text,578-1,This month:
+1399,text,579-1,...
+1400,text,580-1,Acquired!
+1401,text,581-1,Too bad.
+1402,text,582-1,Costs
+1403,text,583-1,Monsters
+1404,text,584-1,Shops
+1405,text,585-1,Other
+1406,text,586-1,Stupendous!
+1407,text,587-1,Looks great!
+1408,text,588-1,Looks good!
+1409,text,589-1,Not bad!
+1410,text,590-1,Hmm...
+1411,text,591-1,Thanks!
+1412,text,592-1,A new life!
+1413,text,593-1,I'm happy!
+1414,text,594-1,Do I look good?
+1415,text,595-1,I'm touched!
+1416,text,596-1,Town Popularity:
+1417,text,597-1,Quests cleared:
+1418,text,598-1,Facilities discovered:
+1419,text,599-1,Total adventurer level:
+1420,text,600-1,Number of houses:
+1421,text,601-1,Total adventurer Work:
+1422,text,602-1,Monsters!
+1423,text,603-1,appeared in large numbers!
+1424,text,604-1,Town Rank Increased
+1425,text,605-1,Huzzah!
+1426,text,606-1,rating achieved!
+1427,text,607-1,Talked-About Store
+1428,text,608-1,The adventurers are
+1429,text,609-1,all talking about the 
+1430,text,610-1,This could be tricky...
+1431,text,611-1,I'm a bit worried...
+1432,text,612-1,We've got a good team.
+1433,text,613-1,I think it'll go well.
+1434,text,614-1,I'm optimistic!
+1435,text,615-1,They'll clear it, no problem!
+1436,text,616-1,They can do it!
+1437,text,617-1,Almost done!
+1438,text,618-1,Just a bit longer!
+1439,text,619-1,They need help!
+1440,text,620-1,They should try later.
+1441,text,621-1,They should give up...
+1442,text,622-1,Price
+1443,text,623-1,Currently equipped
+1444,text,624-1,A new issue of<br>Adventure News is out!
+1445,text,625-1,Okay, let's build a path!<br>Tap the place you want to start building, then drag to build the path.
+1446,text,626-1,Scroll the screen to select where you want to build. Move while touching the building to make fine adjustments.
+1447,text,627-1,Okay
+1448,text,628-1,Message
+1449,text,629-1,Enter up to <0> characters.
+1450,text,630-1,The following characters cannot be used: / | < > \\
+1451,text,631-1,Please enter a name.
+1452,text,632-1,Confirm
+1453,weapon,0-1,Dagger
+1454,weapon,1-1,Iron Sword
+1455,weapon,2-1,Golden Sword
+1456,weapon,3-1,Slash Blade
+1457,weapon,4-1,Ice Sword
+1458,weapon,5-1,Atomic Blade
+1459,weapon,6-1,Fire Blade
+1460,weapon,7-1,Iron Axe
+1461,weapon,8-1,Golden Axe
+1462,weapon,9-1,Fire Axe
+1463,weapon,10-1,Merc Axe
+1464,weapon,11-1,Great Axe
+1465,weapon,12-1,Demon Axe
+1466,weapon,13-1,Wooden Bow
+1467,weapon,14-1,Golden Bow
+1468,weapon,15-1,Ice Arrow
+1469,weapon,16-1,Great Arrow
+1470,weapon,17-1,Fairy Arrow
+1471,weapon,18-1,Fire Arrow
+1472,weapon,19-1,Wooden Staff
+1473,weapon,20-1,Fir Staff
+1474,weapon,21-1,Morning Rod
+1475,weapon,22-1,Magic Rod
+1476,weapon,23-1,Holy Staff
+1477,weapon,24-1,Fiery Rod
+1478,weapon,25-1,Great Sword
+1479,weapon,26-1,Sharp Spear
+1480,weapon,27-1,White Lance
+1481,weapon,28-1,Slasher
+1482,weapon,29-1,Ice Lance
+1483,weapon,30-1,Lightning Spear
+1484,weapon,31-1,Bamboo Spear
+1485,weapon,32-1,Holy Trident
+1486,lib.language,0-0,<po=c>The display area stream now larger and can also be viewed stream <co=3366ff>landscape mode</co>!
+1487,lib.language,1-0,You've successfully removed ads from the game!
+1488,lib.language,2-0,You can also rotate the display if your device supports it! Toggle this on or off via \"System\" > \"Options.\"
+1489,lib.language,3-0,Maybe the new display will offer fresh perspectives on the game! Enjoy!
+1490,lib.language,4-0,Please ensure connections are enabled, check your signal, and restart the app. Some features may be inaccessible with connections disabled.
+1491,lib.language,5-0,Message
+1492,lib.language,6-0,Message
+1493,lib.language,7-0,Transmitting
+1494,lib.language,8-0,OK
+1495,lib.language,9-0,Welcome!
+1496,lib.language,10-0,Sold Out
+1497,lib.language,11-0,Heh heh. Which do you want?
+1498,lib.language,12-0,A communication error occurred.
+1499,lib.language,13-0,Buy Items
+1500,lib.language,14-0,Read Terms of Use (Required)
+1501,lib.language,15-0,Accept terms and proceed.
+1503,lib.language,16-0,Restart after purchase to claim items.
+1504,lib.language,17-0,Proceed
+1505,lib.language,18-0,Accept terms and proceed
+1506,lib.language,19-0,Alert
+1508,lib.language,21-0,Select a Shop
+1509,lib.language,22-0,Pumpkin Products
+1510,lib.language,23-0,Ticket Shop
+1511,lib.language,24-0,Oh, dear... We <co=60,100,200>can't seem to contact</co> corporate HQ.
+1512,lib.language,25-0,Come back to the shop after checking your signal and communications status.
+1513,lib.language,26-0,Our usual impressive selection of products should be available to you then.
+1514,lib.language,27-0,We'll be waiting!
+1515,lib.language,28-0,Here we sell tickets--premium items not easily found anywhere else stream the world.
+1516,lib.language,29-0,They're a bit pricey, so think carefully before buying, okay?
+1517,lib.language,30-0,Heh heh.
+1518,lib.language,31-0,Welcome!
+1519,lib.language,32-0,Ah, unfortunately we're <co=60,100,200>sold out</co> of that, but please have a look at our other offerings.
+1520,lib.language,33-0,You can't exceed <0> tickets.
+1521,lib.language,34-0,Ah, an excellent choice.
+1522,lib.language,35-0,This wonderful item can only be purchased with <co=60,100,200>actual, real-life money</co>.
+1523,lib.language,36-0,Children must check with a <co=60,100,200>parent or guardian</co> before making purchases.
+1524,lib.language,37-0,This shop will be open at all times now, so stop by anytime.
+1525,lib.language,38-0,Come again!
+1526,lib.language,39-0,<0>
+1527,lib.language,40-0,Play time: <0> hr <1> min
+1528,lib.language,41-0,Friend Request
+1529,lib.language,42-0,You can register up to five<br>friends. You'll earn bonuses<br>at game startup based on their<br>total play time. Ask friends for<br>their IDs to add them.
+1530,lib.language,43-0,Nickname
+1531,lib.language,44-0,nickname
+1532,lib.language,45-0,Enter a nickname.
+1533,lib.language,46-0,Nickname cannot include spaces.
+1534,lib.language,47-0,Contains one or more unusable characters.
+1535,lib.language,48-0,Friend's ID
+1536,lib.language,49-0,friend's ID
+1537,lib.language,50-0,Enter your friend's ID.
+1538,lib.language,51-0,Congratulations! You get a bonus for registering a new <co=60,100,200>friend</co>!
+1539,lib.language,52-0,If you both continue playing, you'll earn more bonuses stream the future!
+1540,lib.language,53-0,By the way, <co=255,0,0>don't delete this app</co> or all of your friend data will be lost for good.
+1541,lib.language,54-0,Getting Started
+1542,lib.language,55-0,Please enter your nickname.
+1543,lib.language,56-0,Tap here
+1544,lib.language,57-0,It can be changed later.
+1545,lib.language,58-0,OK
+1546,lib.language,59-0,Enter a new nickname.
+1547,lib.language,60-0,<0>  <1> hr <2> min
+1548,lib.language,61-0,Last Played
+1549,lib.language,62-0,Total:
+1550,lib.language,63-0,<0> hr <1> min
+1551,lib.language,64-0,has sent a friend request.
+1552,lib.language,65-0,<0> other(s)
+1553,lib.language,66-0,Find a friend
+1554,lib.language,67-0,Help
+1555,lib.language,68-0,Share ID
+1556,lib.language,69-0,Your ID (tap to share)
+1557,lib.language,70-0,Search here
+1558,lib.language,71-0,Enter here
+1559,lib.language,72-0,Search
+1560,lib.language,73-0,Message
+1561,lib.language,74-0,Approval may take time.
+1562,lib.language,75-0,Request
+1563,lib.language,76-0,Cancel
+1564,lib.language,77-0,Friend request sent to
+1565,lib.language,78-0,Please wait for approval.
+1566,lib.language,79-0,Message
+1567,lib.language,80-0,Close
+1568,lib.language,81-0,Updates may take time.
+1569,lib.language,82-0,Approve
+1570,lib.language,83-0,Decline
+1571,lib.language,84-0,Friend Added
+1572,lib.language,85-0,New Friend
+1573,lib.language,86-0,<co=0070FF><0></co><br>added.
+1574,lib.language,87-0,You may receive bonuses.
+1575,lib.language,88-0,The player will not be notified.
+1576,lib.language,89-0,Delete
+1577,lib.language,90-0,Back
+1578,lib.language,91-0,Delete<br><0>?
+1579,lib.language,92-0,About Friends
+1580,lib.language,93-0,Friend Bonus (every <0> min)
+1581,lib.language,94-0,You got a friend bonus of <co=254,233,1><0></co> hr <co=254,233,1><1></co> min.
+1582,lib.language,95-0,(Max)
+1583,lib.language,96-0,Claim
+1584,lib.language,97-0,Next Time
+1585,lib.language,98-0,Friend Bonus
+1586,lib.language,99-0,You got<br><co=0070FF><0> tickets</co>.
+1587,lib.language,100-0,Friend Bonus
+1588,lib.language,101-0,New friends: <co=254,233,1><0></co>
+1589,lib.language,102-0,You've added<br><co=0,128,255><0></co>!
+1590,lib.language,103-0,Transmission failed. Check your settings and try again later.
+1591,lib.language,104-0,Please enter the shop code (for customer support only).
+1592,lib.language,105-0,Shop Code
+1593,lib.language,106-0,Receive save data
+1594,lib.language,107-0,Please enter your\ninquiry support code.
+1595,lib.language,108-0,Inquiry support code
+1596,lib.language,109-0,Recommended Apps
+1597,lib.language,110-0,Go to Title Screen
+1598,lib.language,111-0,Invite your friends!
+1599,lib.language,112-0,You can't register 0 points.
+1600,lib.language,113-0,You can't register <0>.
+1601,lib.language,114-0,Updating app...
+1602,lib.language,115-0,Authentication failed. Please use the account you used to purchase the app and check your signal.
+1603,lib.language,116-0,Please use the account you used to purchase the app and check your signal.
+1604,lib.language,117-0,Landscape mode available
+1605,lib.language,118-0,in the Full Version!
+1606,lib.language,119-0,Do not use: <0>
+1607,lib.language,120-0,Please enter a <0>.
+1608,lib.language,121-0,Loading
+1609,lib.language,122-0,Loading failed
+1610,lib.language,123-0,Start
+1611,lib.language,124-0,Slot
+1612,lib.language,125-0,Resume
+1613,lib.language,126-0,Load Data
+1614,lib.language,127-0,No autosave data
+1615,lib.language,128-0,Empty
+1616,lib.language,129-0,Yr <0>
+1617,lib.language,130-0,Mn <0> Wk <1>
+1618,lib.language,131-0,Do not use: / | < > \\
+1619,lib.language,132-0,Select data to load
+1620,lib.language,133-0,No save data found
+1621,lib.language,134-0,About the Game
+1622,lib.language,135-0,Max Clear Points
+1623,lib.language,136-0,None
+1624,lib.language,137-0,None
+1625,lib.language,138-0,Full Ver.
+1626,lib.language,139-0,Get the full version to upload your hi scores!
+1627,lib.language,140-0,Well done. You've finished the Lite version.
+1628,lib.language,141-0,After this you'll jump to our site, so check it out!
+1629,lib.language,142-0,Thanks for playing!
+1630,lib.language,143-0,The latest <0><br>is now on sale.
+1631,lib.language,144-0&3-0,Yes
+1632,lib.language,145-0&4-0,No
+1633,lib.language,146-0,System
+1634,lib.language,147-0&6-0,Save
+1635,lib.language,148-0,Options
+1636,lib.language,149-0,Help
+1637,lib.language,150-0,High Score
+1638,lib.language,151-0,Quit
+1639,lib.language,152-0,Continue
+1640,lib.language,153-0,New Game
+1641,lib.language,154-0,Build
+1642,lib.language,155-0,Info
+1643,lib.language,156-0,Items
+1644,lib.language,157-0,Title
+1645,lib.language,158-0,Subtotal: <0>
+1646,lib.language,159-0,Total: <0>
+1647,lib.language,160-0,<0>
+1648,lib.language,161-0,<0>
+1649,lib.language,162-0,<0>
+1650,lib.language,165-0,Saving game...
+1651,lib.language,166-0,Speech Window
+1652,lib.language,167-0,Event
+1653,lib.language,168-0,Options
+1654,lib.language,169-0,Priority
+1655,lib.language,170-0,Speed
+1656,lib.language,171-0,Music
+1657,lib.language,172-0,SFX
+1658,lib.language,173-0,Rotation
+1659,lib.language,174-0,Graphics
+1660,lib.language,175-0,Perf.
+1661,lib.language,176-0&33-0,Fast
+1662,lib.language,177-0,Normal
+1663,lib.language,178-0&27-0,Auto
+1664,lib.language,179-0,Lock
+1665,lib.language,180-0,Selecting “Perf.” prioritizes
+1666,lib.language,181-0,performance over graphics.
+1667,lib.language,182-0,Change the game's speed.
+1668,lib.language,183-0,(Unlocked after beating game.)
+1669,lib.language,184-0,Choose to automatically
+1670,lib.language,185-0,rotate the screen or not.
+1671,lib.language,186-0,Adjust the volume.
+1672,lib.language,187-0,
+1673,lib.language,188-0,(C) Kairosoft Co., Ltd.
+1674,lib.language,189-0,(C) Kairosoft Co., Ltd.
+1675,lib.language,190-0,Clear Points
+1676,lib.language,191-0,Page
+1677,lib.language,193-0&24-0,Next
+1678,lib.language,194-0,Maint.
+1679,lib.language,195-0,Base
+1680,lib.language,196-0,Bns
+1681,lib.language,197-0,Total
+1682,lib.language,198-0,Bonus
+1683,lib.language,199-0,Male
+1684,lib.language,200-0,Female
+1685,lib.language,201-0,Month <0>
+1686,lib.language,202-0,Maint.
+1687,lib.language,203-0,<0>/month
+1688,lib.language,204-0,None
+1689,lib.language,205-0&17-0,Price
+1690,lib.language,206-0,Stock
+1691,lib.language,207-0,Owned
+1692,lib.language,208-0&12-0,Complete
+1693,lib.language,209-0,In progress
+1694,lib.language,210-0,<0> complete
+1695,lib.language,211-0,<0>: <1> Issue
+1696,lib.language,212-0,Item List
+1697,lib.language,213-0,Owned
+1698,lib.language,214-0,Item List
+1699,lib.language,215-0,Times Used
+1700,lib.language,216-0,<0>
+1701,lib.language,217-0,<0>
+1702,lib.language,218-0,Summary
+1703,lib.language,219-0,Length
+1704,lib.language,220-0,Cost
+1705,lib.language,221-0,Name
+1706,lib.language,222-0,Rank
+1707,lib.language,223-0,Facilities
+1708,lib.language,224-0&11-0,All
+1709,lib.language,225-0,All Facilities
+1710,lib.language,226-0,List
+1711,lib.language,227-0,Overwrite current progress?
+1712,lib.language,228-0,Delete current progress?
+1713,lib.language,229-0,Save complete.
+1714,lib.language,230-0,Scroll to select a location. Keep your finger on the item while scrolling to make fine adjustments. Tap to build.
+1715,lib.language,231-0,Already set.
+1716,lib.language,232-0,You don't have enough money.
+1717,lib.language,233-0,You got <co=000080><0></co>.
+1718,lib.language,234-0,Now following this guest. Tap again to see detailed info.
+1719,lib.language,235-0,Building <0>...
+1720,lib.language,236-0,Remove <0>
+1721,lib.language,237-0,Remove until where?
+1722,lib.language,238-0,Start <0> where?
+1723,lib.language,239-0,Place until where?
+1724,lib.language,240-0,Spr
+1725,lib.language,241-0,Sum
+1726,lib.language,242-0,Aut
+1727,lib.language,243-0,Wnt
+1728,lib.language,244-0,<co=008000><0></co> is complete.
+1729,lib.language,245-0,-<0> in monthly maintenance.
+1730,lib.language,246-0,Kairo News
+1731,lib.language,247-0,Visit us at Kairo Park.
+1732,lib.language,248-0,Check out Kairo Park Apps.
+1733,lib.language,249-0,Quit the game and head to
+1734,lib.language,250-0,Head to Kairo Park?
+1735,lib.language,251-0,Head to our App intro page?
+1736,lib.language,252-0,OK
+1737,lib.language,253-0,Quit the game?
+1738,lib.language,254-0,Stay up-to-date with the
+1739,lib.language,255-0,latest Kairo Park info!
+1740,lib.language,256-0,Currency
+1741,lib.language,257-0,\\
+1742,lib.language,258-0,$
+1743,lib.language,259-0,Switch currency to yen/dollars.
+1744,lib.language,260-0,Note that ￥100 = ＄1.
+1745,lib.language,261-0,Enter Kairo Park
+1746,lib.language,262-0,Loading
+1747,lib.language,263-0,Please enter a name.
+1748,lib.language,264-0,Enter up to <0> characters.
+1749,lib.language,265-0,Yr <0> Mn <1> Wk <2>
+1750,lib.language,266-0,Load failed.
+1751,lib.language,267-0,Could not read data.
+1752,lib.language,268-0,Make sure to allow connection to network and check your signal strength.
+1753,lib.language,269-0,Make sure to allow connection to network and<br>check your signal quality.
+1754,lib.language,270-0,Authentication failed.
+1755,lib.language,271-0,A server error has occurred.
+1756,lib.language,272-0,A data error has occurred.<br>Please re-install the application.
+1757,lib.language,273-0,An error has occurred.<br>Please restart the application.
+1758,lib.language,274-0,Could not start game.
+1759,lib.language,275-0,Auto <0>
+1760,lib.language,276-0,Save <0>
+1761,lib.language,277-0&316-0,Send all data
+1762,lib.language,278-0,Show error log
+1763,lib.language,279-0,Send all data?
+1764,lib.language,280-0,Send Autosave Data <0>?
+1765,lib.language,281-0,Send Save Data <0>?
+1766,lib.language,282-0,Data sent.<br>Thanks for your cooperation.<br>We hope you'll stick with us!
+1767,lib.language,283-0,An error has occurred.<br>Retry?
+1768,lib.language,284-0,Send Save Data
+1769,lib.language,285-0,Choose data to send.
+1770,lib.language,286-0,Sending data
+1771,lib.language,287-0,Do not turn the device off.
+1772,lib.language,288-0,Error
+1773,lib.language,289-0,Lite Version
+1774,lib.language,290-0,An error has occurred.
+1775,lib.language,291-0,OK
+1776,lib.language,292-0,On the app settings screen, turn on all \"App Permissions\" and restart the app.
+1777,lib.language,293-0,Please wait...
+1778,lib.language,294-0,Authority: Please re-boot to allow the storage.<br>You will need to save the game.
+1779,lib.language,295-0,You can not start.
+1780,lib.language,296-0,Please shorten the content
+1781,lib.language,0-0,Confirm
+1782,lib.language,1-0,Finish
+1783,lib.language,2-0,Back
+1784,lib.language,5-0,Check
+1785,lib.language,7-0,Menu
+1786,lib.language,8-0,Map
+1787,lib.language,9-0,Normal
+1788,lib.language,10-0,Depart
+1789,lib.language,13-0,Help
+1790,lib.language,14-0,Self
+1791,lib.language,15-0,Top
+1792,lib.language,16-0,Site
+1793,lib.language,18-0,Popular
+1794,lib.language,19-0,Start
+1795,lib.language,20-0,Edit
+1796,lib.language,21-0,Compat.
+1797,lib.language,22-0,Rotate
+1798,lib.language,23-0,Name
+1799,lib.language,25-0,Report
+1800,lib.language,26-0,Export
+1801,lib.language,28-0,Hint
+1802,lib.language,29-0,Order
+1803,lib.language,30-0,Note
+1804,lib.language,31-0,Defaults
+1805,lib.language,32-0,Remove
+1806,lib.language,34-0,Normal
+1807,lib.language,35-0,Cancel
+1808,lib.language,36-0,Sell
+1809,lib.language,37-0,Rename
+1810,lib.language,38-0,Details
+1811,lib.language,39-0,Guide
+1812,lib.language,40-0,Rotate
+1813,lib.language,41-0,Cancel
+1814,lib.language,42-0,Floor
+1815,lib.language,43-0,Info
+1816,lib.language,44-0,Auto
+1817,lib.language,45-0,Toggle
+1818,lib.language,46-0,Remove
+1819,lib.language,47-0,Skip
+1820,lib.language,48-0,Map
+1821,lib.language,49-0,Status
+1822,lib.language,50-0,Units
+1823,lib.language,51-0,Forfeit
+1824,lib.language,52-0,Tactics
+1825,lib.language,53-0,Sort
+1826,lib.language,54-0,Diagnose
+1827,lib.language,55-0,Save
+1828,lib.language,56-0,Menu
+1829,lib.language,57-0,Supplement
+1830,lib.language,58-0,Setting
+1831,lib.language,59-0,Down
+1832,lib.language,60-0,To top
+1833,lib.language,61-0,Liquidation
+1834,lib.language,62-0,Synthesis
+1835,lib.language,63-0,Fellow
+1836,lib.language,64-0,Tracking
+1837,lib.language,65-0,Maximum
+1838,lib.language,66-0,Reward
+1839,lib.language,67-0,To ship
+1840,lib.language,68-0,Jail
+1841,lib.language,69-0,Job
+1842,lib.language,70-0,Password
+1843,lib.language,71-0,GET !!
+1844,lib.language,72-0,Recommended
+1845,lib.language,73-0,Close up
+1846,lib.language,74-0,Action
+1847,lib.language,75-0,Warehouse
+1848,lib.language,76-0,Effect
+1849,lib.language,77-0,Consent
+1850,lib.language,78-0,Agreement
+1851,lib.language,79-0,Shuffle
+1852,lib.language,80-0,Stop
+1853,lib.language,81-0,History
+1854,lib.language,82-0,Input
+1855,lib.language,83-0,Completion
+1856,lib.language,84-0,Dismissal
+1857,lib.language,85-0,Skill
+1858,lib.language,86-0,Pumpkin
+1859,lib.language,87-0,Removal
+1860,lib.language,88-0,Purchase
+1861,lib.language,89-0,Sale
+1862,lib.language,90-0,LVUP
+1863,lib.language,91-0,Zoom
+1864,lib.language,92-0,Information
+1865,lib.language,297-0,How to use TapJoy\n- Terminate \"Limit Ad Tracking\" and restart the game.\n* Setting app > Privacy > Advertising > Limit Ad Tracking
+1866,lib.language,20-0,Your reward is here!
+1867,lib.language,298-0,Loading Advert
+1868,lib.language,299-0,After this, ads video will be played.
+1869,lib.language,300-0,After this, an offerwall is shown up.
+1870,lib.language,301-0,We're having\na currency sale.
+1871,lib.language,93-0,Restore
+1872,lib.language,302-0,Recieve Data
+1873,lib.language,303-0,Enter Code
+1874,lib.language,304-0,Last updated <0><br> We've found data associated with your Kairo's account. <br> Do you want to restore with this data?
+1875,lib.language,305-0,Find from<br>KairoLand's friend.
+1876,lib.language,308-0,Demo
+1877,lib.language,306-0,Press <btn=10> Button to enter Cursor Mode.<br>Move the cursor with <btn=16,1>/<btn=29,0> and press<br> <btn=3>/<btn=0> as an alternative to tapping the touch screen.<br>Press the <btn=10> Button again to exit this mode.
+1878,lib.language,307-0,Please restart the software.
+1879,lib.language,309-0,Well done!<br>You've finished the Demo version.
+1880,text,633-1,Move to the shop by <btn=0,0>.
+1881,text,634-1,Give present by <btn=0,0>.
+1882,text,635-1,Okay, let's build a path!<br>Press <btn=0,0> to set a starting point, then drag by <btn=16,1>/<btn=29,0> to build the path.
+1883,text,636-1,Scroll the screen to select where you want to build by <btn=16,1>/<btn=29,0>. 
+1884,lib.language,310-0,Preparing system...
+1885,lib.language,311-0,Save data is corrupted. <br>Try to restore it?
+1886,lib.language,312-0,Restore failed.
+1887,lib.language,313-0,Delete the corrupted data and<br>start a new game?
+1888,lib.language,314-0,Please close the game.
+1889,lib.language,315-0,Press <btn=10> Button to enter Cursor Mode.<br>Move the cursor with <btn=16,1>/<btn=29,0><br>and press <btn=3>/<btn=0> to select.<br>Press the <btn=10> Button again to exit this mode.
+1890,lib.language,317-0,Inquiry support code
+1891,text,637-1,Congratulations!
+1892,text,638-1,Why not leave us a review?
+1893,text,639-1,Everyone who leaves a review gets a gift!
+1894,text,640-1,Thanks for leaving a review!
+1895,text,641-1,You got <0>!

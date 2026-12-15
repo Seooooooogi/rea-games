@@ -1,0 +1,50 @@
+[
+  {
+    "description": "Proof of mastering Kairobot.",
+    "displayName": "Those who mastered Kairobot !",
+    "hidden": 0,
+    "icon": "achievement_images/0f39538b5af5909d646e65fbf37f823efb4e429c.jpg",
+    "icongray": "achievement_images/844ef9eb071d9635e73ef8b14f1ed42b8e4b2506.jpg",
+    "name": "KAIROKUN"
+  },
+  {
+    "description": "Proof of years of effort in the development of the village.",
+    "displayName": "You are a great village chief.",
+    "hidden": 0,
+    "icon": "achievement_images/e1900352bbd374a9a0a34b76451cd908d1b2760a.jpg",
+    "icongray": "achievement_images/844ef9eb071d9635e73ef8b14f1ed42b8e4b2506.jpg",
+    "name": "GAMECLEAR"
+  },
+  {
+    "description": "Proof of building the castle.",
+    "displayName": "Build a castle, become full fledged.",
+    "hidden": 0,
+    "icon": "achievement_images/7b3857047f4fea132e726d837878b308d4884ac6.jpg",
+    "icongray": "achievement_images/e14a311443139945cde1c240b827465188b45fec.jpg",
+    "name": "CASTLE"
+  },
+  {
+    "description": "Proof that many adventurers have visited.",
+    "displayName": "Dungeon of the Chosen.",
+    "hidden": 0,
+    "icon": "achievement_images/b2207338061bbd01859755beffa12eaa9a89e488.jpg",
+    "icongray": "achievement_images/e14a311443139945cde1c240b827465188b45fec.jpg",
+    "name": "MANYADVENTURER"
+  },
+  {
+    "description": "Proof of the largest expansion of the site.",
+    "displayName": "Site and dream is what I expand.",
+    "hidden": 0,
+    "icon": "achievement_images/b2207338061bbd01859755beffa12eaa9a89e488.jpg",
+    "icongray": "achievement_images/e14a311443139945cde1c240b827465188b45fec.jpg",
+    "name": "BIGVILLAGE"
+  },
+  {
+    "description": "Proof of building your own home.",
+    "displayName": "A home I long for.",
+    "hidden": 0,
+    "icon": "achievement_images/14bffbe3997e1ea2408efaf63ae4af6bd4c9446f.jpg",
+    "icongray": "achievement_images/3f46d7de1eacbbf483e753ea56f8b6895937d933.jpg",
+    "name": "MYHOME"
+  }
+]
