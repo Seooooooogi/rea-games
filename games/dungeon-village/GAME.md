@@ -123,6 +123,8 @@ Ledger round (R16, original captures m10/j0–j3): the scroll step lands on the 
 
 Newsletter round (R17, original captures n10/n11): the month roll publishes `모두의 모험통신 / 이 발행되었습니다` in a `메시지` modal with a 확인 button (n11, HUD `1년 5월 2주 / 5,580 G`), and the week before it already shows the rolled date `1년 5월 1주 / 5,580 G` with an HP bar over the player sprite (n10). The port now rolls `newsMsg` on every month boundary in `advanceWeek`, renders the same modal layout, and closes it through `closeNews`; `newsMsg` stays outside `snapshot()` so the 33-case trace contract holds — verify 33/33 and regression green, in-browser proof: 4 week rolls flip m 4→5 with `newsMsg` true and the exact modal texts, close resets it.
 
+Combat-on-map round (R18, original captures o10–o13 / p10–p12): the monster fight is NOT a separate battle screen — after the dialogue queue drains, both units carry per-sprite HP/condition bars (green + red segments) on the field map and the money ticks +50 G (5,580→5,630) as `마을에는 돈이 들어옵니다` promises, so combat resolves on the map with an income reward. The port's combatResult battle screen is therefore re-classified as a port-derived tail (already flagged as such); the keyboard-move attempt moved nothing and the edge drag did not switch locations, so location scroll stays partially observed (one second-location visit across the whole session).
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
