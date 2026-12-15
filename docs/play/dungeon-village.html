@@ -65,6 +65,7 @@ function initialState() {
     soundOn: true,                 // G3: single source of truth for SE/BGM playback gating
     bgmOn: true,                   // G3: BGM independently toggleable
     giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
+    rankNoticeAt: 0,                   // R11: timestamp of the last rank roll (transient notice)
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -235,6 +236,7 @@ function apply(state, input, _tape = []) {
       if (s.popularity >= 300 && s.monthlyIncome >= 5000 && s.eventsHeld >= 2 && s.bakeryBuilt) {
         s.rank += 1;
         s.eventsHeld = 0;
+        s.rankNoticeAt = performance.now();   // R11: one notice per roll, same clock as the draw
       }
       break;
     case "closeMsg":
@@ -423,16 +425,16 @@ function apply(state, input, _tape = []) {
     case "clickSide":
       if (s.side) {
         if (s.subMenu) { s.subMenu = null; s.sideSel = input.i; }  // row click with submenu open: submenu closes (f2)
-        else if (input.i === 1) { s.subMenu = "gift"; s.sideSel = -1; }   // 모험 pops 선물하기 (b3/side-build/side-gift)
-        else if (input.i === 0) { s.menuOpen = true; s.panel = "facilities"; }  // 건설 opens the priced facility panel (b10)
+        else if (input.i === 1) { s.subMenu = "gift"; s.sideSel = -1; s.panel = null; }   // 모험 pops 선물하기 (b3/side-build/side-gift)
+        else if (input.i === 0) { s.menuOpen = true; s.panel = "facilities"; s.subMenu = null; }  // 건설 opens the priced facility panel (b10)
         else if (input.i === 2) {
           // recorded both ways: with a dialog pending 관리 opens the rank panel (q4),
           // without one it opens the 이벤트 개최 submenu (f3)
           if (s.dlg > 0) { s.side = false; s.panel = "rank"; }
-          else { s.sideSel = 2; }   // highlight 관리 + expose the 이벤트 개최 row (f3)
+          else { s.sideSel = 2; s.panel = null; }   // highlight 관리 + expose the 이벤트 개최 row (f3), no stale panel
         }
-        else if (input.i === 4) { s.sideSel = -1; s.side = false; }  // 시스템: closes, nothing else (side-system)
-        else { s.sideSel = -1; s.side = false; if (input.i === 3) s.dlg = 1; }  // direct row click acts, closes menu, clears highlight (g2/h1)
+        else if (input.i === 4) { s.sideSel = -1; s.side = false; s.panel = null; }  // 시스템: closes, nothing else (side-system)
+        else { s.sideSel = -1; s.side = false; s.panel = null; if (input.i === 3) s.dlg = 1; }  // direct row click acts, closes menu, clears highlight (g2/h1)
       }
       break;
     case "closeMenu":
@@ -533,6 +535,7 @@ let state = (() => {
   st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
   st.soundOn = localStorage.getItem("dv-sound") !== "0";   // G3: persisted flag seeds state at boot
   if (typeof st.soundOn !== "boolean") st.soundOn = true;
+  st.rankNoticeAt = 0;   // R11: a reload never re-fires the notice
   return st;
 })();
 
@@ -869,6 +872,10 @@ function drawSlots(s) {
     ctx.font = "12px monospace";
     ctx.fillText(sl.date, 440, y + 66);
     ctx.fillText(`${sl.money.toLocaleString()} G`, 780, y + 66);
+    if (s.recoverNotice) {   // R11: card marking follows the recovery state, not a guess
+      ctx.fillStyle = "#8a6a40";
+      ctx.fillText(s.recoverNotice === "recovered" ? "백업에서 복구" : s.recoverNotice === "future" ? "미래 버전 세이브" : "복구 불가", 440, y + 84);
+    }
     if (s.contextSlot === i) px(430, y + 20, 300, 30, "#cfd8f0");
     hits.push({ x: 340, y: y, w: 580, h: 96, action: () => { state = apply(state, { type: "clickSlot", i: i }); } });
   });
@@ -1096,17 +1103,24 @@ function drawEventConfirm(s) {
   button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "closePanel" }); });
 }
 
+let placeCursor = null;                       // R11: pointer-following placement cursor
+window.addEventListener("pointermove", (e) => {
+  const r = cv.getBoundingClientRect();
+  placeCursor = { x: ((e.clientX - r.left) / r.width) * 1280, y: ((e.clientY - r.top) / r.height) * 720 };
+});
 function drawPlacement(s) {
   // b15–b19: panel closed, blue tile cursor, prompt bubble, resource counters top-left
   px(30, 70, 26, 26, "#4a90d9"); ctx.fillStyle = "#fff"; ctx.font = "14px monospace"; ctx.fillText("1", 40, 80);
   px(70, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 80, 80);
   px(110, 70, 26, 26, "#9aa8c0"); ctx.fillText("4", 120, 80);
-  ctx.strokeStyle = "#39c5cf"; ctx.lineWidth = 3;
-  ctx.strokeRect(600, 300, 48, 24); ctx.strokeRect(612, 288, 24, 48);
+  const inMap = placeCursor && placeCursor.x >= 100 && placeCursor.x <= 1180 && placeCursor.y >= 120 && placeCursor.y <= 640;
+  const cx = inMap ? placeCursor.x : 624, cy = inMap ? placeCursor.y : 312;
+  ctx.strokeStyle = inMap ? "#39c5cf" : "#c0392b"; ctx.lineWidth = 3;
+  ctx.strokeRect(cx - 24, cy - 12, 48, 24); ctx.strokeRect(cx - 12, cy - 24, 24, 48);
   px(400, 600, 480, 60, "#f6f2e8");
   px(410, 606, 48, 48, "#f4c542");
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
-  ctx.fillText("어디부터 깔겠습니까", 470, 620);
+  ctx.fillText(inMap ? "어디부터 깔겠습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);
   button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
 }
 
@@ -1202,6 +1216,7 @@ function drawDialog(s) {
 
 window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
 window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
+window.__apply = (input) => { state = apply(state, input); };   // dev hook: apply one input for probes
 window.__saveRec = () => serializeSave(state).recs.map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
@@ -1257,7 +1272,7 @@ function draw() {
   const nowT = performance.now();                      // ㉜ loading overlay on screen transitions
   if (state.screen === "town" && lastScreen !== "town") loadUntil = nowT + 1200;
   lastScreen = state.screen;
-  if (nowT < loadUntil && state.screen === "town") drawLoading();
+  if (nowT < loadUntil && state.screen === "town") { drawLoading(); hits.length = 0; }   // R11: no input under the overlay, none queued for the next screen
   // clickMap sits UNDER the side rows so rows win the reverse-order hit test
   if (state.side) hits.push({ x: 0, y: 0, w: 1280, h: 620, action: () => { state = apply(state, { type: "clickMap" }); } });
   if (state.side) drawSide(state);
@@ -1290,6 +1305,11 @@ function draw() {
   }
   if (state.overWarn) drawOverWarn(state);
   if (state.saveFail) { ctx.fillStyle = "#b03030"; ctx.font = "14px monospace"; ctx.fillText("세이브 실패 — 마지막 저장본 유지", 420, 640); }
+  if (state.rankNoticeAt && performance.now() - state.rankNoticeAt < 2500) {
+    px(430, 120, 420, 60, "#f4c542");
+    ctx.fillStyle = "#3a2a1a"; ctx.font = "18px monospace";
+    ctx.fillText(`랭크 업 ★${state.rank}`, 470, 140);   // R11: single transient notice per roll
+  }
   if (state.endingState === "near" || state.endingState === "ending") {
     ctx.fillStyle = "#8a6a40"; ctx.font = "13px monospace";
     ctx.fillText(`엔딩 구간: ${state.endingState} — ${state.y}년 ${state.m}월 ${state.w}주`, 420, 600);   // R10: confirmed state only, no prediction

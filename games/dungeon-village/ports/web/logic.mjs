@@ -42,6 +42,7 @@ export function initialState() {
     soundOn: true,                 // G3: single source of truth for SE/BGM playback gating
     bgmOn: true,                   // G3: BGM independently toggleable
     giftStock: { 0: 2, 1: 1, 2: 0 },   // port-derived gift stock per roster row; row 2 sold out
+    rankNoticeAt: 0,                   // R11: timestamp of the last rank roll (transient notice)
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -212,6 +213,7 @@ export function apply(state, input, _tape = []) {
       if (s.popularity >= 300 && s.monthlyIncome >= 5000 && s.eventsHeld >= 2 && s.bakeryBuilt) {
         s.rank += 1;
         s.eventsHeld = 0;
+        s.rankNoticeAt = performance.now();   // R11: one notice per roll, same clock as the draw
       }
       break;
     case "closeMsg":
@@ -400,16 +402,16 @@ export function apply(state, input, _tape = []) {
     case "clickSide":
       if (s.side) {
         if (s.subMenu) { s.subMenu = null; s.sideSel = input.i; }  // row click with submenu open: submenu closes (f2)
-        else if (input.i === 1) { s.subMenu = "gift"; s.sideSel = -1; }   // 모험 pops 선물하기 (b3/side-build/side-gift)
-        else if (input.i === 0) { s.menuOpen = true; s.panel = "facilities"; }  // 건설 opens the priced facility panel (b10)
+        else if (input.i === 1) { s.subMenu = "gift"; s.sideSel = -1; s.panel = null; }   // 모험 pops 선물하기 (b3/side-build/side-gift)
+        else if (input.i === 0) { s.menuOpen = true; s.panel = "facilities"; s.subMenu = null; }  // 건설 opens the priced facility panel (b10)
         else if (input.i === 2) {
           // recorded both ways: with a dialog pending 관리 opens the rank panel (q4),
           // without one it opens the 이벤트 개최 submenu (f3)
           if (s.dlg > 0) { s.side = false; s.panel = "rank"; }
-          else { s.sideSel = 2; }   // highlight 관리 + expose the 이벤트 개최 row (f3)
+          else { s.sideSel = 2; s.panel = null; }   // highlight 관리 + expose the 이벤트 개최 row (f3), no stale panel
         }
-        else if (input.i === 4) { s.sideSel = -1; s.side = false; }  // 시스템: closes, nothing else (side-system)
-        else { s.sideSel = -1; s.side = false; if (input.i === 3) s.dlg = 1; }  // direct row click acts, closes menu, clears highlight (g2/h1)
+        else if (input.i === 4) { s.sideSel = -1; s.side = false; s.panel = null; }  // 시스템: closes, nothing else (side-system)
+        else { s.sideSel = -1; s.side = false; s.panel = null; if (input.i === 3) s.dlg = 1; }  // direct row click acts, closes menu, clears highlight (g2/h1)
       }
       break;
     case "closeMenu":
