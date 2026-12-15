@@ -390,6 +390,47 @@ function drawNewGame(s) {
   button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
 }
 
+function drawQuest(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("숲지 탐험", 366, 174);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText(`마을 포인트 ${s.villagePoints} (비용 20)`, 380, 240);
+  ctx.fillText("보물 유무 미확인 — port-derived 레이어", 380, 280);
+  button(380, 440, 180, 40, "공략한다", () => { state = apply(state, { type: "questConfirm" }); });
+  button(580, 440, 140, 40, "전환", () => { state = apply(state, { type: "openShop" }); });
+  button(760, 440, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });
+}
+function drawShop(s) {
+  px(330, 150, 620, 380, "#c9a06a");
+  px(346, 166, 588, 348, "#f6f2e8");
+  px(346, 166, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("상점 (전환)", 366, 174);
+  const items = [["bread", "빵", 100], ["potion", "물약", 250]];
+  items.forEach((it, i) => {
+    const y = 230 + i * 70;
+    px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : "#e8e0d0");
+    ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+    ctx.fillText(`${it[1]} — ${it[2]} G`, 400, y + 28);
+    ctx.fillText(`재고 ${s.shopStock[it[0]]}`, 660, y + 28);
+    hits.push({ x: 380, y, w: 400, h: 44, action: () => { state = apply(state, { type: "selectShopRow", i }); state = apply(state, { type: "buyItem" }); } });
+  });
+  button(760, 500, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });
+}
+function drawCombatResult(s) {
+  px(330, 200, 620, 300, "#c9a06a");
+  px(346, 216, 588, 268, "#f6f2e8");
+  px(346, 216, 588, 34, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
+  ctx.fillText("전투 결과", 366, 224);
+  ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
+  ctx.fillText(`${s.combatResult.outcome} — 전리품 ${s.combatResult.loot}`, 380, 300);
+  button(560, 420, 140, 40, "확인", () => { state = apply(state, { type: "resolveCombat" }); });
+}
+
 let optsOpen = false;                                        // P0' options panel (port-only settings)
 let opts = {};
 try { opts = JSON.parse(localStorage.getItem("dv-opt") || "{}"); } catch (e) { opts = {}; }
@@ -684,6 +725,9 @@ function draw() {
   if (state.side) drawSide(state);
   if (state.dlg > 0) drawDialog(state);
   drawRoads(state);
+  if (state.screen === "town" && !state.questScreen && !state.combatResult && !state.eventMenuOpen && state.eventPhase === "idle") {
+    hits.push({ x: 140, y: 420, w: 140, h: 100, action: () => { state = apply(state, { type: "openQuest" }); } });   // cave mound -> quest map (port-derived)
+  }
   if (!state.panel && !state.placeMode && !state.menuOpen && !state.side) {
     // villager / exclamation marker (v0): opens the rank-up panel
     hits.push({ x: 570, y: 250, w: 80, h: 80, action: () => { playSe("marker"); state = apply(state, { type: "clickMarker" }); } });
@@ -708,6 +752,9 @@ function draw() {
   }
   if (state.eventPhase === "run") drawEventRun(state);
   else if (state.eventPhase === "result") drawEventResult(state);
+  if (state.combatResult) drawCombatResult(state);
+  if (state.questScreen === "quest") drawQuest(state);
+  else if (state.questScreen === "shop") drawShop(state);
   if (state.eventConfirm) drawEventConfirm(state);
   else if (state.eventMenuOpen) drawEventMenu(state);
   if (state.panel === "rank") drawRank(state);

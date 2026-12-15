@@ -30,7 +30,12 @@ export function initialState() {
     monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
     eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
     bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
-    expeditionPending: false,  // an expedition launched earlier resolves on the next click
+    expeditionPending: false,      // an expedition launched earlier resolves on the next click
+    questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
+    questSel: -1,
+    shopStock: { bread: 4, potion: 2 },   // fixture stock, separate from original data
+    combatResult: null,            // port-derived: {outcome, loot} until resolved
+    endingState: "none",           // port-derived boundary: none | near | ending
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -196,6 +201,49 @@ export function apply(state, input, _tape = []) {
       break;
     case "closeMsg":
       s.msgBox = false;
+      break;
+    case "openQuest":
+      // port-derived (original: the cave mound entered the quest map in an earlier lineage)
+      if (s.screen === "town") { s.questScreen = "quest"; s.side = false; }
+      break;
+    case "questCancel":
+      if (s.questScreen) { s.questScreen = null; s.questSel = -1; }
+      break;
+    case "openShop":
+      // port-derived: the quest map's 전환 button opens the shop view
+      if (s.questScreen === "quest") { s.questScreen = "shop"; }
+      break;
+    case "questConfirm": {
+      // port-derived: the quest launch costs 20 points and drops a combat result
+      if (s.questScreen === "quest" && s.villagePoints >= 20) {
+        s.villagePoints -= 20;
+        s.combatResult = { outcome: "win", loot: 3 };
+      }
+      break;
+    }
+    case "resolveCombat":
+      // port-derived: loot pays once; a second resolve is a no-op
+      if (s.combatResult) { s.money += s.combatResult.loot * 100; s.combatResult = null; }
+      break;
+    case "closeResult":
+      s.combatResult = null;
+      break;
+    case "buyItem": {
+      // port-derived: stock + funds guarded purchase at fixture prices
+      const items = ["bread", "potion"];
+      const prices = { bread: 100, potion: 250 };
+      const k = items[s.questSel];
+      if (s.questScreen === "shop" && k && s.shopStock[k] > 0 && s.money >= prices[k]) {
+        s.shopStock[k] -= 1; s.money -= prices[k];
+      }
+      break;
+    }
+    case "selectShopRow":
+      if (s.questScreen === "shop" && input.i >= 0 && input.i < 2) s.questSel = input.i;
+      break;
+    case "checkEnding":
+      // port-derived boundary rule: year>=2 near, year>=3 ending
+      s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");
       break;
     case "setName":
       // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
