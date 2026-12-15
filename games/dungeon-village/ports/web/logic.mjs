@@ -1,5 +1,11 @@
 // Pure logic core for the dungeon-village web port. No DOM, no clock, injected rng.
 // Written from GAME.md (recorded behaviour), not from the original's source.
+// CAPTURED: jetson4 dv3012 / dv3015, 무기점 상품 1/2. No quantity column.
+export const CAPTURED_SHOP = [
+  { key: "ironSword", name: "철검", price: 680 },
+  { key: "dagger", name: "단검", price: 400 },
+];
+
 export function initialState() {
   return {
     y: 1, m: 4, w: 1,          // date readout on the original: 1년 4월 1주
@@ -34,7 +40,7 @@ export function initialState() {
     expeditionPending: false,      // an expedition launched earlier resolves on the next click
     questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
     questSel: -1,
-    shopStock: { bread: 4, potion: 2 },   // fixture stock, separate from original data
+    shopStock: { ironSword: 4, dagger: 2 },   // fixture stock, separate from original data
     combatResult: null,            // port-derived: {outcome, loot} until resolved
     endingState: "none",           // port-derived boundary: none | near | ending
     overWarn: false,               // P1-1: occupied-card overwrite warning before setup
@@ -282,17 +288,15 @@ export function apply(state, input, _tape = []) {
       s.combatResult = null;
       break;
     case "buyItem": {
-      // port-derived: stock + funds guarded purchase at fixture prices
-      const items = ["bread", "potion"];
-      const prices = { bread: 100, potion: 250 };
-      const k = items[s.questSel];
-      if (s.questScreen === "shop" && k && s.shopStock[k] > 0 && s.money >= prices[k]) {
-        s.shopStock[k] -= 1; s.money -= prices[k];
+      // Port-only transaction: the original catalogue did not show a purchase.
+      const item = CAPTURED_SHOP[s.questSel];
+      if (s.questScreen === "shop" && item && s.shopStock[item.key] > 0 && s.money >= item.price) {
+        s.shopStock[item.key] -= 1; s.money -= item.price;
       }
       break;
     }
     case "selectShopRow":
-      if (s.questScreen === "shop" && input.i >= 0 && input.i < 2) s.questSel = input.i;
+      if (s.questScreen === "shop" && input.i >= 0 && input.i < CAPTURED_SHOP.length) s.questSel = input.i;
       break;
     case "checkEnding":
       // port-derived boundary rule: year>=2 near, year>=3 ending

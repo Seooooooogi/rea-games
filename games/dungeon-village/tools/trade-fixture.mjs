@@ -1,4 +1,4 @@
-// P2' trade-inventory integrity fixtures (port-side; fixture prices/stock separate from original data)
+// P2' trade-inventory integrity fixtures (port-side; captured catalogue prices; simulated stock and purchases)
 import { initialState, apply, serializeSave, parseSave } from "../ports/web/logic.mjs";
 
 function base(money) {
@@ -22,16 +22,20 @@ const before = s.money;
 s = apply(s, { type: "confirmBuild" });
 results.push(["repeat", s.money === before && s.facilities[0].built === true ? "OK" : `FAIL money ${before} -> ${s.money}`]);
 // quest/shop layer (port-derived): consecutive buys, stock exhaustion, cancel restore
-s = base(1000);
+s = base(1360);
 s.questScreen = "shop"; s.questSel = 0;
 s = apply(s, { type: "buyItem" });
-const stockAfter1 = s.shopStock.bread, moneyAfter1 = s.money;
+const stockAfter1 = s.shopStock.ironSword, moneyAfter1 = s.money;
 s = apply(s, { type: "buyItem" });
-results.push(["consecutive", s.shopStock.bread === stockAfter1 - 1 && s.money === moneyAfter1 - 100 ? "OK" : `FAIL stock=${s.shopStock.bread} money=${s.money}`]);
-s.shopStock.bread = 0;
+results.push(["consecutive", s.shopStock.ironSword === stockAfter1 - 1 && moneyAfter1 === 680 && s.money === 0 ? "OK" : `FAIL stock=${s.shopStock.ironSword} money=${s.money}`]);
+s.shopStock.ironSword = 0;
 const m0 = s.money;
 s = apply(s, { type: "buyItem" });
-results.push(["stock-exhausted", s.money === m0 && s.shopStock.bread === 0 ? "OK" : `FAIL money=${s.money} stock=${s.shopStock.bread}`]);
+results.push(["stock-exhausted", s.money === m0 && s.shopStock.ironSword === 0 ? "OK" : `FAIL money=${s.money} stock=${s.shopStock.ironSword}`]);
+s = apply(s, { type: "selectShopRow", i: 1 });
+s.money = 400;
+s = apply(s, { type: "buyItem" });
+if (s.money !== 0 || s.shopStock.dagger !== 1) throw Error("단검 price/stock");
 s = apply(s, { type: "questCancel" });
 results.push(["cancel-restore", s.questScreen === null && s.money === m0 ? "OK" : `FAIL ${s.questScreen} ${s.money}`]);
 s = base(600);

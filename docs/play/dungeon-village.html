@@ -23,6 +23,12 @@
 const __mod1 = (() => {
 // Pure logic core for the dungeon-village web port. No DOM, no clock, injected rng.
 // Written from GAME.md (recorded behaviour), not from the original's source.
+// CAPTURED: jetson4 dv3012 / dv3015, 무기점 상품 1/2. No quantity column.
+const CAPTURED_SHOP = [
+  { key: "ironSword", name: "철검", price: 680 },
+  { key: "dagger", name: "단검", price: 400 },
+];
+
 function initialState() {
   return {
     y: 1, m: 4, w: 1,          // date readout on the original: 1년 4월 1주
@@ -57,7 +63,7 @@ function initialState() {
     expeditionPending: false,      // an expedition launched earlier resolves on the next click
     questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
     questSel: -1,
-    shopStock: { bread: 4, potion: 2 },   // fixture stock, separate from original data
+    shopStock: { ironSword: 4, dagger: 2 },   // fixture stock, separate from original data
     combatResult: null,            // port-derived: {outcome, loot} until resolved
     endingState: "none",           // port-derived boundary: none | near | ending
     overWarn: false,               // P1-1: occupied-card overwrite warning before setup
@@ -305,17 +311,15 @@ function apply(state, input, _tape = []) {
       s.combatResult = null;
       break;
     case "buyItem": {
-      // port-derived: stock + funds guarded purchase at fixture prices
-      const items = ["bread", "potion"];
-      const prices = { bread: 100, potion: 250 };
-      const k = items[s.questSel];
-      if (s.questScreen === "shop" && k && s.shopStock[k] > 0 && s.money >= prices[k]) {
-        s.shopStock[k] -= 1; s.money -= prices[k];
+      // Port-only transaction: the original catalogue did not show a purchase.
+      const item = CAPTURED_SHOP[s.questSel];
+      if (s.questScreen === "shop" && item && s.shopStock[item.key] > 0 && s.money >= item.price) {
+        s.shopStock[item.key] -= 1; s.money -= item.price;
       }
       break;
     }
     case "selectShopRow":
-      if (s.questScreen === "shop" && input.i >= 0 && input.i < 2) s.questSel = input.i;
+      if (s.questScreen === "shop" && input.i >= 0 && input.i < CAPTURED_SHOP.length) s.questSel = input.i;
       break;
     case "checkEnding":
       // port-derived boundary rule: year>=2 near, year>=3 ending
@@ -549,11 +553,11 @@ function apply(state, input, _tape = []) {
   }
   return s;
 }
-return { initialState, snapshot, serializeSave, parseSave, apply };
+return { CAPTURED_SHOP, initialState, snapshot, serializeSave, parseSave, apply };
 })();
 const __mod0 = (() => {
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
-const { initialState, snapshot, apply, serializeSave, parseSave } = __mod1;
+const { CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } = __mod1;
 const cv = document.getElementById("cv");
 cv.tabIndex = 0;                                    // ㉡ focusable canvas
 cv.setAttribute("aria-label", "던전마을 웹 리빌드 캔버스");
@@ -577,7 +581,10 @@ let state = (() => {
   const raw = readKey("dv-save");
   const rec = readKey("dv-save-rec");
   const futureRaw = raw && !raw.__corrupt && typeof raw.v === "number" && raw.v > 2;
-  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town" };   // P0-1: primary copy wins
+  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town",
+    // Preserve remaining fixture quantities by row for pre-catalogue saves.
+    shopStock: { ironSword: raw.shopStock?.ironSword ?? raw.shopStock?.bread ?? 4,
+                 dagger: raw.shopStock?.dagger ?? raw.shopStock?.potion ?? 2 } };   // P0-1: primary copy wins
   if (futureRaw) notice = "future";                                      // P1-1: refuse, keep original bytes
   if (!st && rec && !rec.__corrupt) {                                   // P0-1: recover from the backup
     const p = parseSave(rec);
@@ -1025,16 +1032,16 @@ function drawShop(s) {
   px(346, 166, 588, 348, "#f6f2e8");
   px(346, 166, 588, 34, "#8a6a40");
   ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
-  ctx.fillText("상점 (전환)", 366, 174);
-  const items = [["bread", "빵", 100], ["potion", "물약", 250]];
-  const afford = (i) => s.shopStock[items[i][0]] > 0 && s.money >= items[i][2];   // R10: one predicate for display and purchase
+  ctx.fillText("무기점 · 상품 (전환)", 366, 174);
+  const items = CAPTURED_SHOP;
+  const afford = (i) => s.shopStock[items[i].key] > 0 && s.money >= items[i].price;   // R10: one predicate for display and purchase
   window.__shopAfford = () => items.map((_, i) => afford(i));
   items.forEach((it, i) => {
     const y = 230 + i * 70;
     px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : afford(i) ? "#dff0d8" : "#d8d4cc");
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
-    ctx.fillText(`${it[1]} — ${it[2]} G`, 400, y + 28);
-    ctx.fillText(`재고 ${s.shopStock[it[0]]}`, 660, y + 28);
+    ctx.fillText(`${it.name} — ${it.price} G`, 400, y + 28);
+    ctx.fillText(`재고 ${s.shopStock[it.key]} (모의)`, 660, y + 28);
     hits.push({ x: 380, y, w: 400, h: 44, action: () => { state = apply(state, { type: "selectShopRow", i }); state = apply(state, { type: "buyItem" }); } });
   });
   button(760, 500, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });

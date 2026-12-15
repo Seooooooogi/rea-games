@@ -1,5 +1,5 @@
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
-import { initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs";
+import { CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs";
 
 const cv = document.getElementById("cv");
 cv.tabIndex = 0;                                    // ㉡ focusable canvas
@@ -24,7 +24,10 @@ let state = (() => {
   const raw = readKey("dv-save");
   const rec = readKey("dv-save-rec");
   const futureRaw = raw && !raw.__corrupt && typeof raw.v === "number" && raw.v > 2;
-  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town" };   // P0-1: primary copy wins
+  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town",
+    // Preserve remaining fixture quantities by row for pre-catalogue saves.
+    shopStock: { ironSword: raw.shopStock?.ironSword ?? raw.shopStock?.bread ?? 4,
+                 dagger: raw.shopStock?.dagger ?? raw.shopStock?.potion ?? 2 } };   // P0-1: primary copy wins
   if (futureRaw) notice = "future";                                      // P1-1: refuse, keep original bytes
   if (!st && rec && !rec.__corrupt) {                                   // P0-1: recover from the backup
     const p = parseSave(rec);
@@ -472,16 +475,16 @@ function drawShop(s) {
   px(346, 166, 588, 348, "#f6f2e8");
   px(346, 166, 588, 34, "#8a6a40");
   ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
-  ctx.fillText("상점 (전환)", 366, 174);
-  const items = [["bread", "빵", 100], ["potion", "물약", 250]];
-  const afford = (i) => s.shopStock[items[i][0]] > 0 && s.money >= items[i][2];   // R10: one predicate for display and purchase
+  ctx.fillText("무기점 · 상품 (전환)", 366, 174);
+  const items = CAPTURED_SHOP;
+  const afford = (i) => s.shopStock[items[i].key] > 0 && s.money >= items[i].price;   // R10: one predicate for display and purchase
   window.__shopAfford = () => items.map((_, i) => afford(i));
   items.forEach((it, i) => {
     const y = 230 + i * 70;
     px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : afford(i) ? "#dff0d8" : "#d8d4cc");
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
-    ctx.fillText(`${it[1]} — ${it[2]} G`, 400, y + 28);
-    ctx.fillText(`재고 ${s.shopStock[it[0]]}`, 660, y + 28);
+    ctx.fillText(`${it.name} — ${it.price} G`, 400, y + 28);
+    ctx.fillText(`재고 ${s.shopStock[it.key]} (모의)`, 660, y + 28);
     hits.push({ x: 380, y, w: 400, h: 44, action: () => { state = apply(state, { type: "selectShopRow", i }); state = apply(state, { type: "buyItem" }); } });
   });
   button(760, 500, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });
