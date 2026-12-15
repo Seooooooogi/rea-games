@@ -40,3 +40,5 @@ jobs:
         run: node scripts/bundle.mjs --check
       - name: Web ports replay every case
         run: node bin/rea-games.mjs verify all --port web
+      - name: Dungeon Village regression (verify + fixtures + provenance)
+        run: node games/dungeon-village/tools/regression.mjs
