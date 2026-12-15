@@ -1146,10 +1146,11 @@ function drawPlacement(s) {
   const inMap = placeCursor && placeCursor.x >= 100 && placeCursor.x <= 1180 && placeCursor.y >= 120 && placeCursor.y <= 640;
   const cx = inMap ? placeCursor.x : 624, cy = inMap ? placeCursor.y : 312;
   // R19 (s10 capture): footprint swaps with 회전; invalid tiles get the red ⊘ marker over the cursor
-  const rot = (s.placeRot ?? 0) % 2;
-  const hw = rot ? 12 : 24, hh = rot ? 24 : 12;
+  // R20 (t10 capture): the target tile is a blue isometric DIAMOND outline, not a square cross
   ctx.strokeStyle = inMap ? "#39c5cf" : "#c0392b"; ctx.lineWidth = 3;
-  ctx.strokeRect(cx - hw, cy - hh, hw * 2, hh * 2);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 24); ctx.lineTo(cx + 40, cy); ctx.lineTo(cx, cy + 24); ctx.lineTo(cx - 40, cy);
+  ctx.closePath(); ctx.stroke();
   if (!inMap) {   // red prohibition circle-slash over the cursor
     ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(cx, cy - 34, 14, 0, Math.PI * 2); ctx.stroke();
@@ -1158,7 +1159,7 @@ function drawPlacement(s) {
   px(400, 600, 480, 60, "#f6f2e8");
   px(410, 606, 48, 48, "#f4c542");
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
-  ctx.fillText(inMap ? "어디에 지었습니까" : "맵 안쪽에만 깔 수 있습니다", 470, 620);   // R19: building prompt (s10)
+  ctx.fillText(inMap ? "어디에 지겠습니까" : "어디에 지었습니까", 470, 620);   // R20: valid-tile vs invalid phrasing (t10/t11)
   button(60, 660, 120, 40, "회전", () => { state = apply(state, { type: "rotatePlace" }); });   // R19
   button(1130, 660, 120, 40, "뒤로", () => { playSe("commit"); state = apply(state, { type: "exitPlace" }); });
 }

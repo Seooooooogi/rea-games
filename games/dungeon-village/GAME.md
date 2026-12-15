@@ -127,6 +127,8 @@ Combat-on-map round (R18, original captures o10–o13 / p10–p12): the monster 
 
 Placement round (R19, original captures q10–q13 / s10–s13): the `일반` row click lands an orange selection highlight on the row (q10: 방어구점 selected, HUD `1년 5월 3주 / 6,230 G`), and a double row click enters map placement where the carried building shows under the cursor with a **red ⊘ invalid-tile marker**, a `회전` button bottom-left and the prompt `어디에 지었습니까` (s10); `뒤로` leaves placement with nothing built (s13). The port now matches: `placeRot` + `rotatePlace` swapping the footprint cross, the red ⊘ drawn over the cursor off-map, the building prompt wording, and the 회전 button beside 뒤로 — in-browser proof: enterPlace puts `placeMode` true with 회전/뒤로 live and rot toggling 1→0.
 
+Diamond-tile round (R20, original captures t10–t12): placement mode marks the target tile with a **blue isometric diamond outline** and splits the prompt phrasing — valid tile asks `어디에 지겠습니까` (t10) while an invalid tile keeps `어디에 지었습니까` under the red ⊘ (t11/t12, hills and water both reject); the same roll that entered placement moved the right-hand counter 10→22 and the date to `1년 6월 1주 / 5,660 G`. The port draws the diamond footprint with the rotated square removed and switches phrasing on tile validity — verify 33/33 and regression green.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
