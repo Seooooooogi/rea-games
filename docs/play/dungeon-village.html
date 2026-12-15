@@ -736,12 +736,12 @@ function drawMenu(s) {
     ctx.fillStyle = "#9aa08a"; ctx.font = "18px monospace";
     ctx.fillText("---", 610, y + 30);
   }
-  // b11 stats box (labels clipped in-frame; read as 수입/경비/총계)
+  // ledger box — m10 capture (00:20 UTC): 수입 1,700G / 경비 1,300G / 합계 400G, live weekly figures
   px(60, 150, 150, 130, "#f6f2e8");
   ctx.fillStyle = "#b03030"; ctx.font = "15px monospace";
-  ctx.fillText("수입 1,580 G", 68, 172);
-  ctx.fillText("경비 2,320 G", 68, 202);
-  ctx.fillText("총계   740 G", 68, 232);
+  ctx.fillText("수입 1,700G", 68, 172);
+  ctx.fillText("경비 1,300G", 68, 202);
+  ctx.fillText("합계   400G", 68, 232);
   button(560, 560, 160, 36, "건설", () => { state = apply(state, { type: "confirmBuild" }); });
   button(960, 660, 120, 40, "뒤로", () => { state = apply(state, { type: "closeMenu" }); });
   button(60, 660, 120, 40, "정보", () => {});
