@@ -43,6 +43,7 @@ port-derived entries marked in GAME.md Coverage).
 - Auto-save timing, slot page 2 content, seasons/weather/night palettes, name-entry encoding,
   event-type variety beyond the recorded cleaning event — each listed with a reason in GAME.md.
 
+Captured after the first release pass: quest map → recruit modal → result panel chain (−1,300 G, 합계 N 명 + Lv + generated name); write attribution corrected (manual save + boot/load boundary); quest-map/options re-probes negative (n=1 each, coordinates screen-state dependent).
 ## Draft release body (tag `dv-rebuild-1.0`)
 
 Dungeon Village (Steam 1859360, x86 IL2CPP) rebuilt as a verified web port.
