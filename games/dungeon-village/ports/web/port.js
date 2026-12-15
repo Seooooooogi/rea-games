@@ -559,6 +559,13 @@ window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
 window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
 window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
 
+let zoom = 1;                                          // ㉚' touch/wheel zoom
+window.addEventListener("wheel", (e) => {
+  zoom = Math.min(3, Math.max(1, zoom + (e.deltaY < 0 ? 0.25 : -0.25)));
+  cv.style.transform = `scale(${zoom})`;
+  window.__zoom = zoom;
+}, { passive: true });
+window.__zoomHook = () => zoom;
 window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
   document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
   if (e.key === " " || e.key === "Enter") { state = apply(state, { type: "clickDialog" }); }
