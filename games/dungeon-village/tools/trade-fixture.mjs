@@ -29,6 +29,7 @@ const stockAfter1 = s.shopStock.ironSword, moneyAfter1 = s.money;
 s = apply(s, { type: "buyItem" });
 results.push(["consecutive", s.shopStock.ironSword === stockAfter1 - 1 && moneyAfter1 === 680 && s.money === 0 ? "OK" : `FAIL stock=${s.shopStock.ironSword} money=${s.money}`]);
 s.shopStock.ironSword = 0;
+s.money = 680; // isolate the stock guard from insufficient funds
 const m0 = s.money;
 s = apply(s, { type: "buyItem" });
 results.push(["stock-exhausted", s.money === m0 && s.shopStock.ironSword === 0 ? "OK" : `FAIL money=${s.money} stock=${s.shopStock.ironSword}`]);
@@ -37,7 +38,7 @@ s.money = 400;
 s = apply(s, { type: "buyItem" });
 if (s.money !== 0 || s.shopStock.dagger !== 1) throw Error("단검 price/stock");
 s = apply(s, { type: "questCancel" });
-results.push(["cancel-restore", s.questScreen === null && s.money === m0 ? "OK" : `FAIL ${s.questScreen} ${s.money}`]);
+results.push(["cancel-restore", s.questScreen === null && s.money === 0 ? "OK" : `FAIL ${s.questScreen} ${s.money}`]);
 s = base(600);
 s = apply(s, { type: "confirmBuild" });
 const ser = serializeSave(s);
