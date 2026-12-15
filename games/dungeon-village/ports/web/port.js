@@ -14,13 +14,17 @@ window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
 window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
 window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
 let state = (() => {
+  let st = null;
   try {
     const raw = localStorage.getItem("dv-save");
-    if (raw) { const st = JSON.parse(raw); st.screen = "town"; return st; }
-    const rec = localStorage.getItem("dv-save-rec");
-    if (rec) { return { ...initialState(), ...parseSave(JSON.parse(rec)), screen: "town" }; }
-  } catch (e) { /* fresh start */ }
-  return initialState();
+    if (raw) { st = JSON.parse(raw); st.screen = "town"; }
+    else { const rec = localStorage.getItem("dv-save-rec"); if (rec) st = { ...initialState(), ...parseSave(JSON.parse(rec)), screen: "town" }; }
+  } catch (e) { st = null; }
+  if (!st) st = initialState();
+  // the AUTO card mirrors the latest auto-save = the boot-loaded town (original card semantics)
+  if (!Array.isArray(st.slots) || st.slots.length === 0) st.slots = initialState().slots;
+  st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
+  return st;
 })();
 
 // the 69-tex dump is one castle/sun emblem in size + watermark variants (vision-mapped);
@@ -390,6 +394,18 @@ function drawNewGame(s) {
   button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
 }
 
+function drawOverWarn(s) {
+  px(400, 260, 480, 200, "#c9a06a");
+  px(412, 272, 456, 176, "#f6f2e8");
+  px(412, 272, 456, 30, "#8a6a40");
+  ctx.fillStyle = "#fff2cc"; ctx.font = "15px monospace";
+  ctx.fillText("덮어쓰기", 430, 280);
+  ctx.fillStyle = "#303030";
+  ctx.fillText("기존 세이브 데이터를 덮어씁니다", 430, 340);
+  button(440, 400, 140, 40, "확인", () => { state = apply(state, { type: "confirmOverwrite" }); });
+  button(620, 400, 140, 40, "취소", () => { state = apply(state, { type: "cancelOverwrite" }); });
+}
+
 function drawQuest(s) {
   px(330, 150, 620, 380, "#c9a06a");
   px(346, 166, 588, 348, "#f6f2e8");
@@ -736,7 +752,7 @@ function draw() {
   if (state.screen === "slots") {
     window.__dbg.slots++;
     if (state.setupOpen) drawNewGame(state);
-    else drawSlots(state);
+    else { drawSlots(state); if (state.overWarn) drawOverWarn(state); }
     return;
   }
   window.__dbg.other++;
@@ -750,6 +766,7 @@ function draw() {
     ctx.fillText("게임 세이브 완료", 520, 310);
     button(560, 380, 120, 36, "확인", () => { state = apply(state, { type: "closeMsg" }); });
   }
+  if (state.overWarn) drawOverWarn(state);
   if (state.eventPhase === "run") drawEventRun(state);
   else if (state.eventPhase === "result") drawEventResult(state);
   if (state.combatResult) drawCombatResult(state);
@@ -765,9 +782,10 @@ function draw() {
   else if (!state.side && !state.placeMode) {
     button(60, 660, 120, 40, "세이브", () => {
       playSe("save");
+      // persist AFTER the save lands on the card so the reload shows the saved metadata
+      state = apply(state, { type: "saveSlot" });
       localStorage.setItem("dv-save", JSON.stringify(state));
       localStorage.setItem("dv-save-rec", JSON.stringify(serializeSave(state)));
-      state = apply(state, { type: "saveSlot" });
     });
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });

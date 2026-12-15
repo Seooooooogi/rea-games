@@ -36,6 +36,7 @@ export function initialState() {
     shopStock: { bread: 4, potion: 2 },   // fixture stock, separate from original data
     combatResult: null,            // port-derived: {outcome, loot} until resolved
     endingState: "none",           // port-derived boundary: none | near | ending
+    overWarn: false,               // P1-1: occupied-card overwrite warning before setup
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -245,6 +246,13 @@ export function apply(state, input, _tape = []) {
       // port-derived boundary rule: year>=2 near, year>=3 ending
       s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");
       break;
+    case "confirmOverwrite":
+      // port-derived tail after the warning: confirm opens the new-game setup over the slot
+      if (s.overWarn) { s.overWarn = false; s.setupOpen = true; }
+      break;
+    case "cancelOverwrite":
+      if (s.overWarn) { s.overWarn = false; }
+      break;
     case "setName":
       // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
       if (typeof input.v === "string") s.villageName = input.v.slice(0, 24);
@@ -252,7 +260,11 @@ export function apply(state, input, _tape = []) {
     case "saveSlot":
       // recorded (x0/y1): the in-game save writes the AUTO slot metadata shown on the slot screen
       if (s.slots.length === 0) s.slots.push({ auto: true, name: s.villageName, date: "1년 1월 1주", money: s.money });
-      s.slots[0] = { auto: true, name: s.villageName, date: `${s.y}년 ${s.m}월 ${s.w}주`, money: s.money };
+      // P0-1: the manual save lands on its OWN card; the AUTO card keeps the older auto-save.
+      // Empty list: the created card IS the save card (recorded save-slot trace: auto:true at index 0).
+      if (s.slots.length === 0) s.slots.push({ auto: true, name: s.villageName, date: "1년 1월 1주", money: s.money });
+      const idx = s.slots.length >= 2 ? 1 : 0;
+      s.slots[idx] = { auto: idx === 0, name: s.villageName, date: `${s.y}년 ${s.m}월 ${s.w}주`, money: s.money };
       s.msgBox = true;
       break;
     case "clickTitle":
@@ -272,10 +284,16 @@ export function apply(state, input, _tape = []) {
       if (s.contextSlot >= 0) {
         const kind = input.kind;
         if (kind === "delete") { s.slots.splice(s.contextSlot, 1); s.contextSlot = -1; }
-        else if (kind === "continue" || kind === "new") {
+        else if (kind === "continue") {
+          // recorded (resume-boot): 이어하기 resumes the boot-loaded town; the cards are display metadata only
           // entering the town from boot leaves the panels closed (t1/v0 town view is clean)
           s.screen = "town"; s.contextSlot = -1;
           s.menuOpen = false; s.panel = null; s.side = false; s.subMenu = null;
+        } else if (kind === "new") {
+          // P1-1: an occupied card warns first (port-derived); the empty slot goes straight to setup
+          const card = s.slots[s.contextSlot];
+          if (card && card.date) { s.overWarn = true; }
+          else { s.setupOpen = true; s.contextSlot = -1; }
         }
       }
       break;
