@@ -111,6 +111,8 @@ Play-through round (R12, gpt brief round 12, 2026-12-15): three consecutive full
 
 Name-modal round (R13, original captures e61/e66/g0/f61/k0, 2026-12-15): the original names the village through a modal dialog titled `마을 이름` with an orange-selected field and a 뒤로/결정 button pair, on top of the `처음부터` setup form (마을 이름 / 모험가 이름 / 성별 arrows / 게임 스타트). The port now carries the same two-button modal: 결정 commits and closes, 뒤로 restores the value captured at open time (`nameEditBase`), Escape cancels the same way, and blur only closes so the commit rides the input events — proven in-browser: cancel returns `모험 마을` after typing `새이름`, 결정 keeps `새이름`, Escape leaves the open-time value. The buttons are pushed per frame (early-returning title/slots screens carry them too, at x 950 clear of the slot cards).
 
+Modal-exit retry (2026-12-15 14:55 UTC): the earlier negative was a coordinate miss, not a dead control — vision read on the pinned 1280×720 frame puts 결정 at (752,475) and 뒤로 at (535,475); clicking 결정 closes the `마을 이름` modal and the 게임 스타트 click at (642,660) starts a fresh town (`1년 4월 1주 / 5,000 G / 10 / 인기 50` with the 촌장님 딸 `안녕하세요.` dialogue). The same session then shows the week rolling on dialogue close (1년 4월 2주) and the 관리 row opening a bottom-centre status panel (`전 농방 … HP 22`, partially cut) rather than an event list — the port's 관리→event-submenu routing stays port-derived, and the original event-entry route remains open behind the developed-town requirement.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
