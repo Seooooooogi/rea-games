@@ -34,6 +34,8 @@ let state = (() => {
   // the AUTO card mirrors the latest auto-save = the boot-loaded town (original card semantics)
   if (!Array.isArray(st.slots) || st.slots.length === 0) st.slots = initialState().slots;
   st.slots[0] = { auto: true, name: st.villageName, date: `${st.y}년 ${st.m}월 ${st.w}주`, money: st.money };
+  st.soundOn = localStorage.getItem("dv-sound") !== "0";   // G3: persisted flag seeds state at boot
+  if (typeof st.soundOn !== "boolean") st.soundOn = true;
   return st;
 })();
 
@@ -55,13 +57,13 @@ const BGM = { title: "kairoquest_title.wav", town: "kairoquest_main.wav" };
 window.__se = null; window.__bgm = null;
 let bgmAud = null;
 function playSe(key) {
-  if (!soundOn) return;                                // ㉠' sound gate
+  if (!state.soundOn) return;                          // G3: single flag drives SE gating
   const f = SE_MAP[key]; if (!f) return;
   window.__se = key;
   try { const a = new Audio(`assets/audio/${f}.wav`); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
 }
 function setBgm(screen) {
-  if (!soundOn) return;                                // ㉠' sound gate
+  if (!state.soundOn || !state.bgmOn) return;          // G3: BGM independently gated
   const f = BGM[screen === "title" || screen === "slots" ? "title" : "town"];
   if (!f || (bgmAud && bgmAud.src.endsWith(f))) return;
   window.__bgm = f;
@@ -470,8 +472,8 @@ function drawOptions(s) {
   ctx.fillStyle = "#fff2cc"; ctx.font = "16px monospace";
   ctx.fillText("옵션", 366, 174);
   const rows = [
-    ["소리", opts.sound !== false ? "ON" : "OFF"],
-    ["BGM", opts.bgm !== false ? "ON" : "OFF"],
+    ["소리", state.soundOn ? "ON" : "OFF"],
+    ["BGM", state.bgmOn ? "ON" : "OFF"],
     ["속도", (opts.speed || 1) + "x"],
   ];
   rows.forEach((r, i) => {
@@ -481,8 +483,8 @@ function drawOptions(s) {
     ctx.fillText(r[0], 400, y + 28);
     ctx.fillText(r[1], 600, y + 28);
     hits.push({ x: 380, y, w: 300, h: 44, action: () => {
-      if (i === 0) { opts.sound = !(opts.sound !== false); }
-      else if (i === 1) { opts.bgm = !(opts.bgm !== false); }
+      if (i === 0) { state = apply(state, { type: "toggleSound" }); localStorage.setItem("dv-sound", state.soundOn ? "1" : "0"); }
+      else if (i === 1) { state = apply(state, { type: "toggleBgm" }); }
       else { opts.speed = ((opts.speed || 1) % 3) + 1; }
       optSave(); playSe("marker");
     } });
@@ -691,12 +693,11 @@ function drawDialog(s) {
 
 window.__dbg = { title: 0, slots: 0, other: 0, drawerr: null };
 window.__set = (fn) => { state = fn(state); };   // dev hook for visual proofs
-window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
+window.__saveRec = () => serializeSave(state).recs.map((r) => "2cd2be" + r.type.toString(16).padStart(2, "0") + r.payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
 let loadUntil = 0, lastScreen = null;                  // ㉜ resume loading overlay
-let soundOn = localStorage.getItem("dv-sound") !== "0";   // ㉠' sound toggle (port-only flag, persisted)
-window.__sound = () => soundOn;
+window.__sound = () => state.soundOn;                  // G3: flag lives in state, mirrored to dv-sound
 function drawLoading() {
   px(440, 300, 400, 120, "#4a90d9");
   ctx.fillStyle = "#fff"; ctx.font = "18px monospace";
@@ -712,9 +713,10 @@ window.addEventListener("wheel", (e) => {
 window.__zoomHook = () => zoom;
 window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
   document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
-  if (e.key === " " || e.key === "Enter") { state = apply(state, { type: "clickDialog" }); }
+  const modal = state.eventPhase !== "idle" || state.eventMenuOpen || state.overWarn || state.setupOpen || nameEditOpen;
+  if (e.key === " " || e.key === "Enter") { if (!modal) state = apply(state, { type: "clickDialog" }); }
   else if (e.key === "Escape") { if (optsOpen) { optsOpen = false; } else { state = apply(state, { type: "closePanel" }); } }
-  else if (e.key >= "1" && e.key <= "5") { if (!state.side) state = apply(state, { type: "openMenu" }); state = apply(state, { type: "clickSide", i: Number(e.key) - 1 }); }
+  else if (e.key >= "1" && e.key <= "5") { if (!modal) { if (!state.side) state = apply(state, { type: "openMenu" }); state = apply(state, { type: "clickSide", i: Number(e.key) - 1 }); } }
 });
 
 function drawSeason(s) {
@@ -810,12 +812,14 @@ function draw() {
         try { prevS == null ? localStorage.removeItem("dv-save") : localStorage.setItem("dv-save", prevS); prevR == null ? localStorage.removeItem("dv-save-rec") : localStorage.setItem("dv-save-rec", prevR); } catch (e) { /* keep what we can */ }
         s2.msgBox = false;
         s2.saveFail = true;
+      } else {
+        s2.saveFail = false;   // G4: a successful retry clears the failure flag
       }
       state = s2;
     });
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
-    button(450, 660, 120, 40, soundOn ? "소리 ON" : "소리 OFF", () => { soundOn = !soundOn; localStorage.setItem("dv-sound", soundOn ? "1" : "0"); playSe("marker"); });
+    button(450, 660, 120, 40, state.soundOn ? "소리 ON" : "소리 OFF", () => { state = apply(state, { type: "toggleSound" }); localStorage.setItem("dv-sound", state.soundOn ? "1" : "0"); playSe("marker"); });
     button(620, 660, 120, 40, "옵션", () => { optsOpen = !optsOpen; });
     if (optsOpen) drawOptions(state);
   } else if (!state.placeMode) {
@@ -825,7 +829,12 @@ function draw() {
 }
 
 cv.addEventListener("pointerup", () => { activePointers = Math.max(0, activePointers - 1); });
-cv.addEventListener("dblclick", () => { if (activePointers <= 1) state = apply(state, { type: "enterPlace" }); });
+cv.addEventListener("dblclick", (e) => {   // G1: placement only inside the map rect
+  const r = cv.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * 1280;
+  const y = ((e.clientY - r.top) / r.height) * 720;
+  if (activePointers <= 1 && x >= 100 && x <= 1180 && y >= 120 && y <= 640) state = apply(state, { type: "enterPlace" });
+});
 let activePointers = 0;                                 // ㉦ multi-touch guard
 window.__ap = () => activePointers;
 cv.addEventListener("pointerdown", (ev) => {

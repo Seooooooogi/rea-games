@@ -39,6 +39,8 @@ export function initialState() {
     overWarn: false,               // P1-1: occupied-card overwrite warning before setup
     recoverNotice: null,           // boot recovery: "recovered" | "future" | "both" | null
     saveFail: false,               // last save hit a storage error; last good copy kept
+    soundOn: true,                 // G3: single source of truth for SE/BGM playback gating
+    bgmOn: true,                   // G3: BGM independently toggleable
     placeMode: false,          // road placement mode (b15–b19)
     roadsPlaced: false,        // committed road tiles on the map (d1)
     advSel: -1,                // selected adventurer row
@@ -169,6 +171,7 @@ export function apply(state, input, _tape = []) {
       s.panel = null;
       s.menuOpen = false;
       s.placeMode = false;
+      s.sel = -1;                    // G1: a cancelled placement leaves no residual highlight
       if (s.eventPhase === "result") s.eventPhase = "idle";   // P1: ESC/back close leaves no locked modal
       break;
     case "enterPlace":
@@ -254,6 +257,13 @@ export function apply(state, input, _tape = []) {
       // port-derived boundary rule: year>=2 near, year>=3 ending
       s.endingState = s.y >= 3 ? "ending" : (s.y >= 2 ? "near" : "none");
       break;
+    case "toggleSound":
+      // G3: one flag drives both the SE gate and the UI label; BGM stays independent
+      s.soundOn = !s.soundOn;
+      break;
+    case "toggleBgm":
+      s.bgmOn = !s.bgmOn;
+      break;
     case "confirmOverwrite":
       // port-derived tail after the warning: confirm opens the new-game setup over the slot
       if (s.overWarn) { s.overWarn = false; s.setupOpen = true; }
@@ -263,7 +273,12 @@ export function apply(state, input, _tape = []) {
       break;
     case "setName":
       // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
-      if (typeof input.v === "string") s.villageName = input.v.slice(0, 24);
+      // port name contract (G2): 24 UTF-8 bytes, byte-cut — at 3 bytes per Hangul glyph
+      // that is 8 whole glyphs; the exact original glyph count stays unconfirmed
+      if (typeof input.v === "string") {
+        const cut = new TextEncoder().encode(input.v).slice(0, 24);   // byte-cut, not code-unit cut
+        s.villageName = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
+      }
       break;
     case "saveSlot":
       // recorded (x0/y1): the in-game save writes the AUTO slot metadata shown on the slot screen
