@@ -196,10 +196,14 @@ export function apply(state, input, _tape = []) {
     case "closeMsg":
       s.msgBox = false;
       break;
+    case "setName":
+      // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
+      if (typeof input.v === "string") s.villageName = input.v.slice(0, 24);
+      break;
     case "saveSlot":
       // recorded (x0/y1): the in-game save writes the AUTO slot metadata shown on the slot screen
-      if (s.slots.length === 0) s.slots.push({ auto: true, name: "모험 마을", date: "1년 1월 1주", money: s.money });
-      s.slots[0] = { auto: true, name: "모험 마을", date: `${s.y}년 ${s.m}월 ${s.w}주`, money: s.money };
+      if (s.slots.length === 0) s.slots.push({ auto: true, name: s.villageName, date: "1년 1월 1주", money: s.money });
+      s.slots[0] = { auto: true, name: s.villageName, date: `${s.y}년 ${s.m}월 ${s.w}주`, money: s.money };
       s.msgBox = true;
       break;
     case "clickTitle":

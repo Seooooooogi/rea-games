@@ -11,6 +11,7 @@ window.addEventListener("error", (e) => { window.__err = String(e.message); });
 window.__screen = () => state.screen;
 window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: state.side, panel: state.panel, sel: state.sel, placeMode: state.placeMode, contextSlot: state.contextSlot, sideSel: state.sideSel, dlg: state.dlg });
 window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
+window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
 window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
 let state = (() => {
   try {
@@ -375,6 +376,7 @@ function drawNewGame(s) {
   px(560, 196, 260, 30, "#e8a020");
   ctx.fillStyle = "#fff"; ctx.font = "15px monospace";
   ctx.fillText(s.villageName, 570, 202);
+  hits.push({ x: 560, y: 196, w: 260, h: 30, action: () => openNameEdit() });   // P0 name edit anchor
   ctx.fillStyle = "#303030";
   ctx.fillText("모험가 이름", 380, 270);
   ctx.fillText(s.heroName, 570, 270);
@@ -387,6 +389,36 @@ function drawNewGame(s) {
   button(520, 480, 200, 40, "게임 스타트", () => { state = apply(state, { type: "startGame" }); });
   button(900, 560, 100, 36, "뒤로", () => { state = apply(state, { type: "backTitle" }); });
 }
+
+let nameEditEl = null, nameEditOpen = false;                 // P0 DOM name edit (web-native input)
+function nameEditRect() {
+  const r = cv.getBoundingClientRect();
+  const sx = r.width / 1280, sy = r.height / 720;
+  return { left: r.left + 560 * sx, top: r.top + 196 * sy, width: 260 * sx, height: 30 * sy };
+}
+function openNameEdit() {
+  if (!nameEditEl) {
+    nameEditEl = document.createElement("input");
+    nameEditEl.id = "nameEdit";
+    nameEditEl.style.cssText = "position:fixed;z-index:5;border:2px solid #8a6a40;background:#fff;font:15px monospace;padding:2px 6px;box-sizing:border-box;";
+    document.body.appendChild(nameEditEl);
+    nameEditEl.addEventListener("input", () => { state = apply(state, { type: "setName", v: nameEditEl.value }); });
+    nameEditEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") closeNameEdit(); });
+    nameEditEl.addEventListener("blur", () => closeNameEdit());
+  }
+  const rc = nameEditRect();
+  Object.assign(nameEditEl.style, { left: rc.left + "px", top: rc.top + "px", width: rc.width + "px", height: rc.height + "px" });
+  nameEditEl.value = state.villageName || "";
+  nameEditOpen = true;
+  nameEditEl.focus();
+}
+function closeNameEdit() {
+  nameEditOpen = false;
+  if (nameEditEl) nameEditEl.blur();
+}
+window.__nameEdit = () => { openNameEdit(); return nameEditEl.value; };
+window.__nameClose = () => closeNameEdit();
+window.__nameState = () => ({ open: nameEditOpen, value: state.villageName });
 
 function drawEventRun(s) {
   px(330, 150, 620, 380, "#c9a06a");
@@ -563,7 +595,7 @@ window.__saveRec = () => serializeSave(state).map((r) => "2cd2be" + r.type.toStr
 
 let zoom = 1;                                          // ㉚' touch/wheel zoom
 let loadUntil = 0, lastScreen = null;                  // ㉜ resume loading overlay
-let soundOn = true;                                      // ㉠' sound toggle (port-only flag)
+let soundOn = localStorage.getItem("dv-sound") !== "0";   // ㉠' sound toggle (port-only flag, persisted)
 window.__sound = () => soundOn;
 function drawLoading() {
   px(440, 300, 400, 120, "#4a90d9");
@@ -659,7 +691,7 @@ function draw() {
     });
     button(1130, 660, 120, 40, "메뉴", () => { state = apply(state, { type: "openMenu" }); });
     button(300, 660, 140, 40, "다음 주", () => { state = apply(state, { type: "advanceWeek" }); });
-    button(450, 660, 120, 40, soundOn ? "소리 ON" : "소리 OFF", () => { soundOn = !soundOn; playSe("marker"); });
+    button(450, 660, 120, 40, soundOn ? "소리 ON" : "소리 OFF", () => { soundOn = !soundOn; localStorage.setItem("dv-sound", soundOn ? "1" : "0"); playSe("marker"); });
   } else if (!state.placeMode) {
     button(1130, 660, 120, 40, "메뉴", () => {});
   }
