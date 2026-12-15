@@ -295,7 +295,9 @@ export function apply(state, input, _tape = []) {
       // that is 8 whole glyphs; the exact original glyph count stays unconfirmed
       if (typeof input.v === "string") {
         const cut = new TextEncoder().encode(input.v).slice(0, 24);   // byte-cut, not code-unit cut
-        s.villageName = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
+        const name = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
+        if (input.kind === "hero") s.heroName = name;   // R14: the hero row edits heroName (w1 capture)
+        else s.villageName = name;
       }
       break;
     case "saveSlot":

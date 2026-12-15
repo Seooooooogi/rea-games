@@ -115,6 +115,8 @@ Modal-exit retry (2026-12-15 14:55 UTC): the earlier negative was a coordinate m
 
 Continue-order retry (2026-12-16 00:04 UTC): the title menu is 시작 / 최고 점수; 시작 opens the slot page where the filled AUTO card reads `모험 마물(모험 마을) 1년 4월 2주 / 5,700 G` beside a 빈 슬롯 card. Clicking the FILLED card loads straight into town with no context step (v0/v1: `1년 4월 3주 / 5,700 G`), and the loaded town's date is one week ahead of the card metadata with matching money — the original reproduces the port's resume-boot semantics (the boot-loaded town, cards as display metadata) plus a week step on load. The 이어하기/처음부터/삭제하기 context menu was observed once (y0) after an additional card click, so the repeat-click opens the context; the exact context trigger stays open with both observations recorded.
 
+Hero-name round (R14, original captures w0/w1, 2026-12-16 00:08 UTC): the `모험가 이름` field opens the same modal pattern as the village name — title `모험가 이름`, orange-selected `한 모험` field, 뒤로 (543,478) / 결정 (750,478) — so both setup names edit through identical dialogs. The port now carries both: `openNameEdit(kind)` routes village/hero kinds to separate field rects (village 196, hero 256), `setName` accepts a `kind` and writes `heroName` or `villageName`, and the cancel/commit semantics proved in-browser per field — hero type + 결정 commits `한 모험2` leaving the village untouched, hero cancel restores the open-time value, and the village anchor still commits only the village name.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
