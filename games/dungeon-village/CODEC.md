@@ -180,3 +180,9 @@ Live-memory retry (2026-12-15, n=4, corrected): the Windows x86 `GameAssembly.dl
 ## Next single experiment
 
 ~~Block mode~~ — **run and dead**: per-block `[4B bitcount][tree][symbols]` with byte-aligned restart fails at the FIRST block header for every combination (raw/xor8 key × LE/BE bitcount × skip 0/8 × (0,1,0)/(1,1,0) polarities → `badhdr`, 0 blocks). Remaining suspects: tree stored after the symbol stream; the 23/41-leaf "trees" are block-1 of a stream whose block table lives somewhere else (jar directory flags?); or the whole `.bytes` is wrapped by the Encrypter with a per-file key derived at load time (not present in the file). Decisive move left: **runtime capture** — let the running game decode one table (lineup/language) and dump the decoded buffer from process memory, then diff against the stored bytes to read the transformation directly.
+
+## ReadVersion (Ghidra, 2026-12-16)
+
+`StreamUtil$$ReadVersion` (provider 0x108637b0 = 0x10000000 + rva 0x8637b0) decompiled: the save header is a VERSION-LIST scan, not a single tag. Flow: position getter through vtable 0xe4 with a remaining-bytes bound (`remaining + 4 <= avail`), `seek(stream, 3, arg)` through vtable 0xf4 (the ㉧ chain's slot 61, confirmed as the stream seek/position setter), `Read(stream, 3, 0)`, a byte-array scan comparing `buf[i+0x10]` entries, `Read(stream, 4, 0)` → `EncodeUtil$$ByteAryToInt(bytes, 1, 0)` bounded `-1 < v < 0x3e9` (1001 entries), a vtable 0x11c/0x120 pair, then `java_io_InputStream__PushVersion(stream, version, 0)` and a Steamworks platform test wrapping the stream into a callback struct. Full pseudocode: `codec-readversion.c`.
+
+Consequences: the port's single `v` int with a `v > 2` refusal stays PORT-DERIVED (the original carries an index into a 1001-entry version list); vtable 0xf4/0xe4/0x11c semantics are now decompiler-confirmed; the remaining 90 StreamUtil read/write siblings are addressable by name for the next pass.
