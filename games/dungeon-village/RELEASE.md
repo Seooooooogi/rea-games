@@ -1,4 +1,67 @@
-# Dungeon Village — verification audit, 2026-12-15
+# Dungeon Village — post-R36 queue #6 · 2026-12-16 KST
+
+Repository releases: `v1.0.0` → `v1.1.0` → `v1.2.0` → `v1.2.1`. Game baseline: `dv-rebuild-1.0` (`1a80c20`); evidence through R41 (`5586e86`), imported at `341e939`. No new tag. Publish to `priv/main` and `fork/dv-rebuild`, not fork/main.
+
+Edit [RE_NOTES.md](RE_NOTES.md) here first. `/home/rokey/rea-target/dungeon-village/RE_NOTES.md` is a mirror. See [GAME.md](GAME.md) for behavior and [CODEC.md](CODEC.md) for the five codec pseudocode files. Kairosoft, Steam 1859360: proprietary analysis copy, not MIT, no redistribution. See [LICENSE.note](../../originals/dungeon-village/LICENSE.note) and [NOTICE](../../NOTICE). No original files changed.
+
+## Gates (repository root)
+
+- `node bin/rea-games.mjs verify dungeon-village --port web`: 33/33 cases, 70 inputs, 103 states. Full snapshot regression, not 33 original matches. Original certification still requires a legible indexed t0 and every post-input frame; compare visible fields only. No trace or snapshot changes.
+- `node games/dungeon-village/tools/regression.mjs`: 10 stages green — verify → slot 8, rank 5, trade 7, end 9, version 5, roster-name 10, sound-flag 6, gift 6 (8 fixtures, 56 checks) → provenance. Parser buckets recorded/mixed/derived/gate: 25/2/4/2. The stricter inventory below uses 24/2/5/2: GAME.md describes `save-load-rec` as port-derived despite its parser classification.
+- `npm test`: 615 tests, 607 passed, 8 skipped, 0 failed. Six bundle checks initially failed; `node scripts/bundle.mjs` refreshed only the inlined villagePoints comment. No logic.mjs or port.mjs changes.
+
+## Browser smoke test
+
+Use a temporary web root with the contents of `ports/web/`, `../../docs/play/dungeon-village.html` and `../../docs/assets/logo.png` at `assets/logo.png`. Serve with `python3 -m http.server 8096 --bind 127.0.0.1 --directory "$stage"`. Both index.html and the bundle with fresh `?b=` passed with no captured console, draw or HTTP errors. The bare docs/play path lacks the game's relative assets: texture 404s stop title rendering. The HTML is not standalone.
+
+Pointer path (1280×720): title → slots → card → 이어하기 → town → 메뉴 → 건설 → 뒤로 → dismiss menu → marker → rank → confirm. Shop requires `window.__apply({type:"openQuest"})` then a pointer click on 전환 (철검 680 G). The mound opens association dialogue; a pointer-only route to shop was not verified. Stock is simulated.
+
+## Round ledger
+
+R26 and R29 are placed by commit sequence between named rounds; their commits do not state round numbers.
+
+- R14 — Hero-name edit modal with separate commit and cancel.
+- R15 — General tab: inn, weapon and armor shops 1,000 G; florist 500 G.
+- R16 — Ledger: 1,700 income, 1,300 expenses, 400 net.
+- R17 — Month rollover shows 모두의 모험통신.
+- R18 — Field combat: HP bars and +50 G, not a separate battle screen.
+- R19 — Placement rotation and invalid marker.
+- R20 — Diamond cursor and valid/invalid prompts.
+- R21 — Pending placement confirmation before map commit.
+- R22 — Association title dialogue on the mound.
+- R23 — Rank capture confirmed the existing panel.
+- R24 — Plot indicator; slot context still unresolved then.
+- R25 — Plot digit advances on week roll.
+- R26 — ReadTranslate color tokens and WriteTranslate serialization (`2421451`, `5af517f`).
+- R27 — Level Up label re-anchored to the unit; third placement wording recorded.
+- R28 — Food tab: 찐빵 400 G, 빵 600 G.
+- R29 — Stream Read requires full length or EOF exception (`b6079a6`).
+- R30 — Weapon prices 680/400 G; simulated stock and funded sold-out guard.
+- R31 — House icon identifies village points, unchanged in isolated builds.
+- R32 — Occupied manual card opens context on one click; AUTO enters directly.
+- R33 — Repeated diagonal drags return to town; wheel zooms.
+- R34 — Idle observations around one road reject fixed week payouts.
+- R35 — Hangul clipboard succeeded where direct keys produced placeholders.
+- R36 — Corrected version stream dispatch; one manual save observation.
+- R37 — Pit map, cleaning counter 0/2 → 1/2 and shop type count, not stock.
+- R38 — Pit recruitment cost 1,400 G; victory EXP 10 and popularity +20, no damage formula.
+
+## Post-R36 queue (original headings; status through R41)
+
+1. 발전 town 동선 — 퀘스트 맵·상점 재고·이벤트 카운터 소스(주 Roll 반복 캡처 체인).
+   R37 found the map; quantity and exact counter timing remain open.
+2. 전투 공식 — HP 바 전투 재진입(몬스터 클릭이 대화 큐로만 재무장한 상태의 우회).
+   R38 observed combat, not same-unit damage, defeat or general rewards.
+3. 엔딩 조건 — 랭크 업 최대 별 도달 체인.
+   R39 tracked 15 transitions without promotion; maximum rank and ending unseen.
+4. IME 실증 — 붙여넣기 경로의 디스크 저장 왕복(savefile 내 이름 바이트).
+   R40 confirmed the name after reload and unmasking in 0000/0002, not a byte limit or complete codec.
+5. income 조건 — R34 표의 발생 조건(주 Roll 외 Δ 출처).
+   R41 separated monster and facility receipts from expenses; individual rates unresolved.
+6. 포트측 마감 — 릴리스 문서/서빙, RE_NOTES git 편입, 스킬 갱신.
+   Bookkeeping pass; see the two browser limitations above.
+
+## Archived verification audit, 2026-12-15
 
 `node bin/rea-games.mjs verify dungeon-village --port web`: 33/33 regression fixtures, 70 inputs, 103 snapshots. This checks full model snapshots against stored expectations, not original equivalence. No game code, fixture or asset changed. Prior mutation/browser results were not rerun.
 
