@@ -12,6 +12,21 @@ const page = path.join(path.dirname(fileURLToPath(import.meta.url)), "../games/m
 const html = (indent) =>
   `<script type="module">\n${indent}import { COLS, ROWS } from "./mines.mjs";\n${indent}console.log(COLS, ROWS);\n</script>\n`;
 
+test("standalone assets preserve binary bytes, nested paths and script boundaries", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bundle-assets-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "assets/audio"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "assets/audio/test.wav"), Buffer.from([0, 255]));
+  fs.writeFileSync(path.join(dir, "assets/test.txt"), "</script>");
+  fs.writeFileSync(path.join(dir, "favicon.png"), "icon");
+  const out = bundleHtml('<link rel="icon" href="./favicon.png"><script type="module">result = __bundleAssets;</script>', path.join(dir, "index.html"));
+  assert.ok(out.includes('href="data:image/png;base64,aWNvbg=="'));
+  const context = { result: null };
+  vm.runInNewContext(out.match(/<script>([\s\S]*?)<\/script>/)[1], context);
+  assert.equal(context.result["assets/audio/test.wav"], "data:audio/wav;base64,AP8=");
+  assert.equal(context.result["assets/test.txt"], "data:text/plain;charset=utf-8;base64,PC9zY3JpcHQ+");
+});
+
 test("an import at the start of a line is inlined", () => {
   const out = bundleHtml(html(""), page);
   assert.equal(leftoverImport(out), undefined);

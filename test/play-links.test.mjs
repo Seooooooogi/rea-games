@@ -76,7 +76,10 @@ for (const game of played) {
       assert.deepEqual(links, [["../index.html", "&larr; All games"], ["https://github.com/erkamyaman/rea-games", "rea-games on GitHub"]]);
       assert.ok(html.indexOf(`id="${area[game]}"`) > navs[0].index, "the links come before the game");
       assert.match(html, /nav\.site a:focus-visible \{ ?outline: ?2px solid/);
-      assert.ok(html.includes('<link rel="icon" href="../assets/logo.png">'), `${name} is missing the favicon link`);
+      const icon = game === "dungeon-village"
+        ? `data:image/png;base64,${fs.readFileSync(path.join(root, "docs/assets/logo.png"), "base64")}`
+        : "../assets/logo.png";
+      assert.ok(html.includes(`<link rel="icon" href="${icon}">`), `${name} is missing the favicon link`);
     });
   }
 }

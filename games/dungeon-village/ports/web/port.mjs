@@ -49,14 +49,16 @@ let state = (() => {
 
 // the 69-tex dump is one castle/sun emblem in size + watermark variants (vision-mapped);
 // clean (no DEMO/LWY3/forAU/得) picks only
+// The single-page build supplies a private URL table; the source port uses relative URLs.
+const asset = (name) => typeof __bundleAssets === "undefined" ? name : __bundleAssets[name];
 const TEX = [
   { src: "assets/tex/128_5_128x128.png", w: 128, h: 128 },    // row/gift icon
   { src: "assets/tex/512_35_512x512.png", w: 512, h: 512 },   // HUD emblem
   { src: "assets/tex/16_73_16x16.png", w: 16, h: 16 },        // portrait fallback
 ];
-const imgs = TEX.map((t) => { const i = new Image(); i.src = t.src; return i; });
+const imgs = TEX.map((t) => { const i = new Image(); i.src = asset(t.src); return i; });
 let se = null;
-try { se = new Audio("assets/audio/se_09.wav"); } catch (e) { /* optional */ }
+try { se = new Audio(asset("assets/audio/se_09.wav")); } catch (e) { /* optional */ }
 
 // audio wiring (port-derived mapping: which SE fires on which gesture was never recorded;
 // the 26 wav dump names carry the themes: title/main BGM, yorokobi = commit cheer)
@@ -68,14 +70,14 @@ function playSe(key) {
   if (!state.soundOn) return;                          // G3: single flag drives SE gating
   const f = SE_MAP[key]; if (!f) return;
   window.__se = key;
-  try { const a = new Audio(`assets/audio/${f}.wav`); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
+  try { const a = new Audio(asset(`assets/audio/${f}.wav`)); a.volume = 0.5; a.play().catch(() => {}); } catch (e) { /* optional */ }
 }
 function setBgm(screen) {
   if (!state.soundOn || !state.bgmOn) return;          // G3: BGM independently gated
   const f = BGM[screen === "title" || screen === "slots" ? "title" : "town"];
   if (!f || (bgmAud && bgmAud.src.endsWith(f))) return;
   window.__bgm = f;
-  bgmAud = new Audio(`assets/audio/${f}`);
+  bgmAud = new Audio(asset(`assets/audio/${f}`));
   bgmAud.loop = true; bgmAud.volume = 0.35;
   bgmAud.play().catch(() => {});
 }
@@ -262,7 +264,7 @@ let DIALOG_LINES = [
 ];
 
 // real UI text from the live-process corpus (2,088 lines); embedded lines are the fallback
-fetch("assets/strings-from-memory.txt")
+fetch(asset("assets/strings-from-memory.txt"))
   .then((r) => r.text())
   .then((txt) => {
     const lines = txt.split("\n").map((s) => s.trim()).filter((s) => s.length >= 8);
@@ -484,7 +486,6 @@ function drawShop(s) {
     px(380, y, 400, 44, s.questSel === i ? "#ffd9a0" : afford(i) ? "#dff0d8" : "#d8d4cc");
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
     ctx.fillText(`${it.name} — ${it.price} G`, 400, y + 28);
-    ctx.fillText(`재고 ${s.shopStock[it.key]} (모의)`, 660, y + 28);
     hits.push({ x: 380, y, w: 400, h: 44, action: () => { state = apply(state, { type: "selectShopRow", i }); state = apply(state, { type: "buyItem" }); } });
   });
   button(760, 500, 140, 40, "뒤로", () => { state = apply(state, { type: "questCancel" }); });

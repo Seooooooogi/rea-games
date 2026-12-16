@@ -1,6 +1,6 @@
-# Dungeon Village — post-R36 queue #6 · 2026-12-16 KST
+# Dungeon Village — R46 · standalone web bundle · 2026-12-16 KST
 
-Repository releases: `v1.0.0` → `v1.1.0` → `v1.2.0` → `v1.2.1`. Game baseline: `dv-rebuild-1.0` (`1a80c20`); evidence through R41 (`5586e86`), imported at `341e939`. No new tag. Publish to `priv/main` and `fork/dv-rebuild`, not fork/main.
+Repository releases: `v1.0.0` → `v1.1.0` → `v1.2.0` → `v1.2.1`. Game baseline: `dv-rebuild-1.0` (`1a80c20`); evidence through R41 (`5586e86`), imported at `341e939`. R43–45 observations are in RE_NOTES; R46 is port-only. No new tag. Publish to `priv/main` and `fork/dv-rebuild`, not fork/main.
 
 Edit [RE_NOTES.md](RE_NOTES.md) here first. `/home/rokey/rea-target/dungeon-village/RE_NOTES.md` is a mirror. See [GAME.md](GAME.md) for behavior and [CODEC.md](CODEC.md) for the five codec pseudocode files. Kairosoft, Steam 1859360: proprietary analysis copy, not MIT, no redistribution. See [LICENSE.note](../../originals/dungeon-village/LICENSE.note) and [NOTICE](../../NOTICE). No original files changed.
 
@@ -8,13 +8,15 @@ Edit [RE_NOTES.md](RE_NOTES.md) here first. `/home/rokey/rea-target/dungeon-vill
 
 - `node bin/rea-games.mjs verify dungeon-village --port web`: 33/33 cases, 70 inputs, 103 states. Full snapshot regression, not 33 original matches. Original certification still requires a legible indexed t0 and every post-input frame; compare visible fields only. No trace or snapshot changes.
 - `node games/dungeon-village/tools/regression.mjs`: 10 stages green — verify → slot 8, rank 5, trade 7, end 9, version 5, roster-name 10, sound-flag 6, gift 6 (8 fixtures, 56 checks) → provenance. Parser buckets recorded/mixed/derived/gate: 25/2/4/2. The stricter inventory below uses 24/2/5/2: GAME.md describes `save-load-rec` as port-derived despite its parser classification.
-- `npm test`: 615 tests, 607 passed, 8 skipped, 0 failed. Six bundle checks initially failed; `node scripts/bundle.mjs` refreshed only the inlined villagePoints comment. No logic.mjs or port.mjs changes.
+- `npm test`: 616 tests, 608 passed, 8 skipped, 0 failed. `node scripts/bundle.mjs --check`: all pages current. Tests check embedded binary/text assets and the exact favicon bytes. No logic or fixture changes.
 
 ## Browser smoke test
 
-Use a temporary web root with the contents of `ports/web/`, `../../docs/play/dungeon-village.html` and `../../docs/assets/logo.png` at `assets/logo.png`. Serve with `python3 -m http.server 8096 --bind 127.0.0.1 --directory "$stage"`. Both index.html and the bundle with fresh `?b=` passed with no captured console, draw or HTTP errors. The bare docs/play path lacks the game's relative assets: texture 404s stop title rendering. The HTML is not standalone.
+R46 replaces the R42 staging workaround. Copy only `docs/play/dungeon-village.html` (39,784,382 bytes) into an empty directory and run `python3 -m http.server 8096 --bind 127.0.0.1 --directory "$stage"` there with `$stage` set to that directory. All 168 embedded asset files decoded byte-for-byte; the favicon is inline too.
 
-Pointer path (1280×720): title → slots → card → 이어하기 → town → 메뉴 → 건설 → 뒤로 → dismiss menu → marker → rank → confirm. Shop requires `window.__apply({type:"openQuest"})` then a pointer click on 전환 (철검 680 G). The mound opens association dialogue; a pointer-only route to shop was not verified. Stock is simulated.
+Chrome passed on the source port over HTTP, the HTML alone over HTTP, and the same file via `file://` with networking disabled. Each bundle run requested only the document outside data URLs. Corpus: 937 filtered lines. No console, page, draw or HTTP errors.
+
+Pointer path: title → slots → manual card → 이어하기 → town. After loading, `window.__apply({type:"openQuest"})` then click 전환. `__texts()` showed `철검 — 680 G`, `단검 — 400 G`, then 뒤로, with no 재고 text. This is not proof of pointer-only shop access.
 
 ## Round ledger
 
@@ -45,6 +47,10 @@ R26 and R29 are placed by commit sequence between named rounds; their commits do
 - R36 — Corrected version stream dispatch; one manual save observation.
 - R37 — Pit map, cleaning counter 0/2 → 1/2 and shop type count, not stock.
 - R38 — Pit recruitment cost 1,400 G; victory EXP 10 and popularity +20, no damage formula.
+- R39–41 — See RE_NOTES for rank, manual reload and idle evidence.
+- R42 — Source and staged bundle probe; bare bundle missing assets.
+- R43–45 — Pit and army settlements, rank conditions, Hangul reload through 30 UTF-8 bytes.
+- R46 — Hide shop quantities per R30/R37; retain simulated stock and purchase guards. Embed local assets for offline play.
 
 ## Post-R36 queue (original headings; status through R41)
 

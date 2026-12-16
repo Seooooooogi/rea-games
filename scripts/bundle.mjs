@@ -74,15 +74,43 @@ function imports(src, dir, out) {
     return `${indent}const { ${binds.join(", ")} } = ${id};${trailing ?? ""}`;
   });
 }
+const mime = { ".png": "image/png", ".wav": "audio/wav", ".txt": "text/plain;charset=utf-8", ".json": "application/json" };
+function dataUrl(file) {
+  const type = mime[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+  return `data:${type};base64,${fs.readFileSync(file, "base64")}`;
+}
+
+// Sort before serialization so --check is independent of filesystem enumeration order.
+function assetTable(dir) {
+  const entries = [];
+  function visit(folder, prefix) {
+    const files = fs.readdirSync(folder, { withFileTypes: true });
+    files.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    for (const entry of files) {
+      const file = path.join(folder, entry.name);
+      const key = `${prefix}/${entry.name}`;
+      if (entry.isDirectory()) visit(file, key);
+      else if (entry.isFile()) entries.push([key, dataUrl(file)]);
+      else throw new Error(`unsupported asset: ${key}`);
+    }
+  }
+  visit(dir, "assets");
+  return JSON.stringify(Object.fromEntries(entries)).replaceAll("<", "\\u003c");
+}
+
 // One page's html with its module script turned into a plain <script> holding every inlined module.
 export function bundleHtml(html, htmlPath) {
   try {
-    // Published pages share the docs logo; standalone web ports carry their own copy.
-    html = html.replace('<link rel="icon" href="./favicon.png">', '<link rel="icon" href="../assets/logo.png">');
+    const dir = path.dirname(htmlPath);
+    const assets = path.join(dir, "assets");
+    const embedded = fs.existsSync(assets) ? `const __bundleAssets = ${assetTable(assets)};\n` : "";
+    const favicon = path.join(dir, "favicon.png");
+    const icon = embedded && fs.existsSync(favicon) ? dataUrl(favicon) : "../assets/logo.png";
+    html = html.replace('<link rel="icon" href="./favicon.png">', `<link rel="icon" href="${icon}">`);
     return html.replace(/<script type="module">([\s\S]*?)<\/script>/, (_, body) => {
       const mods = [];
       const rest = imports(body, path.dirname(htmlPath), mods);
-      return `<script>\n(() => {\n"use strict";\n${mods.join("")}${rest}\n})();\n</script>`;
+      return `<script>\n(() => {\n"use strict";\n${embedded}${mods.join("")}${rest}\n})();\n</script>`;
     });
   } finally {
     modules.clear();
