@@ -167,6 +167,20 @@ R38 (2026-12-16, jetson4 :97, one 구덩이 탐험 clear). The June manual save 
 
 No same-unit HP pair bracketing a hit. Neither exchange damage nor a general payout formula follows. The loot list is not a cash deposit; the R18 field money change is not evidence of a quest-close payment. No port or trace change.
 
+R39 (2026-12-16, jetson4 :97). AUTO listed August W3; the loaded field showed August W4. After the expedition and 한 모험 visitor notice, the rank panel stayed on the ★1 requirements for all 15 weekly transitions. All five blue star icons were unchanged. The action read 신청하다. Evidence: /home/rokey/rea-target/r39/ (PNG stems; ranges group identical weekly readings).
+
+| Year 1 | Popularity | Points | Events / 2 | Monthly G | Rank frames |
+| --- | ---: | ---: | --- | ---: | --- |
+| Aug W4 | 100 | 34 | 1 × | 2,420 | r0 |
+| Sep W1 | 100 → 110 | 34 → 14 | 1 × → 2 ○ | 2,420 | w01, check2, settled |
+| Sep W2–4 | 110 | 14 | 2 ○ | 2,420 | w02–04 |
+| Oct W1–4 | 110 | 26 | 2 ○ | 3,830 | w05–08 |
+| Nov W1–4 | 110 | 39 | 2 ○ | 3,830 | w09–12 |
+| Dec W1 | 110 → 120 | 57 → 37 | 2 ○ → 3 ○ | 3,830 | w13, winter2; HUD wintermap |
+| Dec W2–3 | 120 | 37 | 3 ○ | 3,830 | w14–15 |
+
+Both cleanings announced +10 (check, winmsg). The first reopened panels already counted the event but still showed the previous popularity (check2, winter2). The later map HUD showed the increase (flipmap, wintermap). Only the event requirement changed to ○. No new structure, visitor or title was evident in the immediate field view. Popularity, monthly income and bakery remained ×. No promotion or ending appeared; neither the maximum-rank effect nor an ending trigger follows from this run. R10’s near tag is a web display test, not an original ending capture.
+
 The earlier k-series 0/2 is not universal. The rank panel showed 0/2 before cleaning and 1/2 on reopening it in June week 3, with popularity 70 → 80 and points 26 → 6 (r37rank, r37ev2–6, r37rank2). The precise increment time was not visible. These observations are not assertions about the web build.
 
 ## Coverage
