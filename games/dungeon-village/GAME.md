@@ -155,6 +155,18 @@ R30 (2026-12-16): Built blue roof → 무기점 → 시설 정보 → 상품을 
 
 R37 (2026-12-16, gameplay observations only; jetson4, year 1 June week 1 to July week 4). After the dungeon notice in July week 2, Adventure gained a Quest entry alongside Gift. In week 3, selecting the expedition row opened recruitment; switching views from the list showed a map, not a shop (r37adv2, r37quest, r37quest2, r37map). No expedition was purchased. The July week 4 weapon shop still showed types, prices and attributes, not unit counts, including both equipment detail pages (r37goods, r37stats, r37info, r37info2). No new structure was confirmed.
 
+R38 (2026-12-16, jetson4 :97, one 구덩이 탐험 clear). The June manual save offered gifts only. After the launcher restarted, the July AUTO card exposed 모험 → 퀘스트 → first row → 뒤로 → 전환 → 공략한다. This opens recruitment, not an attack. Local evidence: `/home/rokey/rea-target/`, PNG stems below. Percentages denote expedition progress, not enemy HP.
+
+| Phase / frame | Party and enemy observations | HUD / reward |
+| --- | --- | --- |
+| Recruit and dispatch, s40–60 | 0 → 3 volunteers, levels 2/2/1. 개시 then 개시한다. | July W4, 7,520 → 6,120 G on recruitment (−1,400 G); 22 points unchanged. |
+| 0%, r38field, r38pit2, r38i1 | Pit → running notice → roster → info: 전 논밭 Lv 2, HP 26, 17 EXP remaining. | 6,120 G. Maintenance notice and month boundary intervene before combat (r38live, dv38series/016). |
+| 19 → 21 → 23 → 26%, dv38series/108,132,168,172,180 | Brown spiky enemy in bottom strip; impact flashes at 21%, enemy sinks then disappears. No readable enemy HP, per-hit numbers or turn prompt. | Aug W1 → W2 during encounter; 5,260 G before and after. |
+| 37 → 73 → 87 → 97%, r38mid, r38unit, r38hp, r38hp2 | Iron axe notice; selected 금 강산 shows HP 0 at 73, 87 and 97%. Different member from the HP 26 reading. | Aug W2 → W4, 5,260 G. |
+| Victory → results → close, r38win, r38bonus, r38loot, r38after, r38after2 | 승리 EXP 10; treasure list; overlapping field EXP +10 popups. No defeat observed. | Popularity 80 → 100 (+20); 5,260 → 5,260 G (Δ0); still Aug W4 immediately after close. |
+
+No same-unit HP pair bracketing a hit. Neither exchange damage nor a general payout formula follows. The loot list is not a cash deposit; the R18 field money change is not evidence of a quest-close payment. No port or trace change.
+
 The earlier k-series 0/2 is not universal. The rank panel showed 0/2 before cleaning and 1/2 on reopening it in June week 3, with popularity 70 → 80 and points 26 → 6 (r37rank, r37ev2–6, r37rank2). The precise increment time was not visible. These observations are not assertions about the web build.
 
 ## Coverage
