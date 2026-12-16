@@ -153,6 +153,10 @@ Food-tab round (R28, original captures j20–j22): with the placement exited and
 
 R30 (2026-12-16): Built blue roof → 무기점 → 시설 정보 → 상품을 본다. `상품 1/2` showed 철검 680 G and 단검 400 G (dv3012, dv3015); `상품 2/2` showed stats, not stock. 종류 2 counts types. Row clicks returned to facility info without a visible debit. Only names and prices feed `CAPTURED_SHOP`; quest 전환 entry, purchases and 4/2 starting quantities remain simulated. Earlier buy amounts describe prior fixtures.
 
+R37 (2026-12-16, gameplay observations only; jetson4, year 1 June week 1 to July week 4). After the dungeon notice in July week 2, Adventure gained a Quest entry alongside Gift. In week 3, selecting the expedition row opened recruitment; switching views from the list showed a map, not a shop (r37adv2, r37quest, r37quest2, r37map). No expedition was purchased. The July week 4 weapon shop still showed types, prices and attributes, not unit counts, including both equipment detail pages (r37goods, r37stats, r37info, r37info2). No new structure was confirmed.
+
+The earlier k-series 0/2 is not universal. The rank panel showed 0/2 before cleaning and 1/2 on reopening it in June week 3, with popularity 70 → 80 and points 26 → 6 (r37rank, r37ev2–6, r37rank2). The precise increment time was not visible. These observations are not assertions about the web build.
+
 ## Coverage
 
 `menu-idle` covers: menu open state, row selection (both highlight and no-deduction), menu close back to town view, and two idle holds (no visible tick during these holds). Read off the traces: 5 states, 4 inputs, all fields constant except `menuOpen`/`sel`.
