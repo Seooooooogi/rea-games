@@ -252,3 +252,5 @@ Rank progression (`rank-up` case) is **port-derived**: the rank-up roll (all fou
 ## Not covered
 
 - Tab switching inside the facility panel and the 일반/음식 tabs, defeat/win/restart, a saved state one step from any ending, odd frame times (no frame-driven trace yet), the event-count increment source (the rank panel only reads it), the original's own decode-side round-trip (the port mirror round-trips; the original's cipher body behind dispatch 0x1d4 → 0xf4 stays open), the meta name encoding inside the 64 B blob, and weather/season art in the original (port-only overlays).
+
+- R44 실기 (RE_NOTES.md R44, r0→march3): 1년 12월 3주→2년 3월 3주 12회 전환. 빵 가게는 600 G 지불 후 공사 중에도 ○, 청소→마라톤→청소로 이벤트 0→3/2 ○. 인기 135→225/300 ×, 랭크창 월간 2,420/5,000 G ×. 파란 별 5칸 그대로이며 ★1은 목표. 인기 215 때의 화제 이벤트는 승급 화면이 아니다. 신청·승급 후 동작은 미검증.
