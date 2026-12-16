@@ -235,6 +235,17 @@ Rank progression (`rank-up` case) is **port-derived**: the rank-up roll (all fou
 `save-load-rec` (㉖, port-derived load path): `loadRec` hydrates the town from the record-store mirror (`parseSave`); a record-only boot (no JSON save) renders date `1년 5월 4주`, money `4,260 G`, popularity `70` — captured live.
 `rank-held` is a gate assertion, not an observed rank roll.
 
+## R40 — IME disk round-trip
+
+- R40 (2026-12-16, jetson4 :97, 격리 복사본 ~/work/dv-rebuild/r40disk/run, 증거 /home/rokey/rea-target/r40disk/): 2/2 빈 슬롯 → 마을 이름 전체 선택 → Ctrl+V 별빛두레마을 → 결정 → 게임 스타트 → 세이브 완료 → 클립보드 교체·프로세스 재실행 → 시작 → 수동 카드 한 번 → 이어하기 → 정보 → 마을 정보. 원본 세이브 SHA-256 불변. 18 B 한 건으로 24 B 상한 판정 불가, 포트 변경 없음.
+
+| R40 검증 | 판정 | 근거 |
+|---|---|---|
+| 화면 왕복 | 예 | accepted → cards → village 모두 별빛두레마을. 1년 4월 1주 5,000 G, 기본 HUD에는 이름 없음. |
+| 저장 직후 → 로드 후 | 0000 + 0002 | 마커 이후 0000 310→329 B(로드 후 해시 변경), 0002 0→22,578 B(로드 후 동일). 2/2 수동이라 R36의 0001과 다름. |
+| 원시 UTF-8 | 아니오 | saved·loaded 양쪽 0000·0002 전체에서 `eb b3 84 eb b9 9b eb 91 90 eb a0 88 eb a7 88 ec 9d 84` 및 `ba 56` 각 0건. 둘 다 `2c d2 be 33` 시작. |
+| XOR 후 UTF-8 | 예 | 파일 시작 기준 `raw[i] ^ mask[i % 8]`, mask = 최빈 정렬 블록 `2c d2 be 33 01 00 10 01`. 저장·로드 모두 0000@0xD2, 0002@0x448 각 1건(직전 `00 13`), 저장 전 0건. `python3 check.py before saved loaded`. saveparse.py의 타입별 추정과 별개로 이름만 확인, 전체 코덱·CRC 미검증. |
+
 ## Not covered
 
 - Tab switching inside the facility panel and the 일반/음식 tabs, defeat/win/restart, a saved state one step from any ending, odd frame times (no frame-driven trace yet), the event-count increment source (the rank panel only reads it), the original's own decode-side round-trip (the port mirror round-trips; the original's cipher body behind dispatch 0x1d4 → 0xf4 stays open), the meta name encoding inside the 64 B blob, and weather/season art in the original (port-only overlays).
