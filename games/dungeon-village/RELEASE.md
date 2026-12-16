@@ -1,4 +1,4 @@
-# Dungeon Village — R46 · standalone web bundle · 2026-12-16 KST
+# Dungeon Village — R47b · standalone web bundle · 2026-12-16 KST
 
 Repository releases: `v1.0.0` → `v1.1.0` → `v1.2.0` → `v1.2.1`. Game baseline: `dv-rebuild-1.0` (`1a80c20`); evidence through R41 (`5586e86`), imported at `341e939`. R43–45 observations are in RE_NOTES; R46 is port-only. No new tag. Publish to `priv/main` and `fork/dv-rebuild`, not fork/main.
 
@@ -6,13 +6,13 @@ Edit [RE_NOTES.md](RE_NOTES.md) here first. `/home/rokey/rea-target/dungeon-vill
 
 ## Gates (repository root)
 
-- `node bin/rea-games.mjs verify dungeon-village --port web`: 33/33 cases, 70 inputs, 103 states. Full snapshot regression, not 33 original matches. Original certification still requires a legible indexed t0 and every post-input frame; compare visible fields only. No trace or snapshot changes.
+- `node bin/rea-games.mjs verify dungeon-village --port web`: 33/33 cases, 70 inputs, 103 states. Full snapshot regression, not 33 original matches. Original certification still requires a legible indexed t0 and every post-input frame; compare visible fields only. R47b changes one synthetic expected value, not the snapshot schema.
 - `node games/dungeon-village/tools/regression.mjs`: 10 stages green — verify → slot 8, rank 5, trade 7, end 9, version 5, roster-name 10, sound-flag 6, gift 6 (8 fixtures, 56 checks) → provenance. Parser buckets recorded/mixed/derived/gate: 25/2/4/2. The stricter inventory below uses 24/2/5/2: GAME.md describes `save-load-rec` as port-derived despite its parser classification.
-- `npm test`: 616 tests, 608 passed, 8 skipped, 0 failed. `node scripts/bundle.mjs --check`: all pages current. Tests check embedded binary/text assets and the exact favicon bytes. No logic or fixture changes.
+- `npm test`: 616 tests, 608 passed, 8 skipped, 0 failed. `node scripts/bundle.mjs --check`: all pages current. Tests check embedded binary/text assets and the exact favicon bytes. R47b updates rank and end fixtures.
 
 ## Browser smoke test
 
-R46 replaces the R42 staging workaround. Copy only `docs/play/dungeon-village.html` (39,784,382 bytes) into an empty directory and run `python3 -m http.server 8096 --bind 127.0.0.1 --directory "$stage"` there with `$stage` set to that directory. All 168 embedded asset files decoded byte-for-byte; the favicon is inline too.
+R46 replaces the R42 staging workaround. Copy only `docs/play/dungeon-village.html` (39,786,817 bytes) into an empty directory and run `python3 -m http.server 8096 --bind 127.0.0.1 --directory "$stage"` there with `$stage` set to that directory. All 168 embedded asset files decoded byte-for-byte; the favicon is inline too.
 
 Chrome passed on the source port over HTTP, the HTML alone over HTTP, and the same file via `file://` with networking disabled. Each bundle run requested only the document outside data URLs. Corpus: 937 filtered lines. No console, page, draw or HTTP errors.
 
@@ -51,6 +51,7 @@ R26 and R29 are placed by commit sequence between named rounds; their commits do
 - R42 — Source and staged bundle probe; bare bundle missing assets.
 - R43–45 — Pit and army settlements, rank conditions, Hangul reload through 30 UTF-8 bytes.
 - R46 — Hide shop quantities per R30/R37; retain simulated stock and purchase guards. Embed local assets for offline play.
+- R47b — First title: keep event total, unlock placement/gallery, show provisional ceremony summary and ★2 targets. Browser smoke via __set and clicks; synthetic rank-up expectation corrected, snapshot keys and 0x32 unchanged.
 
 ## Post-R36 queue (original headings; status through R41)
 
@@ -128,7 +129,7 @@ Explicit initial screen checked against trace[0]; overlays are fixture metadata.
 | `place-mode` | historical | town/facilities/menuOpen | enterPlace → menuOpen,placeMode | 0/2 |
 | `rank-held` | gate | town/rank | checkRank → = | 0/2 |
 | `rank-panel` | historical | town/side/dlg | clickSide → side,panel | 0/2 |
-| `rank-up` | port-derived | town/rank | checkRank → rank,eventsHeld | 0/2 |
+| `rank-up` | port-derived | town/rank | checkRank → rank (eventsHeld retained) | 0/2 |
 | `resume-boot` | port-derived | title | clickTitle → screen; clickSlot → contextSlot; clickContext → screen,contextSlot | 0/4 |
 | `roster-flow` | mixed | town | openRoster → panel; rosterPage → rosterPage; rosterPage → rosterPage; rosterPage → rosterPage; pickAdventurer → dlg,panel,advSel; clickDialog → dlg,panel | 0/7 |
 | `save-load-rec` | port-derived | town | loadRec → m,w,money,popularity,villagePoints | 0/2 |

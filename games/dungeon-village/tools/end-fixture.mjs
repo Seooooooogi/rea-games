@@ -13,7 +13,7 @@ s = apply(s, { type: "checkRank" });
 out.push(["unmet", s.rank === r0 ? "OK" : `FAIL rank=${s.rank}`]);
 s = met();
 s = apply(s, { type: "checkRank" });
-out.push(["met", s.rank === r0 + 1 && s.eventsHeld === 0 ? "OK" : `FAIL rank=${s.rank} held=${s.eventsHeld}`]);
+out.push(["met", s.rank === r0 + 1 && s.eventsHeld === 2 ? "OK" : `FAIL rank=${s.rank} held=${s.eventsHeld}`]);
 s = apply(s, { type: "checkRank" });
 out.push(["no-double", s.rank === r0 + 1 ? "OK" : `FAIL rank=${s.rank}`]);
 // combat entry / single payout / return (port-derived layer)

@@ -57,7 +57,10 @@ function initialState() {
       { auto: true, name: "모험 마을", date: "1년 5월 4주", money: 5760 },
       { auto: false, name: "모험 마을", date: "1년 4월 4주", money: 5580 },
     ],
-    rank: 1,                   // ★1 of the rank-up panel (q4)
+    rank: 1,                   // next goal, not earned stars (R47)
+    facilityCount: 7, housingCount: 0, questCount: 5, // visitorrank sample, not a simulated history
+    placementChangeAllowed: false, galleryAvailable: false,
+    titleGrantedAt: null, rankCeremony: false,
     monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
     eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
     bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
@@ -107,6 +110,26 @@ function initialState() {
       { key: "breadShop", price: 600, built: false },      // 빵/뽕 가게 600 G (NEW badge)
     ],
   };
+}
+
+const rankGoals = {
+  1: [["마을 인기", "popularity", 300], ["월간 수입", "monthlyIncome", 5000],
+      ["이벤트 개최 횟수", "eventsHeld", 2], ["빵 가게(을)를 건설", "bakeryBuilt", true]],
+  2: [["마을 인기", "popularity", 800], ["시설", "facilityCount", 10],
+      ["주거", "housingCount", 4], ["퀘스트", "questCount", 12]],
+};
+
+function rankStatus(s) {
+  const rows = (rankGoals[s.rank] ?? []).map(([label, key, target]) => {
+    const value = s[key];
+    return { label, key, value, target, met: target === true ? value === true : value >= target };
+  });
+  return { rows, rankUpAvailable: rows.length > 0 && rows.every(row => row.met) };
+}
+
+function restoreRankUnlocks(s) {
+  s.placementChangeAllowed = s.galleryAvailable = s.rank >= 2;
+  s.rankCeremony = false;
 }
 
 function snapshot(s) {
@@ -217,6 +240,7 @@ function apply(state, input, _tape = []) {
       else { s.side = true; }
       break;
     case "closePanel":
+      s.rankCeremony = false;
       s.panel = null;
       s.menuOpen = false;
       s.placeMode = false;
@@ -233,7 +257,7 @@ function apply(state, input, _tape = []) {
       if (s.placeMode && s.placePending) {
         const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
         const f = list[s.sel];
-        if (f) f.built = true;
+        if (f) { f.built = true; if (f.key === "breadShop") s.bakeryBuilt = true; }
         s.placeMode = false; s.placePending = false; s.sel = -1;
       } else if (s.placeMode) {
         s.placePending = true;   // first in-map click raises `어디에 지었습니까`
@@ -271,13 +295,20 @@ function apply(state, input, _tape = []) {
       // recorded (b4/side-gift): the 선물하기 submenu hands over to the roster, prompt line up
       if (s.subMenu === "gift") { s.subMenu = null; s.panel = "roster"; s.dlg = 1; s.side = false; }
       break;
-    case "checkRank":
-      // port-derived (unrecorded roll): the rank advances once every listed condition holds
-      if (s.popularity >= 300 && s.monthlyIncome >= 5000 && s.eventsHeld >= 2 && s.bakeryBuilt) {
-        s.rank += 1;
-        s.eventsHeld = 0;
-        s.rankNoticeAt = performance.now();   // R11: one notice per roll, same clock as the draw
+    case "checkRank": // legacy tape action
+    case "rankUp":
+      if (!s.rankCeremony && rankStatus(s).rankUpAvailable) {
+        s.rank++;
+        restoreRankUnlocks(s);
+        if (s.rank === 2) {
+          s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };
+          s.rankCeremony = true;
+        }
+        s.rankNoticeAt = performance.now();
       }
+      break;
+    case "closeCeremony":
+      s.rankCeremony = false;
       break;
     case "closeNews":
       s.newsMsg = false;   // R17
@@ -466,7 +497,7 @@ function apply(state, input, _tape = []) {
         if (s.placePending) {
           const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
           const f = list[s.sel];
-          if (f) f.built = true;
+          if (f) { f.built = true; if (f.key === "breadShop") s.bakeryBuilt = true; }
           s.placeMode = false; s.placePending = false; s.sel = -1;
         } else s.placePending = true;
         break;
@@ -522,6 +553,8 @@ function apply(state, input, _tape = []) {
       s.y = o.y; s.m = o.m; s.w = o.w; s.money = o.money;
       s.popularity = o.popularity; s.villagePoints = o.villagePoints;
       s.eventsHeld = o.eventsHeld; s.rank = o.rank;
+      restoreRankUnlocks(s);
+      s.titleGrantedAt = null; // 0x32 carries no grant date
       if (o.villageName) s.villageName = o.villageName;
       break;
     }
@@ -554,11 +587,11 @@ function apply(state, input, _tape = []) {
   }
   return s;
 }
-return { CAPTURED_SHOP, initialState, snapshot, serializeSave, parseSave, apply };
+return { CAPTURED_SHOP, initialState, rankStatus, restoreRankUnlocks, snapshot, serializeSave, parseSave, apply };
 })();
 const __mod0 = (() => {
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
-const { CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } = __mod1;
+const { rankStatus, restoreRankUnlocks, CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } = __mod1;
 const cv = document.getElementById("cv");
 cv.tabIndex = 0;                                    // ㉡ focusable canvas
 cv.setAttribute("aria-label", "던전마을 웹 리빌드 캔버스");
@@ -582,7 +615,7 @@ let state = (() => {
   const raw = readKey("dv-save");
   const rec = readKey("dv-save-rec");
   const futureRaw = raw && !raw.__corrupt && typeof raw.v === "number" && raw.v > 2;
-  if (raw && !raw.__corrupt && !futureRaw) st = { ...raw, screen: "town",
+  if (raw && !raw.__corrupt && !futureRaw) st = { ...initialState(), ...raw, screen: "town",
     // Preserve remaining fixture quantities by row for pre-catalogue saves.
     shopStock: { ironSword: raw.shopStock?.ironSword ?? raw.shopStock?.bread ?? 4,
                  dagger: raw.shopStock?.dagger ?? raw.shopStock?.potion ?? 2 } };   // P0-1: primary copy wins
@@ -594,6 +627,7 @@ let state = (() => {
     else notice = notice || "both";
   }
   if (!st) { st = initialState(); notice = notice || (raw || rec ? "both" : null); }   // no auto-overwrite of the bad bytes
+  restoreRankUnlocks(st);
   st.recoverNotice = notice;
   // the AUTO card mirrors the latest auto-save = the boot-loaded town (original card semantics)
   if (!Array.isArray(st.slots) || st.slots.length === 0) st.slots = initialState().slots;
@@ -893,23 +927,45 @@ function drawRank(s) {
   ctx.fillText("마을 랭크업", 366, 126);
   ctx.fillStyle = "#3a2a1a"; ctx.font = "16px monospace";
   ctx.fillText("모험 마을", 366, 168);
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < s.rank ? "#4a90d9" : "#d8d0c0"; ctx.fillText("★", 500 + i * 26, 168); }
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i < s.rank - 1 ? "#d29712" : "#4a90d9";
+    ctx.fillText("★", 500 + i * 26, 168);
+  }
+  const { rows, rankUpAvailable } = rankStatus(s);
+  ctx.fillStyle = "#3a2a1a";
   ctx.fillText(`★${s.rank} 의 랭크업 조건`, 366, 200);
-  const rows = [
-    ["마을 인기", `${window.__rankPopOverride ?? s.popularity} / 300`],
-    ["월간 수입", `${s.monthlyIncome.toLocaleString()}G / 5,000G`],
-    ["이벤트 개최 횟수", `${s.eventsHeld} / 2`],
-    ["빵 가게(을)를 건설", s.bakeryBuilt ? "✓" : ""],
-  ];
-  rows.forEach((r, i) => {
+  rows.forEach(({ label, key, value, target, met }, i) => {
     const y = 236 + i * 56;
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
-    ctx.fillText(r[0], 380, y);
-    ctx.fillText(r[1], 620, y);
-    const met = (i === 0 && s.popularity >= 300) || (i === 1 && s.monthlyIncome >= 5000) || (i === 2 && s.eventsHeld >= 2) || (i === 3 && s.bakeryBuilt);
-    ctx.fillStyle = met ? "#2a8a3a" : "#b03030"; ctx.fillText(met ? "✓" : "×", 880, y);
+    ctx.fillText(label, 380, y);
+    if (key === "monthlyIncome") ctx.fillText(`${value.toLocaleString()}G / 5,000G`, 620, y);
+    else if (target !== true) {
+      const current = key === "popularity" ? window.__rankPopOverride ?? value : value;
+      ctx.fillText(`${current} / ${target}`, 620, y);
+    }
+    ctx.fillStyle = met ? "#2a8a3a" : "#b03030";
+    ctx.fillText(met ? "✓" : "×", 880, y);
   });
-  button(560, 540, 160, 40, "확인", () => { state = apply(state, { type: "closePanel" }); });
+  if (s.rank === 2) {
+    ctx.fillStyle = "#645849";
+    ctx.fillText("월간 —   개최 —", 380, 460);
+    ctx.fillText("배치변경   ·   그림 전시회", 380, 494);
+  }
+  button(400, 534, 120, 40, "닫기", () => { state = apply(state, { type: "closePanel" }); });
+  if (rows.length) button(560, 534, 200, 40, rankUpAvailable ? "랭크업하기!" : "신청하다", () => {
+    if (rankUpAvailable) state = apply(state, { type: "rankUp" });
+  });
+  if (s.rankCeremony) {
+    hits.length = 0;
+    px(344, 210, 592, 308, "#23394a");
+    ctx.fillStyle = "#ffdd83"; ctx.font = "22px monospace";
+    ctx.fillText("첫 칭호를 얻다", 390, 248);
+    ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
+    // R47 rr2–5: provisional summary only, not dialogue transcription.
+    ctx.fillText("촌장님 딸 · 축하와 수상식 안내 (임시 요약)", 390, 310);
+    ctx.fillText("★1로 랭크업했습니다!", 390, 366);
+    button(560, 442, 160, 42, "확인", () => { state = apply(state, { type: "closeCeremony" }); });
+  }
 }
 
 function drawTitle(s) {
@@ -1335,6 +1391,10 @@ window.addEventListener("wheel", (e) => {
 window.__zoomHook = () => zoom;
 window.addEventListener("keydown", (e) => {          // ㉝ keyboard pass
   document.body.classList.add("kb");                 // ㉡ keyboard-modality marker
+  if (state.rankCeremony) {
+    if (["Escape", "Enter", " "].includes(e.key)) state = apply(state, { type: "closeCeremony" });
+    return;
+  }
   const modal = state.eventPhase !== "idle" || state.eventMenuOpen || state.overWarn || state.setupOpen || nameEditOpen;
   if (e.key === " " || e.key === "Enter") { if (!modal) state = apply(state, { type: "clickDialog" }); }
   else if (e.key === "Escape") { if (optsOpen) { optsOpen = false; } else { state = apply(state, { type: "closePanel" }); } }
@@ -1419,7 +1479,7 @@ function draw() {
   if (state.rankNoticeAt && performance.now() - state.rankNoticeAt < 2500) {
     px(430, 120, 420, 60, "#f4c542");
     ctx.fillStyle = "#3a2a1a"; ctx.font = "18px monospace";
-    ctx.fillText(`랭크 업 ★${state.rank}`, 470, 140);   // R11: single transient notice per roll
+    ctx.fillText(`랭크 업 ★${state.rank - 1}`, 470, 140);   // R11: single transient notice per roll
   }
   if (state.endingState === "near" || state.endingState === "ending") {
     ctx.fillStyle = "#8a6a40"; ctx.font = "13px monospace";
@@ -1433,7 +1493,6 @@ function draw() {
   else if (state.questScreen === "shop") drawShop(state);
   if (state.eventConfirm) drawEventConfirm(state);
   else if (state.eventMenuOpen) drawEventMenu(state);
-  if (state.panel === "rank") drawRank(state);
   if (state.placeMode) drawPlacement(state);
   if (state.panel === "roster") drawRoster(state);
   if (state.panel === "gift") drawGift(state);
@@ -1470,6 +1529,7 @@ function draw() {
   } else if (!state.placeMode) {
     button(1130, 660, 120, 40, "메뉴", () => {});
   }
+  if (state.panel === "rank") drawRank(state);
   if (nameEditOpen) {   // R13: the original names through a modal with 뒤로/결정 (e61/e66 captures); pushed LAST so the modal buttons win the hit stack
     button(950, 196, 90, 30, "결정", () => closeNameEdit());
     button(950, 232, 90, 30, "뒤로", () => { nameEditEl.value = nameEditBase; state = apply(state, { type: "setName", v: nameEditBase, kind: nameEditKind }); closeNameEdit(); });

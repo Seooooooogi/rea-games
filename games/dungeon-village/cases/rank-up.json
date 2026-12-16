@@ -134,7 +134,7 @@
       "expeditionPending": false,
       "rank": 2,
       "monthlyIncome": 5000,
-      "eventsHeld": 0,
+      "eventsHeld": 2,
       "bakeryBuilt": true,
       "screen": "town",
       "slotPage": 0,
@@ -149,5 +149,5 @@
       "eventPhase": "idle"
     }
   ],
-  "note": "port-derived roll: the conditions were met synthetically; the original's own rank-up was never captured"
+  "note": "port-derived roll: the conditions were met synthetically; R47 confirms cumulative events, not this synthetic input"
 }

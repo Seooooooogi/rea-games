@@ -33,7 +33,10 @@ export function initialState() {
       { auto: true, name: "모험 마을", date: "1년 5월 4주", money: 5760 },
       { auto: false, name: "모험 마을", date: "1년 4월 4주", money: 5580 },
     ],
-    rank: 1,                   // ★1 of the rank-up panel (q4)
+    rank: 1,                   // next goal, not earned stars (R47)
+    facilityCount: 7, housingCount: 0, questCount: 5, // visitorrank sample, not a simulated history
+    placementChangeAllowed: false, galleryAvailable: false,
+    titleGrantedAt: null, rankCeremony: false,
     monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
     eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
     bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
@@ -83,6 +86,26 @@ export function initialState() {
       { key: "breadShop", price: 600, built: false },      // 빵/뽕 가게 600 G (NEW badge)
     ],
   };
+}
+
+const rankGoals = {
+  1: [["마을 인기", "popularity", 300], ["월간 수입", "monthlyIncome", 5000],
+      ["이벤트 개최 횟수", "eventsHeld", 2], ["빵 가게(을)를 건설", "bakeryBuilt", true]],
+  2: [["마을 인기", "popularity", 800], ["시설", "facilityCount", 10],
+      ["주거", "housingCount", 4], ["퀘스트", "questCount", 12]],
+};
+
+export function rankStatus(s) {
+  const rows = (rankGoals[s.rank] ?? []).map(([label, key, target]) => {
+    const value = s[key];
+    return { label, key, value, target, met: target === true ? value === true : value >= target };
+  });
+  return { rows, rankUpAvailable: rows.length > 0 && rows.every(row => row.met) };
+}
+
+export function restoreRankUnlocks(s) {
+  s.placementChangeAllowed = s.galleryAvailable = s.rank >= 2;
+  s.rankCeremony = false;
 }
 
 export function snapshot(s) {
@@ -193,6 +216,7 @@ export function apply(state, input, _tape = []) {
       else { s.side = true; }
       break;
     case "closePanel":
+      s.rankCeremony = false;
       s.panel = null;
       s.menuOpen = false;
       s.placeMode = false;
@@ -209,7 +233,7 @@ export function apply(state, input, _tape = []) {
       if (s.placeMode && s.placePending) {
         const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
         const f = list[s.sel];
-        if (f) f.built = true;
+        if (f) { f.built = true; if (f.key === "breadShop") s.bakeryBuilt = true; }
         s.placeMode = false; s.placePending = false; s.sel = -1;
       } else if (s.placeMode) {
         s.placePending = true;   // first in-map click raises `어디에 지었습니까`
@@ -247,13 +271,20 @@ export function apply(state, input, _tape = []) {
       // recorded (b4/side-gift): the 선물하기 submenu hands over to the roster, prompt line up
       if (s.subMenu === "gift") { s.subMenu = null; s.panel = "roster"; s.dlg = 1; s.side = false; }
       break;
-    case "checkRank":
-      // port-derived (unrecorded roll): the rank advances once every listed condition holds
-      if (s.popularity >= 300 && s.monthlyIncome >= 5000 && s.eventsHeld >= 2 && s.bakeryBuilt) {
-        s.rank += 1;
-        s.eventsHeld = 0;
-        s.rankNoticeAt = performance.now();   // R11: one notice per roll, same clock as the draw
+    case "checkRank": // legacy tape action
+    case "rankUp":
+      if (!s.rankCeremony && rankStatus(s).rankUpAvailable) {
+        s.rank++;
+        restoreRankUnlocks(s);
+        if (s.rank === 2) {
+          s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };
+          s.rankCeremony = true;
+        }
+        s.rankNoticeAt = performance.now();
       }
+      break;
+    case "closeCeremony":
+      s.rankCeremony = false;
       break;
     case "closeNews":
       s.newsMsg = false;   // R17
@@ -442,7 +473,7 @@ export function apply(state, input, _tape = []) {
         if (s.placePending) {
           const list = s.tab === 1 ? s.facilitiesGen : s.tab === 2 ? s.facilitiesFood : s.facilities;
           const f = list[s.sel];
-          if (f) f.built = true;
+          if (f) { f.built = true; if (f.key === "breadShop") s.bakeryBuilt = true; }
           s.placeMode = false; s.placePending = false; s.sel = -1;
         } else s.placePending = true;
         break;
@@ -498,6 +529,8 @@ export function apply(state, input, _tape = []) {
       s.y = o.y; s.m = o.m; s.w = o.w; s.money = o.money;
       s.popularity = o.popularity; s.villagePoints = o.villagePoints;
       s.eventsHeld = o.eventsHeld; s.rank = o.rank;
+      restoreRankUnlocks(s);
+      s.titleGrantedAt = null; // 0x32 carries no grant date
       if (o.villageName) s.villageName = o.villageName;
       break;
     }
