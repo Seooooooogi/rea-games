@@ -199,8 +199,25 @@ Consequence: the translate layer is a **token internment table serialized as del
 
 Consequence: the "translate" layer of the save codec maps **palette/color tokens through dictionaries into Color32 values** (with a sub-128-length guard and prefix exclusions), so recorded save strings carrying token placeholders decode through this chain — the port's plain-string save fields stay port-derived until a tokenized payload is observed.
 
-## ReadVersion (Ghidra, 2026-12-16)
+## ReadVersion (Ghidra, 2026-12-16; corrected against dump.cs)
 
-`StreamUtil$$ReadVersion` (provider 0x108637b0 = 0x10000000 + rva 0x8637b0) decompiled: the save header is a VERSION-LIST scan, not a single tag. Flow: position getter through vtable 0xe4 with a remaining-bytes bound (`remaining + 4 <= avail`), `seek(stream, 3, arg)` through vtable 0xf4 (the ㉧ chain's slot 61, confirmed as the stream seek/position setter), `Read(stream, 3, 0)`, a byte-array scan comparing `buf[i+0x10]` entries, `Read(stream, 4, 0)` → `EncodeUtil$$ByteAryToInt(bytes, 1, 0)` bounded `-1 < v < 0x3e9` (1001 entries), a vtable 0x11c/0x120 pair, then `java_io_InputStream__PushVersion(stream, version, 0)` and a Steamworks platform test wrapping the stream into a callback struct. Full pseudocode: `codec-readversion.c`.
+`StreamUtil$$ReadVersion` (0x108637b0) checks `VersionCodeMark.Length + 4 <= Available()` (+0xe4), calls `Mark(3)` (+0xf4), and compares three input bytes against the static byte array. On a match it reads four bytes and accepts `ByteAryToInt(bytes, 1, 0)` only for `-1 < v < 0x3e9`. Mismatch or invalid code goes through `Reset()` (+0x11c) and defaults to zero. See `codec-readversion.c`. This is a marker check and one bounded integer, not evidence of a 1001-entry list.
 
-Consequences: the port's single `v` int with a `v > 2` refusal stays PORT-DERIVED (the original carries an index into a 1001-entry version list); vtable 0xf4/0xe4/0x11c semantics are now decompiler-confirmed; the remaining 90 StreamUtil read/write siblings are addressable by name for the next pass.
+## WriteVersion (Ghidra, 2026-12-16)
+
+`StreamUtil$$WriteVersion(OutputStream, int)` (0x10868c90 = PE ImageBase 0x10000000 + RVA 0x868c90) emits **a marker and one code**. It writes nonempty `VersionCodeMark` (static +0x10) through +0xfc, calls `WriteInt(stream, code, 0)` without a range check, then returns a `VersionObject` with null `stream_` (+8). At 0x10866a80, `WriteInt` calls `IntToByteAry(code, true)` and dispatches each byte through +0xf4. No pre-write seek. Pseudocode and REA evidence ID: `codec-writeversion.c`.
+
+The x86 `dump.cs` slots resolve the earlier slot-61 ambiguity: +0xe4/+0xf4/+0xfc/+0x11c correspond to slots 5/7/8/12 (8-byte method/metadata pairs). Slot 7 is `InputStream.Mark(int)` but `OutputStream.Write(int)`; output slot 8 is `Write(byte[])`. `InputStream$$PushVersion` (0x108482e0) pushes onto the stack at +0x18 and sets Version at +0x1c on **read** only. Neither `XGameSaveManager$$Write` overload establishes disk I/O: 0x1072df60 initializes metadata only; 0x101c9750 is a shared return stub despite its Steamworks label.
+
+## Manual slot capture (jetson4, 2026-12-16 01:44:20 UTC)
+
+Page 1 manual card → 이어하기 → dismiss dialogue/rank prompts → 세이브 → 게임 세이브 완료 (6,110 G). An earlier input during dialogue changed no files. Across the successful click only `0000` and `0001` changed SHA-256 and mtime; `0002`–`0004` stayed fixed. Both SCP copies matched the post-click hashes. First 16 bytes, grouped by the prototype's stride:
+
+```
+0000  2c d2 be 33 3f 96 78 da | 2c d2 be 36 01 00 10 01
+0001  2c d2 be 33 33 6f 72 f2 | 2c d2 be 36 01 00 10 01
+```
+
+`tools/saveparse.py::parse` partitions from zero as `[3 bytes][type][4 bytes]`, not a validated record directory. Meta `0000` (309 → 309 B, SHA-256 `a3646f13…`) has 38 complete slices ending at 0x130 exclusive, then `2c d2 be 33 01` through EOF (0x135 exclusive). Town `0001` (24,503 → 24,216 B, `24f16327…`) has 3,027 slices, last `[0x5e90,0x5e98)`, 89 distinct fourth bytes. `2c d2 be` starts 19/38 and 2,344/3,027 complete slices respectively, not all of them. Neither file contains `ba 56` or ASCII `RSTORE`. Re-encoding matches the town file but drops the meta tail; reversibility does not prove decryption, field meanings, or where Expand runs.
+
+Consequence: `logic.mjs::parseSave` returned `__bad` for both raw Buffers. Its input is a logical record array or `{v,recs}`, not the disk container. No captured constant contradicts that model; keep the port and its v2 gate unchanged.
