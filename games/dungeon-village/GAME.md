@@ -38,6 +38,8 @@ Then the trace snapshot is pushed.
 
 ## Quirks
 
+R35 — Village name (jetson4 :97, 2026-12-16). The earlier paste failure is not universal. With the Wine window focused, Ctrl+V from a verified xclip CLIPBOARD replaced selected `abc123` with `테스트마을` and also worked from empty. 결정 kept the Korean glyphs in setup and reopening the village field showed `테스트마을` (o35–38, o37a/38a, o39f/m). ASCII `abc123` and both Compose-apostrophe-e and dead-acute-e (`é`) survived 결정. Hangul alone changed nothing. Direct `xdotool type 테스트마을` left the selection unchanged or the cleared field empty (결정 rejected empty); after a field click with 150 ms delay it yielded `모험 마을??`, versus the earlier `모험 마을???`. These are input-path observations, not a font restriction. Keep browser composition via DOM input, Enter/Escape/blur and the port-only 24-byte UTF-8 cut. No native Korean IME composition, original length limit or disk reload proved here.
+
 - Clicking a priced row does **not** build it: the original only highlights (rec1 shows money 4,000 G and the row highlighted, no confirmation dialog). Build presumably needs a second gesture not yet recorded; kept as `confirmBuild` as a separate input.
 - Time does not pass while idle: rec2→rec4 (≈28 s real time) keeps `1년 4월 1주`. The clock is action-driven, not wall-clock.
 - Clicking the 대화창 **advances the message queue** (g0 "새로운 시설이 완성되어…" → g1 "인기가 높을수록…" on one click); it does not close early. Queue depth capped by content, recorded as `dlg`.
