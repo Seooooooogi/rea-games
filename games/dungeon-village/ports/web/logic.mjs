@@ -150,24 +150,26 @@ export function snapshot(s) {
 
 // One step = one recorded input. Returns the new state.
 // `tape` is the shared random stream (unused by these inputs; kept for ports).
-// record-store mirror of the original save framing (CODEC ㉒/㉖): 8-byte records
-// [2C D2 BE][type][4 payload bytes]; type table mirrors the observed store
+// Port-only v2 tags, not disk framing. CAPTURED: see CODEC body audit.
 export function serializeSave(s) {
   const rec = (type, b4) => ({ type, payload: b4 });
   const u16 = (v) => [v & 255, (v >> 8) & 255, 0, 0];
   const u32 = (v) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255];
   const nameB = Array.from(new TextEncoder().encode(s.villageName || ""));
   const recs = [
-    rec(0x33, [s.y, s.m, s.w, 0]),                 // date row (observed type)
+    rec(0x33, [s.y, s.m, s.w, 0]),                 // date row
     rec(0x36, u16(s.money)),                       // money row
     rec(0x22, u16(s.popularity)),                  // popularity row
     rec(0x30, [s.villagePoints & 255, s.eventsHeld & 255, 0, 0]),  // points/events row
     rec(0x32, u16(s.rank)),                        // rank row
-    rec(0x2B, nameB.slice(0, 4)),                  // name chunks (utf-8, 3 per record)
+    rec(0x2B, nameB.slice(0, 4)),                  // UTF-8 chunks (4 bytes each)
     rec(0x2B, nameB.slice(4, 8)),
     rec(0x2B, nameB.slice(8, 12)),
     rec(0x2B, nameB.slice(12, 16)),
   ];
+  // CAPTURED: R40/R45 town +0x444 BE length, +0x448 UTF-8 (up to 30 B seen)
+  // then 08 inside that length. Keep v2’s first four chunks; preserve overflow.
+  for (let i = 16; i < nameB.length; i += 4) recs.push(rec(0x2B, nameB.slice(i, i + 4)));
   return { v: 2, recs };   // P1-1: version stamp so future builds can refuse cleanly
 }
 
