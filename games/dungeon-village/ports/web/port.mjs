@@ -1,5 +1,5 @@
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
-import { rankStatus, restoreRankUnlocks, CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs";
+import { villageNameFits, rankStatus, restoreRankUnlocks, CAPTURED_SHOP, initialState, snapshot, apply, serializeSave, parseSave } from "./logic.mjs";
 
 const cv = document.getElementById("cv");
 cv.tabIndex = 0;                                    // ㉡ focusable canvas
@@ -556,6 +556,12 @@ function drawOptions(s) {
 }
 
 let nameEditEl = null, nameEditOpen = false, nameEditBase = "", nameEditKind = "village";   // P0 DOM name edit (web-native input), village|hero
+function drawNameButtons() {
+  if (!nameEditOpen) return;
+  hits.length = 0; // modal: slot cards must not intercept 결정
+  button(950, 196, 90, 30, "결정", () => closeNameEdit());
+  button(950, 232, 90, 30, "뒤로", () => closeNameEdit(false));
+}
 function nameEditRect() {
   const r = cv.getBoundingClientRect();
   const sx = r.width / 1280, sy = r.height / 720;
@@ -570,19 +576,35 @@ function openNameEdit(kind) {
     nameEditEl.id = "nameEdit";
     nameEditEl.style.cssText = "position:fixed;z-index:5;border:2px solid #8a6a40;background:#fff;font:15px monospace;padding:2px 6px;box-sizing:border-box;";
     document.body.appendChild(nameEditEl);
-    nameEditEl.addEventListener("input", () => { state = apply(state, { type: "setName", v: nameEditEl.value, kind: nameEditKind }); });
-    nameEditEl.addEventListener("keydown", (e) => { if (e.key === "Enter") closeNameEdit(); if (e.key === "Escape") { nameEditEl.value = nameEditBase; state = apply(state, { type: "setName", v: nameEditBase, kind: nameEditKind }); closeNameEdit(); } });
-    nameEditEl.addEventListener("blur", () => closeNameEdit());   // commits ride the input events; blur only closes, so 결정 keeps its commit
+    nameEditEl.addEventListener("input", () => nameEditEl.setCustomValidity(""));
+    nameEditEl.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if (e.key === "Enter") closeNameEdit();
+      if (e.key === "Escape") closeNameEdit(false);
+    });
+    nameEditEl.addEventListener("blur", () => { if (nameEditOpen) closeNameEdit(); });
   }
   const rc = nameEditRect();
   Object.assign(nameEditEl.style, { left: rc.left + "px", top: rc.top + "px", width: rc.width + "px", height: rc.height + "px" });
-  nameEditEl.value = state.villageName || "";
+  nameEditEl.setCustomValidity("");
+  nameEditEl.style.display = "block";
+  nameEditEl.value = nameEditBase || "";
   nameEditOpen = true;
   nameEditEl.focus();
 }
-function closeNameEdit() {
+function closeNameEdit(commit = true) {
+  if (!nameEditOpen) return;
+  const v = nameEditEl.value;
+  if (commit && nameEditKind === "village" && !villageNameFits(v)) {
+    nameEditEl.setCustomValidity("내용을 짧게 해 주십시오.");
+    nameEditEl.reportValidity();
+    nameEditEl.select();
+    return;
+  }
+  if (commit) state = apply(state, { type: "setName", v, kind: nameEditKind });
   nameEditOpen = false;
-  if (nameEditEl) nameEditEl.blur();
+  nameEditEl.style.display = "none";
+  nameEditEl.blur();
 }
 window.__nameEdit = (kind) => { openNameEdit(kind); return nameEditEl.value; };
 window.__nameClose = () => closeNameEdit();
@@ -852,15 +874,12 @@ function draw() {
     // villager / exclamation marker (v0): opens the rank-up panel
     hits.push({ x: 570, y: 250, w: 80, h: 80, action: () => { playSe("marker"); state = apply(state, { type: "clickMarker" }); } });
   }
-  if (nameEditOpen) {   // R13: modal name buttons also on the early-returning screens (title/slots)
-    button(950, 196, 90, 30, "결정", () => closeNameEdit());
-    button(950, 232, 90, 30, "뒤로", () => { nameEditEl.value = nameEditBase; state = apply(state, { type: "setName", v: nameEditBase, kind: nameEditKind }); closeNameEdit(); });
-  }
-  if (state.screen === "title") { window.__dbg.title++; drawTitle(state); return; }
+  if (state.screen === "title") { window.__dbg.title++; drawTitle(state); drawNameButtons(); return; }
   if (state.screen === "slots") {
     window.__dbg.slots++;
     if (state.setupOpen) drawNewGame(state);
     else { drawSlots(state); if (state.overWarn) drawOverWarn(state); }
+    drawNameButtons();
     return;
   }
   window.__dbg.other++;
@@ -939,10 +958,7 @@ function draw() {
     button(1130, 660, 120, 40, "메뉴", () => {});
   }
   if (state.panel === "rank") drawRank(state);
-  if (nameEditOpen) {   // R13: the original names through a modal with 뒤로/결정 (e61/e66 captures); pushed LAST so the modal buttons win the hit stack
-    button(950, 196, 90, 30, "결정", () => closeNameEdit());
-    button(950, 232, 90, 30, "뒤로", () => { nameEditEl.value = nameEditBase; state = apply(state, { type: "setName", v: nameEditBase, kind: nameEditKind }); closeNameEdit(); });
-  }
+  drawNameButtons();
   } catch (e) { window.__dbg.drawerr = String(e && e.message || e); }
 }
 
@@ -958,6 +974,7 @@ window.__ap = () => activePointers;
 cv.addEventListener("pointerdown", (ev) => {
   activePointers++;
   if (ev.isPrimary === false || activePointers > 1) return;   // pinch/second finger: no click
+  if (nameEditOpen) ev.preventDefault(); // keep focus through a rejected 결정
   playSe("click"); setBgm(state.screen);
   const r = cv.getBoundingClientRect();
   const x = (ev.clientX - r.left) * (1280 / r.width);

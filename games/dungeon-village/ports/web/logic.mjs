@@ -1,5 +1,14 @@
 // Pure logic core for the dungeon-village web port. No DOM, no clock, injected rng.
 // Written from GAME.md (recorded behaviour), not from the original's source.
+// CAPTURED R49: 14 Hangul syllables commit; 15 or 14 + A refuse. Not a global byte cap.
+export const CAPTURED_VILLAGE_HANGUL = 14;
+export function villageNameFits(v) {
+  const n = (v.match(/[가-힣]/gu) || []).length;
+  if (n >= CAPTURED_VILLAGE_HANGUL) return v.length === CAPTURED_VILLAGE_HANGUL;
+  // Other scripts and mixed names: port-derived fallback, not measured parity.
+  return n === v.length || new TextEncoder().encode(v).length <= 24;
+}
+
 // CAPTURED: jetson4 dv3012 / dv3015, 무기점 상품 1/2. No quantity column.
 export const CAPTURED_SHOP = [
   { key: "ironSword", name: "철검", price: 680 },
@@ -362,14 +371,12 @@ export function apply(state, input, _tape = []) {
       if (s.overWarn) { s.overWarn = false; }
       break;
     case "setName":
-      // port-side (P0): DOM name edit commits into state; save/load already round-trip villageName
-      // port name contract (G2): 24 UTF-8 bytes, byte-cut — at 3 bytes per Hangul glyph
-      // that is 8 whole glyphs; the exact original glyph count stays unconfirmed
       if (typeof input.v === "string") {
-        const cut = new TextEncoder().encode(input.v).slice(0, 24);   // byte-cut, not code-unit cut
-        const name = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
-        if (input.kind === "hero") s.heroName = name;   // R14: the hero row edits heroName (w1 capture)
-        else s.villageName = name;
+        if (input.kind === "hero") {
+          // Hero was not measured: retain the port's byte cut.
+          const cut = new TextEncoder().encode(input.v).slice(0, 24);
+          s.heroName = new TextDecoder().decode(cut).replace(/\uFFFD+$/, "");
+        } else if (villageNameFits(input.v)) s.villageName = input.v;
       }
       break;
     case "saveSlot":

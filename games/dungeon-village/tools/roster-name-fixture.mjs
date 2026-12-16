@@ -1,17 +1,19 @@
-// G2 roster/name boundary fixtures (port-side; name contract = 24 UTF-8 bytes, byte-cut)
-import { initialState, apply } from "../ports/web/logic.mjs";
+// G2 roster/name boundary fixtures (R49 village; hero remains port-derived)
+import { initialState, apply, serializeSave, parseSave } from "../ports/web/logic.mjs";
 
 const out = [];
-// name limits: empty, whitespace, byte-cut at 24, Hangul paste cut at whole glyphs
+// Village: empty, whitespace, exact Hangul limit, rejection without prefix commit.
 let s = initialState();
 s = apply(s, { type: "setName", v: "" });
 out.push(["empty", s.villageName === "" ? "OK" : `FAIL ${JSON.stringify(s.villageName)}`]);
 s = apply(s, { type: "setName", v: "   " });
 out.push(["whitespace", s.villageName === "   " ? "OK" : `FAIL ${JSON.stringify(s.villageName)}`]);
-s = apply(s, { type: "setName", v: "테스트마을테스트마을테스트마을" });   // 15 glyphs / 45 bytes
-const bytes = new TextEncoder().encode(s.villageName).length;
-const glyphs = Array.from(s.villageName).length;
-out.push(["bytelimit", bytes === 24 && glyphs === 8 ? "OK" : `FAIL bytes=${bytes} glyphs=${glyphs}`]);
+const limit = "가나다라마바사아자차카타파하";
+s = apply(s, { type: "setName", v: limit });
+const saved = parseSave(serializeSave(s)).villageName;
+const rejected = [limit + "거", limit + "A", "나".repeat(40)].every(v =>
+  apply(s, { type: "setName", v }).villageName === limit);
+out.push(["village-limit", saved === limit && rejected ? "OK" : `FAIL saved=${saved} rejected=${rejected}`]);
 s = apply(s, { type: "setName", v: "ab" });
 out.push(["short", s.villageName === "ab" ? "OK" : `FAIL ${JSON.stringify(s.villageName)}`]);
 // roster: paging wraps, picks stay in range, out-of-range picks are no-ops
