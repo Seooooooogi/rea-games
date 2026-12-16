@@ -1,0 +1,252 @@
+# Dungeon Village — RE notes (2026-12-14)
+
+## Target
+- Kairosoft Dungeon Village (Steam build, 2021-3-30 dll dates), Unity **2021.3.11f1**, IL2CPP **x86 32-bit**.
+- app.info: `Kairosoft` / 冒険ダンジョン村 (Japanese title) · boot.config: wait-for-native-debugger=0, hdr-display-enabled=0, gc-max-time-slice=3
+- Original runs on jetson4 (`ssh jetson4`): `~/kairosoft63/DungeonVillage/` (same build), served today by `dv-web.service` (Hangover wine + FEX + DXVK, Xvfb :97, noVNC :6081).
+- Host copies: `~/rea-target/dungeon-village/` (GameAssembly.dll 19MB sha256 9cf4bb10d55afe6898bf9b82d9016d328cce623a7e4743623eb3df720b55ab1a, KairoGames.exe, KairoGames_Data/, saves/).
+
+## il2cpp dump (Il2CppDumper v6.7.46 net6, dotnet-sdk-8 @ host)
+- `~/rea-target/dump/`: dump.cs (10MB, **4580 classes / 239 namespaces / 41762 methods, every method has // RVA + VA**), il2cpp.h (15MB), script.json (29MB, Ghidra name/type map), stringliteral.json (11005 strings, incl. Korean demo/Lite UI text), DummyDll/.
+- Tool: `~/rea-target/il2cppdumper/` (config.json, ghidra.py scripts).
+
+## Game-logic namespaces (dump.cs)
+- `game`: Camera, Character2, DelayEvent, GameUtil, ItemObj, MAA, MAAGroup, Map, Mapchip, MissibleObj, Quest, RouteSearch
+- `data`: AccessoryData, ArmourData, AsEventData, BaseData, CharacterData, EventData, ItemData, JobData, MagicPotRecipe, MapchipData, MonsterData, PopularBonus
+- `form`: BootForm, FormManager, GameForm, MyFormBase, PrintForm, RankForm, SpForm, SubForm, TitleForm
+- `cfg`, `kairo.common.cfg`; `system.form` (billing/login/lang); java.lang/java.io/java.util shims (JRandom! → seeded RNG candidate) → ported-from-Java codebase.
+- `kairo.unity.*`: framework (ui 98, util 77 incl. **Compressor, CRC64, Base64, ClockTime**, form 60, io 12 incl. **RecordStore, ScratchPad, Storage, PlayerPrefs, AssetReader**, type, graphics, secure, surface/touch).
+- Sample constants: ItemData(price_, stockMax_, recoverValue_, PRESENTTYPE_* 0..9, FLAG_INIT/QUEST); MonsterData(hp_, charge_, deffence_, exp_, townPoint_, dungeonHp_, dropMoney_, SIZE_S/M/L/LL, MONSTER_CHARGE_LENGTH/INTARGET/SPACE/DAMAGE, MONSTER_IMGW/IMGH); Quest(STATE_NORMAL, LOOT_MONEY/ITEM/WEAPON/ARMOUR/ACCESSORY, Serialize/Deserialize/Update, static camera_pos, QUEST_UID).
+
+## Assets (host ~/rea-target/dungeon-village/assets/)
+- textures: 69/73 Texture2D → PNG (4 pending: pathid 14/39/55/64, IsADirectoryError quirk).
+- audio: **26/26 WAV** via UnityPy `m.samples` (source compressed in `resources.resource`, m_Resource StreamedResource; e.g. se_09: comp=1, 44.1kHz stereo 0.27s → 48KB wav).
+- fonts: 4 → .font. sprites: 69 → meta/sprites.json (rects; names like "128").
+- text/: `language_pack_template_en.txt` (102KB) + `_ja` (130KB) = **full UI/item name tables** ("id,category,code,name" — accessory/armour/weapon rows); `filelist.txt`, `snd.txt` (sound/*.ogg list), `language_pack_format.txt`, `BillingMode.txt`.
+- 18 `.bin` TextAssets = **Kairo custom compression** (not zlib; recurring `\xfd\xaaK` header across common/system/lineup/title/xls/human/monster/weapon/map): sizes common 1.02MB, system 704KB, lineup 510KB, title 312KB, xls 251KB, human 122KB, monster 80KB, weapon 41KB, map 2.4KB, load 15KB. Decode candidate: `kairo.unity.util.Compressor` (RE in Ghidra).
+- ggm.assets: only MonoScript/PreloadData/Material/Shader — no data tables there.
+
+## Saves
+- Initial archive only (not live stores): `saves/<steamid>/0000..0003` — RecordStore-style: records `ba 56` + len + payload (0000=280B, rest 0B for both steamids). Classes: kairo.unity.io.RecordStore/ScratchPad/Storage; Quest.Serialize/Deserialize mirror the format.
+
+## REA status (host)
+- MCP `rea` = npx rea-agents@6.4.0 mcp (172 tools); GameAssembly.dll **opened** (pe/x86).
+- Ghidra: REA(rea-agents 6.4.0) accepts **12.1.x only** (verified 12.1.4); 12.2 rejected -> installing ghidra_12.1.x (analyzeHeadless OK, Java 21 OK); config env fixed via `hermes config set mcp_servers.rea.env.GHIDRA_INSTALL_DIR`.
+- REA-Prompts: 26 skill packs installed → `~/.hermes/skills` (setup.sh hermes). Repos on both hosts: `~/work/{rea-games,rea,REA-Prompts}` (jetson4), `~/rea-games`, `~/REA-Prompts` (host).
+
+## rea-games plan
+- Repo @ host `~/rea-games` (node 22.23.4; jetson4 node=18 → CLI runs on host). Scaffold: `games/dungeon-village/` (GAME.md, game.json, record.mjs, ports/web, cases/).
+- Loop: record original (fake clock/seeded RNG) → GAME.md → port (pure logic, injected rng) → `rea-games verify` frame-by-frame.
+- State is private (compiled Unity) → record "from what it draws": scripted runs on jetson4 (xdotool inputs + `import` frame captures + tesseract/compare for screen logic), tape from RNG draws (find the generator — JRandom shim is the lead).
+- Licence: Kairosoft proprietary → clean-room behavior spec; art/name licensing to confirm with user before publishing; rebuild name avoids the trademark.
+
+## Next (2026-12-16, KST)
+1. 무기점 가격 확인(R30); 재고 수량·다른 상점은 미확인.
+   - R30 (jetson4 :97, 1280×720, dv300–dv3018): 음식 → 뒤로(1140,680) → 마을, (640,400)×3, (500,450)/(500,420)/(499,634)에서 패널 없음. (620,560)→(620,160) 20px씩 드래그해 시야 이동 → 파란 지붕(585,282) → 촌장님 딸 대화 2장 → 시설 정보 무기점 종류 2 → 상품을 본다(640,621) → 상품 1/2 철검 680G·단검 400G(dv3012/15). 단검 행 → 시설 정보 → 상품 재진입 → 우측 화살표(920,190) → 상품 2/2 공격·마법(dv3016), 철검 행 → 시설 정보 → 뒤로 → 마을. 두 행 모두 7,290G 유지, 재고 수량 표시 없음. 포트 구매·재고는 모의.
+2. 우측 집 아이콘 = 마을 포인트. 10→22의 적립 원인은 미확인.
+   - R31 (jetson4 :97, 1280×720, /home/rokey/rea-target/*.png): 진행 중 마을에서 던전 안내를 닫고 길 튜토리얼 종료 후 측정. 관리(137,310)는 상태창이 아니라 마을 랭크업/이벤트 개최(k15). 이벤트 개최(414,389) 안내(ka4)가 화면 오른쪽 위의 마을 포인트를 사용한다고 명시하고, 청소 활동 가격 20 옆과 HUD에 같은 아이콘(ka6, 개최 안 함). 정보 → 모험가 목록은 방문 3명(kb2), 첫 농민 Lv.2 HP 24와 우측 35가 동시 표시(k16). 건물 수·인구·HP가 아니며 입주모집은 부지 건설만 관찰, 실제 입주는 미시험. 기존 10→22를 건설이나 매주 고정 지급으로 해석하지 않음.
+
+     | 프레임 | 조작 | 1년 월/주 | G | ΔG | 포인트 | ΔP |
+     |---|---|---|---:|---:|---:|---:|
+     | k10 | 마을 기준 | 7/3 | 8940 | — | 35 | — |
+     | k11 | 길 1칸(kw 완료) | 7/3 | 8930 | -10 | 35 | 0 |
+     | k12 | 길 1칸 추가 | 7/3 | 8920 | -10 | 35 | 0 |
+     | k13 | 배치 종료 | 7/3 | 8920 | 0 | 35 | 0 |
+     | k14 | 입주모집 1개(ka2 완료) | 7/3 | 8820 | -100 | 35 | 0 |
+     | k15 | 관리 | 7/3 | 8820 | 0 | 35 | 0 |
+     | k16 | 모험가 정보 | 7/3 | 8820 | 0 | 35 | 0 |
+     | kb7 | 마을 복귀 후 | 7/3 | 8870 | +50 | 35 | 0 |
+     | kb8 | 무건설 주차 경과 | 7/4 | 9170 | +300 | 35 | 0 |
+3. 슬롯 컨텍스트 — 1/2의 선택된 수동 저장 카드 1회로 재현. 반복 클릭은 필요 없음.
+   - R32 (jetson4 :97, 1280×720, /home/rokey/rea-target/l*.png): 기존 마을 대화(l10) → 타이틀 재기동(정지 화면 1회 재시도) → 시작(660,570) → 2/2(l12) → ◀(390,188) → 1/2(l13). AUTO 7,250G 아래 수동 6,060G의 아이콘(450,470)을 사용해 팝업 항목과 겹치지 않게 했다. 초기 l15/l17은 뒤로 입력과 표시 지연이 섞여 재측정. u1→v0의 AUTO 직행은 과거 관측이며 이번에는 마을 진입 금지로 AUTO 미클릭. z20–22로 수동 카드 동작을 추론하지 않음.
+
+     | 시험 | 입력 차이 | 관측 결과 | 근거 |
+     |---|---|---|---|
+     | a | 수동 1회 | 이어하기/처음부터/삭제하기 | l13→l14, l16a→b |
+     | b | 타이틀 복귀·시작 후 수동 2회, --delay 125 (명령 256ms) | 같은 메뉴 유지 | l14c→d, l15r0→r1–3 |
+     | c | 수동 → 뒤로 → ▶ → 2/2 빈 슬롯 | 메뉴 → 닫힘 → 처음부터 설정, 시작 안 함 | l16a–d→l16 |
+     | d | 수동 → sleep 2 → 같은 위치 | 2회 후 4초·11초에는 메뉴 없음, 중간 상태 미측정 | l17r0–2 |
+     | f | 수동 click 1 click 1 (명령 207ms) | 같은 메뉴 유지 | l18, l18b |
+
+     두 카드가 다른 페이지라 c는 직접 연속 입력이 아니다. 시간은 입력 명령 기준이며 게임이 인식한 클릭 수·임계값은 미확인.
+4. 마을 복귀 확인 — 산길 위쪽 파란 경계에서 지도 안을 오른쪽 위로 반복 드래그. 별도 장소 전환이 아니라 연속 시야 이동으로 보인다.
+   - R33 (jetson4 :97, 1280×720, /home/rokey/rea-target/m20–m30o.png): 처음부터 설정에서 재기동 → 시작 → 2/2 AUTO → 마을. 대화·배치 없는 일반 지도에서 좌클릭을 누른 채 주축 20px씩 --sync, 단계 간 55ms, 시작·끝 200ms 유지 후 해제. ↙=(920,155)→(340,555), ↗=반대. w20과 비슷한 산등성이·파란 경계 및 j0 유형의 산길을 기준으로 비교했다. 파란 영역이 실제 바다인지, 튜토리얼이나 배치 중에도 같은지는 미확인. logic.mjs에는 지도 카메라·위치 상태가 없고 questScreen은 별도 UI라 포트 변경 없음.
+
+     | 프레임 | 입력 | 직전 대비 지형·시야 변화 |
+     |---|---|---|
+     | m20→21→21b | y400, x300→900, 이어 910→310 | 건물 오른쪽 이동·좌하단 파란 경계 노출 → 원래 구도 근처 |
+     | m22→23 | (640,400) 휠 4·5 각 10회 | 입주모집 주변 확대 → 축소, 마을 유지 |
+     | m24/24b/25/25b/26/26b/27/28 | ← → ↑ ↓ PgUp PgDn Space Enter 각각 | 지형 이동 없음. m24b부터 유지비 알림이 있어 키 무효로 일반화하지 않음 |
+     | m29 | (1270,400) 3초 | 지형 이동 없음 |
+     | m30/a/b | ↙ 3회 | 교차로 → 산등성이·파란 경계 → 파란 배경만 |
+     | m30c/d/e | ↗ 3회 | 산길·빨간 몬스터 → 울타리 입구 → 파란 지붕·해바라기 복귀 |
+     | m30f/g/h/i | ↙ 2회, ↗ 2회 | 퀘스트 대화 표시·닫힘 동안 지형 고정 → 반대쪽 경계로 이탈 |
+     | m30j/k/l/m | ↙ 4회 | 건물 → 울타리·동굴 → 산길 → 파란 경계 |
+     | m30n/o | ↗ 2회 | 동굴·전투 → 건물·울타리 복귀. 시작점에 따라 횟수 다름 |
+5. income drip — R34: 주차 전환 시 고정 지급설과 불일치. 개별 수입 발생 조건·시설 수 계수 미확정.
+   - R34 (2026-12-16, jetson4 :97, AUTO 2/2, 증거 ~/rea-target/dungeon-village/R34/): A 로드 후 → 대화 진행·장부 확인 → 길 1칸 → B. 각 구간 무입력, HUD 5 Hz 차이 검출, 시각은 첫 검출 기준(UTC, drip30/log·drip40/log). 전부 1년 12월, 마을 포인트 94. Δ는 직전 표본 대비.
+
+     | 초 | A n30–36 주 / G / Δ | B n40–46 주 / G / Δ |
+     |---:|---|---|
+     | 0 | 1 / 15830 / — | 1 / 16120 / — |
+     | 60 | 1 / 16130 / +300 | 2 / 16625 / +505 |
+     | 120 | 1 / 16130 / 0 | 3 / 17025 / +400 |
+     | 180 | 1 / 16130 / 0 | 3 / 18005 / +980 |
+     | 300 | 1 / 16130 / 0 | 4 / 18005 / 0 |
+     | 450 | 1 / 16130 / 0 | 4 / 18005 / 0 |
+     | 600 | 1 / 16130 / 0 | 4 / 18005 / 0 |
+
+     A 시작 00:55:15.014. drgo(00:55:02, 1주 15730)→시작 사이 +100(시점 불명, 표 밖). +9.410초 +300→16130(1주 유지). n31–36은 깡충이 대화창으로 파일 동일. drb4→5(01:09:13 완료 화면) 길 −10→16120, 1주 유지.
+
+     B 시작 01:09:49.505. 초:ΔG→잔액(명시한 전환 외 주차 유지): 5.623:+300→16420, 9.414:1→2주 Δ0, 12.818:+80→16500, 25.811:+125→16625, 78.023:2→3주 Δ0, 97.810:+400→17025, 141.814:+300→17325, 171.625:+80→17405, 173.812:+300→17705, 178.017:+300→18005, 191.418:3→4주 Δ0. n44–46은 연말 훈장 대화창으로 파일 동일.
+
+     정보→수입 정보 1/2(월간), 단위 G. 모험가·상점·기타 및 몬스터 지출 모두 0. drlate3는 B 종료 뒤 훈장수여식 진행 후 잔액 동일 시점.
+
+     | 근거 | 시설 수입 | 몬스터 수입 | 시설 지출 | 수익 |
+     |---|---:|---:|---:|---:|
+     | drledA 길 전 | 300 | 100 | 0 | 400 |
+     | drledB 길 직후 | 300 | 100 | 10 | 390 |
+     | drlate3 4주 | 1900 | 385 | 10 | 2275 |
+
+     이 구간 ΔG = Δ시설 수입 + Δ몬스터 수입 − Δ시설 지출. B +1885 = 1600(4×300+400) + 285(2×80+125). 합계와 맞는 분류이지 개별 발생 원인을 직접 본 것은 아님. 관리→마을 랭크업(drrank/B) 월간 수입은 양쪽 3150/5000으로 장부와 다름. m10의 1700−1300=400도 순액만 같음. f20–23 +80과 호환되나 분당 정액·길 효과는 대화 정지와 진행도 차이로 분리 불가. f3→g2 +1400은 구간 합계로만 취급, logic.mjs elapsed의 s.income ?? 1400은 미검증 기본값으로 유지.
+6. 한글 표시·결정 확인. 실제 한글 IME 조합과 디스크 저장 후 로드는 미확인.
+   - R35 (jetson4 :97, XKB us, 1280×720, /tmp/o*.png → /home/rokey/rea-target/): 시작 → 2/2 빈 슬롯 → 처음부터 → 마을 이름(760,437), Wine 창 windowfocus, 각 행 결정(752,475). 비우기는 필드 끝 클릭 후 BackSpace×12. 이전 `모험 마을???`와 달리 이번 지연 입력은 물음표 두 개. 붙여넣기는 한글 자체를 표시하므로 글꼴 누락이나 문자 제한으로 단정하지 않음. 게임 시작·슬롯 저장 없이 설정창 재진입까지만 검증. 포트 DOM input/Enter/Escape/blur 및 24 UTF-8 바이트 컷 유지(원본 상한 추정 안 함).
+
+     | 입력 | 입력창 | 결정 후 설정/메시지 | 캡처 |
+     |---|---|---|---|
+     | 선택 상태 `xdotool type 테스트마을` | 모험 마을 | 모험 마을 (변화 없음) | o30→31→32 |
+     | 끝 클릭 후 같은 입력 `--delay 150` | 모험 마을?? | 모험 마을?? | o31a→32a |
+     | `key Hangul` 단독 | 모험 마을?? | 모험 마을?? (변화 없음) | o33h→34h |
+     | 비우고 `Multi_key apostrophe e` | é | é | o33→34 |
+     | 비우고 `dead_acute e` | é | é | o33d→34d |
+     | 비우고 `type abc123` | abc123 | abc123 (재진입 동일) | o35→36→36r |
+     | abc123 선택 후 xclip CLIPBOARD 읽기 확인 → Ctrl+V | 테스트마을 | 테스트마을 | o37→38 |
+     | 비우고 같은 붙여넣기 | 테스트마을 | 테스트마을 | o37a→38a |
+     | 비우고 기본 속도 `type 테스트마을` | 빈칸 | 이름을(를) 입력하여 주십시오 (거절) | o31b→32b |
+     | 경고 확인 후 재붙여넣기, 모험가 이름에서 뒤로 → 마을 이름 재진입 | 테스트마을 (재진입) | 설정 테스트마을 | o38r→38k(모험가)→39f→39m |
+7. 코덱 잔여 siblings — WriteVersion/Compressor Expand运行时 캡처(해상 테이블 diff).
+
+## Next queue (post-R36, 2026-12-16)
+Next #1–#7 전소 — 상점 내부 `4c32fa6` / villagePoints `fb0245c` / 슬롯 트리거 `df4c89f` / 복귀 드래그 `f8203a0` / income 표 `f1cd0a5` / IME 경로 `2bf93a7` / WriteVersion+세이브 `84bd9e7` (전부 priv/fork push, 매 라운드 verify 33/33 + regression green). 다음 축 후보:
+1. 발전 town 동선 — 퀘스트 맵·상점 재고·이벤트 카운터 소스(주 Roll 반복 캡처 체인).
+   - R37 (2026-12-16, jetson4 :97, 1280×720, /home/rokey/rea-target/): 타이틀 재진입 없이 기존 세이브 완료창부터 7회 전환. 1년 6월 1~4주 G/포인트 6110/26(r37start, 같은 주 p30 6510/26) → 6910/26(r37b) → 7260/26 → 7610/6, 7월 1~4주 6320/22 → 6370/22 → 7150/22 → 7520/22(p31~36은 6월 3주부터, r37hud 합본). 기존 시설군·NPC 이동, 신축 미확인. 관리(137,279)→랭크(415,278) 0/2 → 이벤트(415,360) 청소(515,296) 개최(515,563) 26→6, 인기 70→80 → 재진입 1/2(6월 3주, r37rank/ev2~6/rank2); k계열과 달라 증가 시점은 미확정. 6월 2주 모험은 선물만, 7월 2주 던전 안내 뒤 3주 모험(137,198)→퀘스트(411,198)→첫 줄(491,298)은 모집, 뒤로→전환(80,647)은 구덩이 탐험 지도(구덩이 약 640,358, 상자 2, 1400G, 공략 미실행; r37adv/adv2/quest/quest2/map/back). 7월 4주 확대 후 무기점(950,270)→안내 2장→상품(634,592)→▶(916,158)→정보(82,644)→▶(842,224): 7060G/31, 종류 2, 철검 680G·단검 400G, 상품·장비 정보 양쪽 모두 재고 수량 없음(r37facility/goods/stats/info/info2).
+2. 전투 공식 — HP 바 전투 재진입(몬스터 클릭이 대화 큐로만 재무장한 상태의 우회).
+   - R38 (2026-12-16, jetson4 :97, /home/rokey/rea-target/): 수동 이어하기 6월 1주는 선물만(r38b). 재시작 후 AUTO→7월 4주 모험→퀘스트→첫 줄→뒤로→전환→공략한다(640,571)→모집(635,555) 7,520→6,120 G, 22pt 유지→3명→개시→개시한다(s40–60). 구덩이 클릭은 실행 중 안내→참가자. 전 논밭 HP 26(r38i1); 하단 적과 21% 교전·섬광→23% 적 사라지는 중(dv38series/132,168,172), 5,260 G 유지. 금 강산 HP 0(73~97% 표본, r38unit/hp/hp2), 다른 인물이라 차감 계산 불가. 8월 4주 승리 EXP 10→인기 +20→성과→필드 EXP +10, 인기 80→100, 닫기 전후 5,260 G·같은 주(r38win/bonus/loot/after/after2). 적 HP·타격량·턴 지시·패배 미확인, 단일 원정으로 일반 보상식 불명. GAME.md R38 표, 포트 무변경.
+3. 엔딩 조건 — 랭크 업 최대 별 도달 체인.
+   - R39 (2026-12-16, jetson4 :97, /home/rokey/rea-target/r39/): AUTO 카드 1년 8월 3주(slot2) → 로드 후 8월 4주(auto) 원정 결과·한 모험 방문(notice) 뒤 r0 기준 15회 전환(w01~15, 매주 관리→마을 랭크업). 전부 파란 별 5칸 동일, ★1은 목표, 획득 별 증가 없음. 주별 인기/포인트/이벤트 횟수: 8월 4주 100/34/1 → 9월 1주 100/34/1→110/14/2, 2~4주 각 110/14/2 → 10월 1~4주 각 110/26/2 → 11월 1~4주 각 110/39/2 → 12월 1주 110/57/2→120/37/3, 2~3주 각 120/37/3. 청소 2회(w01ev·w13ev): 결과 +10(check·winmsg), 직후 2/2 ○·3/2 ○인데 인기 표시는 아직 100·110(check2·winter2), 이후 지도 110·120(flipmap·wintermap). 9월 1주 이벤트만 ×→○, 해당 시야에 신축·신규 NPC·칭호 안내 미확인. 마지막 인기 120/300 ×, 월간 2,420→3,830/5,000G ×, 빵 가게 ×, 신청하다 버튼. 승급·최대 별 효과·엔딩 미관측. GAME.md의 near는 포트 표시 검증만, 로직 변경 없음.
+4. IME 실증 — 붙여넣기 경로의 디스크 저장 왕복(savefile 내 이름 바이트).
+   - R40 (2026-12-16, jetson4 :97, 격리 복사본 ~/work/dv-rebuild/r40disk/run, 증거 /home/rokey/rea-target/r40disk/): 2/2 빈 슬롯 → 마을 이름 전체 선택 → Ctrl+V 별빛두레마을 → 결정 → 게임 스타트 → 세이브 완료 → 클립보드 교체·프로세스 재실행 → 시작 → 수동 카드 한 번 → 이어하기 → 정보 → 마을 정보. 원본 세이브 SHA-256 불변. 18 B 한 건으로 24 B 상한 판정 불가, 포트 변경 없음.
+
+   | R40 검증 | 판정 | 근거 |
+   |---|---|---|
+   | 화면 왕복 | 예 | accepted → cards → village 모두 별빛두레마을. 1년 4월 1주 5,000 G, 기본 HUD에는 이름 없음. |
+   | 저장 직후 → 로드 후 | 0000 + 0002 | 마커 이후 0000 310→329 B(로드 후 해시 변경), 0002 0→22,578 B(로드 후 동일). 2/2 수동이라 R36의 0001과 다름. |
+   | 원시 UTF-8 | 아니오 | saved·loaded 양쪽 0000·0002 전체에서 `eb b3 84 eb b9 9b eb 91 90 eb a0 88 eb a7 88 ec 9d 84` 및 `ba 56` 각 0건. 둘 다 `2c d2 be 33` 시작. |
+   | XOR 후 UTF-8 | 예 | 파일 시작 기준 `raw[i] ^ mask[i % 8]`, mask = 최빈 정렬 블록 `2c d2 be 33 01 00 10 01`. 저장·로드 모두 0000@0xD2, 0002@0x448 각 1건(직전 `00 13`), 저장 전 0건. `python3 check.py before saved loaded`. saveparse.py의 타입별 추정과 별개로 이름만 확인, 전체 코덱·CRC 미검증. |
+5. income 조건 — R34 표의 발생 조건(주 Roll 외 Δ 출처).
+   - R41 (2026-12-16, jetson4 :97, ~/rea-target/dungeon-village/R41/): 격리 복사본에서 같은 1/2 수동 카드(1년 6월 1주 6110G)를 매번 다시 로드. ledA·ledB0 둘 다 6510G, 시설 700·몬스터 50·지출 0. 무입력 시점은 아래와 같고 변화 프레임은 50/·60/에 시작 후 ms로 저장. Δ는 직전 표본 대비, 날짜는 월/주. 두 시작 잔액·주 내 진행도 다름: 시설 효과의 인과 비교 불가.
+
+     | 초 | A 신축 없음 t50–53 | B 꽃 가게 1채 t60–63 |
+     |---:|---|---|
+     | 0 | 6/2 6990 | 6/2 6110 |
+     | 60 | 6/2 7790 (+800) | 6/2 6270 (+160) |
+     | 120 | 6/3 9340 (+1550) | 6/3 6970 (+700) |
+     | 300 | 7/2 9700 (+360) | 7/2 6480 (−490) |
+
+     주차만 바뀐 첫 관측 초 A 62.299/130.016/199.399/266.886, B 65.735/135.575/206.943/277.354 모두 Δ0. 양쪽 끝 던전 안내. A 6월 4주 10340→9000, 50/0187052 유지비 1340·수입 4580·경비 1340·합계 3240. B pick4→t59 6610→6110, ledB 시설 지출 500, 몬스터 150. t60 시공 중→t61 개점 후.
+   - R41 A 안내(t55→d2, d5→d6)와 관리→청소 활동 결과 닫기(t56→57) 각각 7월 2주 9700→9700. 39→19pt, 인기 70→80. ledAend→t58 월간 시설 300·몬스터 100·지출 0 그대로. 과거 대화와 동반된 +300을 닫기 보상으로 일반화 불가.
+   - R41 B t64부터 수입 정보로 정지→복귀→HUD 변화 직전/직후→메뉴→장부 재확인(p1–4, s1–3 각 baseline/before/after/menu/ledger). 자동 전투라 수동 종료 버튼이나 적별 단가는 확인 못함. 아래 변화 외 상점 등 나머지 행 불변.
+
+     | 구간 | 잔액 G | 장부 변화 |
+     |---|---|---|
+     | 7월 3주 p1, p2(t65→66) | 6530→6630→6680 | 몬스터 100→200→250 (+100,+50) |
+     | 7월 4주 p3 | 6680→5220 | 시설 경비 960 + 모험가 경비 500 |
+     | p4 | 5220→5620 | 시설 수입 600→1000 (+400). 결산 상자는 수입 850/경비 1460 그대로, 월간 수익 −610→−210 |
+     | 8월 2주 s1, s2, s3 | 6470→6770→6820→7120 | 시설 +300(menu에서 확인), 몬스터 +50, 여관 입장·휴식중과 시설 +300 동시. 시설 700→1000→1300, 몬스터 150→200. 상점 0, 독립 판매 미확인 |
+
+     혼합 판정. 장부 분류는 맞지만 단일 정액표가 아니므로 포트 수정 없음.
+6. 포트측 마감 — 릴리스 문서/서빙, RE_NOTES git 편입, 스킬 갱신.
+
+## Rebuild status (2026-12-16, KST) — rounds 14–29
+
+- Gates unchanged and re-proven each round: verify 33/33 (70 inputs / 103 recorded states), regression all stages green, fixtures 8종/56 checks, repo tests 607 pass / 0 fail. Remotes synced through `b6079a6` when the user is present; unattended turns commit locally and queue the push.
+- Port layers closed this block: hero-name modal (R14), 일반 tab table 여관/무기점/방어구점 1,000 + 꽃 가게 500 (R15), live ledger box 수입 1,700G/경비 1,300G/합계 400G (R16), month-roll newsletter `메시지/모두의 모험통신` (R17), combat-on-map re-classification (R18), placement rotate/⊘/회전 (R19), diamond tile (R20), placePending confirm sub-state (R21), association rep `칭호` dialogue queue (R22), rank panel zero-change confirmation (R23), plot/crop indicator + week-roll growth (R24/R25), Level Up world label on unit sprite (R27), food tab 찐빵 400/빵 600 (R28).
+- Codec axis now four anchors deep: ReadVersion (version-list scan, vtable 0xf4 seek = slot 61 confirmed), Read (full-read over vtable 0x114/0x118, loud EOFException), ReadTranslate (Color32 token substitution), WriteTranslate (token internment + delimited serialization) — pseudocode files in `games/dungeon-village/codec-*.c`.
+- Original-side open list after R29: shop interior prices, counter 10→22 semantics, slot context trigger, village-location return, income drip formula, Hangul IME glyphs, WriteVersion/Expand runtime capture.
+- Capture discipline kept: pinned 1280×720 frames, vision-read per capture chain, byte-identical frames recorded as frozen states rather than misses; every phrasing variant (지겠습니까/지었습니까/짓겠습니까) logged as its own sub-state.
+
+
+## Live state (2026-12-14 night)
+- Game LIVE on jetson4 Xvfb :97: window **"던전마을 스토리"** (Korean Steam title), id 0xc00001, 1280x720, `KairoGames.exe -screen-fullscreen 1`. dv-web.service active.
+- Current screen: in-game **facility purchase menu in KOREAN** (tabs 설비/일반/음식; rows 찐빵 가게 400G, 빵 가게 600G; HUD: date 1년 4일 1주, money 4,000 G, house lvl 10, 인기 gauge 50; buttons 정보/뒤로). Isometric pixel-art town behind.
+- UI language = Korean in this build → the 1.2MB compressed TextAsset **`language`** (filelist: language.bytes) is the working hypothesis for the ko string table.
+- Capture pipeline PROVEN: `~/work/dv-rebuild/tools/capture.sh` (xdotool search + `import -window`) → PNG on jetson4; scp to host for vision.
+- `.bytes` format: 8-byte file header (`65 B6 .. 7A ..`) + records tagged `FD AA 4B`; map.bin = uniform 44-byte records (map chips). Entropy ~7.99 = packed bits.
+- `kairo.unity.util.Compressor` = **Huffman** (Node parent/left/right/weight/value, bitBuffer, weights_/nodeTbl_ statics). Methods: Compress RVA 0x839330, Expand RVA 0x83A200, _writeNodeToBitBuffer 0x83B170, _readNodeFromBitBuffer 0x83AB40, _getLowestNode 0x83A750, _setBitBuffer 0x83ACE0, _getBitBuffer 0x83A630. Decode route: Ghidra pseudocode of Compressor$$Expand (seeded names) → port to Python/JS.
+- Ghidra runs (host): CLI attempt2 = seeded import (`-preScript ReaGhidraApplySeeds.java`, /tmp/rea-ghidra-84jJVK, 43,262 function seeds + 25,475 folded) and MCP server'''s unseeded analysis (/tmp/rea-ghidra-X5J8k4) in parallel; both -Xmx2G, analyzeHeadless 12.1.4.
+- Seeds file: `~/rea-target/dump/seeds.tsv` (7.6MB, `0x<imagebase+rva>	function	Namespace.Type$$Method`, ImageBase 0x10000000 confirmed PE32).
+- MCP config now: GHIDRA_INSTALL_DIR=ghidra_12.1.4_PUBLIC, REA_GHIDRA_STARTUP_TIMEOUT_MS=2400000, REA_GHIDRA_SEED_FILE=seeds.tsv, per-server timeout 1800s.
+
+## Asset pipeline findings (2026-12-14 night)
+- resources.assets Texture2D (69 PNG) = **promo/title/icon composites** (castle key art, LITE/DEMO/for au/得 badges, app icons) + a few sky/grass frames + 2 character sprites. NOT gameplay atlases.
+- Gameplay art hypothesis: **`image.bin`** (232KB Kairo-compressed) via `kairo.unity.io.AssetReader` → `Compressor.Expand`. Other .bytes: language 1.31MB, common 1.02MB, system 704KB, lineup 510KB, event 330KB, xls 251KB, human 122KB, monster 80KB, weapon 41KB, map 2.4KB, load 15KB, title 312KB.
+- PreloadData (sharedassets0) = 2 PPtrs (fileID 1 pathID 10001; fileID 2 pathID 1397) — preload manifest, not art.
+- `RecordStore`: RSTORE_MAX=5, RINFO_SIZE=25, RSINFO_SIZE=8, CRC_SIZE=8, ADDR_EXIST_FLAG=-4, ADDR_NUM_RECORDS=-8, **encryptionKey_** → saves are encrypted + CRC'''d (magic `ba 56` records observed). `Storage`: MEDIA_MEMORY/DATAFOLDER/HEAP/RESOURCE/RECORDSTORE, ACCESS_*/SHARE_* flags. `ScratchPad`: OpenDataInputStream(spid,pos,length).
+- Decode route: Ghidra pseudocode `kairo.unity.util.Compressor$$Expand` (VA 0x1083A200, seeded name) → port Expand to Python/JS → decode image/common/system/language/etc. + save records.
+- Web skeleton live: `~/rea-games/games/dungeon-village/ports/web/index.html` (sprite viewer + original-reference tab + game canvas stub), 69 textures + manifest + sprites.json + original-live.png under ports/web/assets/.
+
+## 2026-12-14 codec + asset census (rea session)
+- Container: KairoGames_Data/resources.resource (1,368,384 B) magic "FSB5". JarInflater._load dir = [int][int][count N][names: (len+bytes)×N][offsets u32×N][sizes u32×N][flags bulk N][blob]; names not ascii in-file (encrypted/hashed); _search maps name→entry.
+- JarInflater.GetInputStream: NO inflate — raw copy data[off+4 : off+4+BE_u32@off+16]; optional Language.ConvertLanguagePack; ByteArrayInputStream out. LineupManager.LoadLineupList calls Compressor.Expand on that copy → Expand input = clean entry payload.
+- Encrypter (kairo.unity.util): Decode(src[,key]) = repeating-key XOR src[i] ^= key[i % key.len]; default key = byte[1]=[0]; key stack Push/Pop; SetEncryptionKey callers incl. 0x10258cdc (SetSecurity caller), Receipt (billing), 0x108c0a28/0x108c6233.
+- Compressor: Huffman. writeNode: leaf = [1]+8-bit LE value; internal = [0]+left then (right? [0]+right). readBit = LSB-first, mask on PRE-increment bitPoint (plain order). Expand: header = ToInt32(ConvertEndian(data,4,0)); bitPoint += 32; read tree; symbol loop descends 1 bit/level until bitPoint >= header+32.
+- UNRESOLVED: stored payloads parse as none of the above: bitcount header absent at every offset (LE/BE sweep); deflate/gzip absent (all wbits, starts 0..16); XOR keys from app.info / "Kairosoft\n" / steam appid / header u16s all fail; polarity matrix (bit order × leaf marker × value order × start) degenerate (single-leaf roots) on .bin and on jar payloads. Next leads: boot-time SetEncryptionKey source (trace 0x10258cdc), or runtime dump of decoded tables from the live process.
+- Asset census (resources.assets): Texture2D 73 (69 dumped PNG: purchase icons w/ yen price tags ~45, framed badges LIVE/for-AU ~15-20, character+mascot ~6-8, sky/grass bg tiles ~6-10; sizes 1024² promo w/ DEMO banner down to 16²), Sprite 69 (rect 0,0,128,128), AudioClip 26 (wav dumped), TextAsset 25 (the .bytes set), Shader 1049, Font 4. Town/map sprites NOT in Unity assets → likely inside image.bytes (codec-gated).
+- Verified this pass: app.info = "Kairosoft\n" + 24 B JP title (34 B); boot.config = wait-for-native-debugger=0 / hdr-display-enabled=0 / gc-max-time-slice=3; steam_appid.txt = 1859360; steam_settings/* = ini/json only.
+
+
+## Rebuild status (2026-12-15, KST)
+
+- Audit source: games/dungeon-village/RELEASE.md, tag dv-rebuild-1.0 on fork dv-rebuild. 33/33 regression fixtures (70 inputs / 103 snapshots); 0 complete original HUD comparisons certified. Historical observations are not full trace matches.
+- Original evidence: qa97/SHA256SUMS and labels.png. AUTO entered town directly. Occupied manual card: 이어하기 loaded 1년 6월 1주 / 6,060 G; 처음부터 prompted for overwrite (declined). Empty-slot setup and village-name input were separate historical observations.
+- Idle write observed independently of boot and load: 0000 + 0003 at 09:35:22.690266612 UTC. Trigger unknown; do not infer week-tick causality. Historical manual save rewrote 0000 + 0001.
+- Codec: record framing + per-type keys + re-encode identity (solved); payload cipher chain mapped to the per-byte vtable 0xf4 dispatch on a native stream object (Translate lambdas → 0x17c → 0x1d4 → 0xf4); offline key hunt closed (runtime-derived key); live vtable hunt negative n=3 (millisecond window).
+- Capture round A findings:
+- Capture round A (2026-12-15 14:32 UTC, jetson4 :97): save-slot page 1/2 = AUTO `모험 마을` 1년 8월 4주 7,250 G + manual `모험 마을` 1년 6월 1주 6,060 G + context 이어하기/처음부터/삭제하기 + ver 2.56 (qa97 y0/y1); town HUD `1년 4월 1주 / 5,000 G / 10 / 인기 50` + 세이브/메뉴 (t0); side menu five rows with NEW badge + 사이트/뒤로 (m0); 모험 row → `선물하기` flyout (e0). All four agree with the port layers.
+- Idle-write resolved: ~67 min idle produced no save write (0000 frozen at 13:24, boundary write 0003 at 09:35:22) — saves are boundary/explicit writes, not an idle timer. AUTO trigger question closes as "auto at save boundary".
+- Slot 61 axis corrected: rva = slot value − BASE (0x75FA0000). 0x7680ad10 → 0x86ad10 present in script.json = `LinkedList.Enumerator<UIRenderDevice.DeviceToFree>$$get_Current`; the other six values land on URP/engine enumerators (0x86ab38, 0x8534ec, 0x8533e4, 0x86dc68, 0x889270) — the captured vtable row is Unity engine objects, not the game StreamUtil family. Slot-61 body stays open under the corrected axis.
+- Save semantics observed (14:33:02 UTC): the in-town 세이브 button is an explicit write — header 0000 rewritten (312 B) and a new slot file 0004 (22,578 B) appeared at the click; the slot list page is reached from the title route only. The continue/load click path from the slot page landed on a new-game town twice, so the context-action order stays open with this evidence.
+- Original event reward confirmed: the 촌장님 딸 dialogue ("모험가는 마을의 상점에서 전투 준비를 하고 몬스터 퇴치에 나섭니다.", window title 대화장) closed with money 5,000 → 5,300 G and the week ticking 1년 4월 1주 → 1년 4월 2주 — the +300 reward and the week roll on dialogue close match the port model.
+- Hypothesis ledger after round 12 (confirmed / unconfirmed / rejected): load-menu order = partly confirmed (in-town 세이브 = explicit write at 14:33:02 with header 0000 + new slot 0004; slot list = title route; the original continue-context click still lands on a new-game town twice → open). Quest map = unconfirmed (developed town needed). Shop original prices/stock = unconfirmed (port prices are fixture-side, kept separate). Codec body = unconfirmed with the corrected axis: the captured vtable row resolves to URP/engine enumerators (0x86ad10 = LinkedList.Enumerator<UIRenderDevice.DeviceToFree>$$get_Current), so slot 61 leaves the codec evidence base — rejected as game-stream vtable. Hangul IME = port-side closed (composition start/update/end + input events commit per event, Enter/Escape/blur close, byte-cut 24 UTF-8, name round-trips through save and reload).
+- Round 12 play-through: three consecutive cycles of event (+10 popularity, points spent at launch, clamped ≥0) → shop buy (−100, stock decrements, no negative balance) → week roll all agree; save writes dv-save + dv-save-rec with saveFail false; title → slot card → 이어하기 → town returns the identical snapshot, and a reload reproduces it byte-for-byte (money/stock/date/popularity/name/screen all equal).
+- Setup form evidence (g0/f61/k0/n0 chain): the original new-game form carries THREE fields — 마을 이름, 모험가 이름 (`한 모험`), 성별 arrows (남/여 cycling observed across captures) — and the village name edits through a `마을 이름` modal with 뒤로/결정. Port gap closed: modal buttons + cancel baseline. drawNewGame already carried all three original fields — 마을 이름 (name-edit anchor), 모험가 이름 (`한 모험` default at 570,270) and the 성별 arrows (cycleGender both sides) — so the only setup gap was the modal, now closed; the hero-name edit route stays unconfirmed.
+- Codec anchors (script.json, corrected axis): the captured vtable row is a fixup block inside URP/engine enumerators (all seven values fall in enumerator method ranges), so slot 61 leaves the codec base; the stream family now has concrete anchors — kairo.unity.util.StreamUtil.VersionObject$$ctor 0xe7180c, FinalDeserialize delegate 0xe722c4, ReadTranslate/WriteTranslate lambdas 0xe7247c/0xe728f8 — 116 StreamUtil/XGameSave/AssetReader methods total. Next probe reads those RVAs' vtable carriers from a live save object, not the old row.
+- Read primitive decoded (07:05 UTC, Ghidra 0x108639e0): `Read(stream, buffer, count)` — count −1 sentinel returns 0; loop over vtable 0x114 `read(stream, buffer, 0, remaining, vtable 0x118 arg)` accumulating to full count; short read = five-part diagnostic (requested vs read-so-far via Int32__ToString) → `java_io_EOFException`. Strict full-read contract; Pseudocode codec-read.c.
+- Food tab resolved (07:02 UTC, j20–j22): placement exit + ten-click drain finally opens the construction panel — 설비 tab re-confirms 길 10/철거 0/입주모집 100/해바라기 200/`---`, and 음식 = 찐빵 가게 400 G + 빵(뽕) 가게 600 G (NEW) + `---`×3 at HUD 5,840 G / 22. Port carries both food rows; build pays 400 exactly.
+- Placement variant + Level Up label (06:59–07:01 UTC, h20–h23 / i10–i13): a third placement phrasing appears — `어디에 짓겠습니까` (h21/i11, diamond + ⊘ + 회전/뒤로, money 5,840 after another income tick) — alongside the earlier 지겠습니까/지었습니까 forms; the built blue-roofed structure lands on the map, and the floating **`Level Up`** label — re-anchored by i10 — floats over a UNIT sprite (the farmer at ~(890,125)), not over a facility; the shop interior still opens nowhere (placement mode swallows the building clicks).
+- WriteVersion (Ghidra 0x10868c90): VersionCodeMark via OutputStream.Write(byte[]) +0xfc then unchecked WriteInt (+0xf4 writes bytes); no seek/list. Correction to prior ReadVersion notes: input +0xf4 = Mark(3), not seek; only read bounds 0..1000 and PushVersion updates the input stack. XGameSave Write overloads metadata-only/no-op. See codec-writeversion.c.
+- Manual save (01:44:20 UTC, jetson4): one completion, 0000 309 B (38×8 + 5), 0001 24,503 → 24,216 B (3,027×8), 0002–4 stable. Both start 2c d2 be 33, no ba 56; prototype slices, not decrypted records. Host copies ~/rea-target/dv7/{0000,0001}; see CODEC.md.
+- WriteTranslate decoded (00:45 UTC, Ghidra 0x10868430): write-side mirror — same guard/regex/replace chain; known token returns early, unknown token is interned (Log__Info miss + set_Item into both dictionary halves), then the dictionary is serialized through a StringBuilder (separator + per-entry Concat) to the writer after a Steamworks platform probe. Translate layer = delimited token-pair internment table, not a cipher. Pseudocode in codec-writetranslate.c.
+- ReadTranslate decoded (00:40 UTC, Ghidra 0x10862f70): color-token substitution — length<0x80 guard, Regex IsMatch + 3 StartsWith exclusions, 4 chained String.Replace token pairs, Dictionary<char,object> ContainsKey, then Dictionary<object,Color32> get_Item + 2 reverse replaces; UI-thread/Steamworks plumbing wraps it. The translate layer maps palette tokens to Color32, not bytes — pseudocode in codec-readtranslate.c.
+- Plot growth + income drip + food tab flaky (00:37–00:38 UTC, f20–f23 / g20–g22): the plot digit reads 5 over the crop tile where earlier captures read 4 — the indicator GROWS across the session (week roll correlation), and money dripped +80 G (5,660→5,740) with no player action = passive income tick. The rank modal's monthly-income row reads 1700G current in f23 (vs 1,000G in f20/f21) = live ledger value in the condition row, matching the port's state-driven drawRank. The 음식 tab resisted three click sequences (rank modal intercept, then side-menu highlight without the panel) — construction-panel entry is flaky under Wine click timing; food tab stays open.
+- Slot context trigger + plot indicator (00:35 UTC, z20–z22): right-click on a slot card is a no-op (z20 stays on the title scroll), and the double left click on the filled card loads straight into town again (`1년 6월 1주 / 5,260 G`, resume-boot semantics re-confirmed) — so the 이어하기/처음부터/삭제하기 context menu trigger remains open with its single historical observation (y0). The loaded town carries a new map element: a yellow digit (`4`) plus a blue progress bar floating above the farmer sprite = a plot/crop indicator layer, unmodelled in the port.
+- Rank panel capture-confirmed (00:33 UTC, y20–y22): the `마을 랭크업` modal shows `모험 마을` + a five-star row, `★1 의 랭크업 조건`, and the four conditions with CURRENT/target pairs and red × — 마을 인기 50/300, 월간 수입 1,000G/5,000G, 이벤트 개최 횟수 0/2, `빵 가게(을)를 건설` — plus 확인. The port's drawRank already renders exactly this set (stars by s.rank, current values from state, ✓/× markers), so the rank panel closes with no port change; the 1,000G monthly figure also explains the earlier ledger readings (수입 1,700G weekly vs 월간 1,000G current).
+- Association NPC + title line (00:31 UTC, x20–x23): wheel clicks released the frozen placement frame into a new dialogue queue — speaker `마을협회 대신` (Village Association representative): `안녕하세요. 저는 모험가에게 전국의 마을을 소개하는 마을협회의 대신입니다.` then `모험 마을에는 아직 칭호가 없군요...` — so a title (칭호) mechanic exists and the association rep is its NPC; the (250,430) mound click advances this dialogue rather than opening a quest map.
+- Placement sub-states (00:29 UTC, w20–w23): `어디에 지겠습니까` + red ⊘ on coastal hills (w20) and `어디에 지었습니까` frozen (t11/u10–u12) are two placement sub-states (placement question vs confirm question), not tile-validity phrasings; drag (300→900) moved the map to a coastal view but did not return to the village location.
+- Placement confirm (00:28 UTC, u10–u12): clicks on a grass tile at (500,420) left the frame byte-identical across three captures — the placement confirm did not register a built structure inside the capture window, so confirm semantics (click-to-place vs confirm button) stay open with the invalid-tile rejections (t11/t12) recorded.
+- Placement diamond (00:27 UTC, t10–t12): blue diamond tile outline in placement mode; prompt `어디에 지겠습니까` on valid tiles vs `어디에 지었습니까` + red ⊘ on invalid (hills/water); right-hand counter 10→22 and date rolled to 1년 6월 1주 / 5,660 G in the same step — the counter jump (residents?) semantics unexplained.
+- Placement UI (00:24–00:26 UTC, q10–s13): `일반` row click = orange selection highlight; double row click = placement mode with carried building under cursor + red ⊘ invalid marker + `회전` button + prompt `어디에 지었습니까`; `뒤로` exits unbuilt. Single row click at (640,430)/(640,420) selects; the earlier (640,430) "no purchase" was a selection-only step, not a miss.
+- Combat-on-map (00:23 UTC, o10–p12): monster engagement shows per-sprite HP bars on the field (no battle scene) and pays +50 G (5,580→5,630); edge drag (900→300) and arrow keys moved nothing — location switching beyond the single observed second-location visit stays open; armour-shop row click at (640,430) registered no purchase.
+- Month-roll newsletter (00:21 UTC, n10/n11): week rolls crossed into 5월 with funds 5,580 G and an HP bar over the player sprite; the month boundary raised the `메시지` modal `모두의 모험통신 / 이 발행되었습니다` + 확인. Monster click after the queue drained moved no battle — combat entry still unobserved.
+- Ledger + XP evidence (00:19–00:20 UTC, j0–j3 / m10–m13): the second map location is reached by the scroll step (`화면을 ⚘// ⚗ 로 스크롤하여 다음 장소를 선택합니다.` then a mountain-path field with a red monster blob beside the player sprite). On that map the ledger panel reads 수입 1,700G / 경비 1,300G / 합계 400G (weekly live figures, `합계` spelling — the port's static b11 box `수입 1,580/경비 2,320/총계 740` is replaced by the m10 figures), and a `+0` experience popup floats over the sprite next to the dialogue `몬스터를 쓰러뜨리면 모험가는 경험치를 얻고, 마을에는 돈이 들어옵니다.` (촌장님 딸). Clicking the monster re-arms the dialogue queue instead of opening a battle, so the battle entry (HP-bar combat screen) is still unobserved; the armour shop was not built on this chain (row click at (640,430) did not register a purchase — money stayed 6,600 G).
+- Build-chain evidence (00:13 UTC, f10–f13 / g10–g15): after the tutorial queue drained, a construction purchase landed — money 5,000→4,900 G (−100 = 입주모집 price) with a week roll — and clicking the built plot opened the `시설 정보` modal (sub-header `입주모집`, preview thumbnail, body `현재 입주희망자는 없습니다`, action button `입주희망자`, bottom tab `입주모집`). The map then carries the built structure beside a waterwheel gauge marked 50. The character status bar (bottom centre) reads a name field (`전 논발`) + `HP 22` + sword icon (n4's truncated label resolved). Re-observation: the tutorial dialogue queue RE-ARMS after menu activity (g10 shows the 상점/몬스터 lines again), so the construction panel needs the queue drained before every entry — f13's panel was reachable only once the queue was empty.
+- Facility table confirmed original: the 건설 panel (d1) shows tabs 설비/일반(NEW)/음식(NEW) with rows 길 10 G / 철거 0 G / 입주모집 100 G / 해바라기 200 G / `---` placeholder — the port's facilities list matches value-for-value, now capture-confirmed rather than derived.
+- Still open: 방어구점 row price + built-shop entry (the tutorial's `일반` build target), the scroll/location-selection step (`화면을 ⚘/⚗ 로 스크롤하여 다음 장소를 선택합니다.` + speech bubble `어디에 있겠습니까`), and the context-menu trigger on slot cards.
+- Codec body RECOVERED at dispatch level (Ghidra session, provider address = 0x10000000 + script.json rva): `StreamUtil$$ReadVersion` (0x108637b0) decompiles to a version-tag reader — vtable 0xe4 = position getter with a remaining-bytes bound (`iVar6 + 4 <= remaining`), vtable 0xf4 = seek called as `seek(stream, 3, arg)` BEFORE `Read(stream, 3, 0)` (the ㉧ chain's slot 61 = offset 0xf4 CONFIRMED as the stream seek/position setter), a byte-array version-list scan comparing `buf[i+0x10]` entries, then `Read(stream, 4, 0)` → `EncodeUtil$$ByteAryToInt(bytes, 1, 0)` bounded to `-1 < v < 0x3e9` (1001 entries), vtable 0x11c/0x120 pair after the read, and `java_io_InputStream__PushVersion(stream, version, 0)` + a Steamworks platform test wrapping the stream into a callback struct. Pseudocode saved to `rea-target/dungeon-village/codec-readversion.c`. Consequence: the original carries a VERSION LIST (up to 1001 entries) with an index picked by ByteAryToInt, not the port's single `v` int with a >2 refusal — the port refusal stays port-derived; the named-procedure inventory (Read/ReadTranslate/WriteTranslate/ReadVersion/WriteVersion + 90 siblings) is now addressable by name for the next pass.
+- Continue-order retry (00:04 UTC): title = 시작/최고 점수; 시작 → slot page (AUTO card `모험 마을 1년 4월 2주 5,700 G` + 빈 슬롯). Filled-card click → direct town load (`1년 4월 3주 / 5,700 G`) — no context step; loaded town = boot-loaded town semantics (card metadata display-only, confirmed) with a +1 week step on load. Context menu (이어하기/처음부터/삭제하기) observed once after an additional card click → repeat-click trigger, exact rule open.
+- Row sweep (14:59 UTC, row0–row4): side rows act directly and close the menu before any capture — no flyout except 모험→선물하기 (e0); the 정보 step pays the +300 event reward (row4 capture shows 5,300 G after a 5,000 G sweep), 관리 opens the bottom-centre status panel (n4, `전 농방 … HP 22`). The original event entry is therefore a DIRECT row action with no intermediate list, which re-classifies the port's eventMenuOpen/clickEventList sub-structure as a port-derived tail (already flagged as such) rather than a missing original layer.
+- Week progression in the fresh town: dialogue close rolls the week (1년 4월 1주→2주); the row sweep did not roll weeks (date constant 4월 2주 across row captures while money moved once) — weeks move on dialogue/event completion, not on row clicks.
+- Modal-exit retry resolved (14:55 UTC): the `마을 이름` modal exits through 결정 at (752,475) (vision-read on the pinned 1280×720 frame); the earlier negatives were coordinate misses. Chain after exit: 게임 스타트 (642,660) → fresh town (`1년 4월 1주 / 5,000 G / 10 / 인기 50`, 촌장님 딸 `안녕하세요.` 대화창) → week rolls to 1년 4월 2주 on dialogue close → 관리 row opens a bottom-centre status panel (`전 농방 … HP 22`, cut off) instead of an event list. Original event-entry route and developed-town quest/shop captures stay open; the port's 관리→event-submenu routing stays port-derived.
+- Name-modal exit route (negative probe, 14:52 UTC): the original `마을 이름` modal survived every input tried — 결정 clicks at two scaled positions (704,410)/(733,427), a field click + Return, Escape, and clicks behind it (게임 스타트, 메뉴) — across x0–x3/m1–m2/r1/q3–q5 captures with no close and no HUD change. The exit route stays open; the developed-town chain (quest map, shop prices) sits behind it, so those captures remain blocked on this probe.
+- Open: quest-map capture and shop original prices need a developed town (week progression via events); the load-menu click path (manual slot row → new-game town) needs a context-action order check.
+- Open after rounds 7–11 (port-side closed): name-edit loop, result dismissal, options panel, sound persistence, slot-card recovery markings, loading input lock, placement cursor, rank notice window, side-row panel routing, save recovery + version boundary, gift confirm/cancel, ending tag, shop affordance. Original-side open: quest-map capture, shop original prices, combat formula, ending conditions, Hangul IME (`???` glyphs), AUTO trigger, slot 61 vtable body + dump axis. Port-side open: cross-call dv-opt persistence, side-menu re-entry artifact, result delta constant. Historical quest/recruit/result, rank, side menu and event observations remain in GAME.md.
