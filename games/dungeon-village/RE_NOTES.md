@@ -126,6 +126,9 @@
      | 경고 확인 후 재붙여넣기, 모험가 이름에서 뒤로 → 마을 이름 재진입 | 테스트마을 (재진입) | 설정 테스트마을 | o38r→38k(모험가)→39f→39m |
 7. 코덱 잔여 siblings — WriteVersion/Compressor Expand运行时 캡처(해상 테이블 diff).
 
+## Next queue (post-R42, 2026-12-16)
+A. 전투 일반식 — 다회 원정 표본(R43). B. ★1 랭크업 달성 → 별업 귀결(R44). C. 이름 길이 상한 실측(R45). D. 상점 재고 무표시 정합 + assets 동봉 단일파일 번들(R46).
+
 ## Next queue (post-R36, 2026-12-16)
 Next #1–#7 전소 — 상점 내부 `4c32fa6` / villagePoints `fb0245c` / 슬롯 트리거 `df4c89f` / 복귀 드래그 `f8203a0` / income 표 `f1cd0a5` / IME 경로 `2bf93a7` / WriteVersion+세이브 `84bd9e7` (전부 priv/fork push, 매 라운드 verify 33/33 + regression green). 다음 축 후보:
 1. 발전 town 동선 — 퀘스트 맵·상점 재고·이벤트 카운터 소스(주 Roll 반복 캡처 체인).
