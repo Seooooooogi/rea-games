@@ -256,3 +256,5 @@ R47b (port): `rank` is the next target; gold stars = rank − 1. `rankStatus` ch
 - R44 실기 (RE_NOTES.md R44, r0→march3): 1년 12월 3주→2년 3월 3주 12회 전환. 빵 가게는 600 G 지불 후 공사 중에도 ○, 청소→마라톤→청소로 이벤트 0→3/2 ○. 인기 135→225/300 ×, 랭크창 월간 2,420/5,000 G ×. 파란 별 5칸 그대로이며 ★1은 목표. 인기 215 때의 화제 이벤트는 승급 화면이 아니다. 신청·승급 후 동작은 미검증.
 
 - R47 실기 (RE_NOTES.md R47, r47/w20→rr14→visitorrank→w22): 20회 전환 후 인기 302·월간 5300 G·개최 5·빵 가게로 첫 금별 획득. 수상식 전후 10690 G·24pt 동일. 배치변경 해금, 그림 전시회 표시, 2주 뒤에도 금별 1개. ★2는 다음 목표. 마을 정보의 개최 누계 5와 R47b 이전 웹 checkRank 결과 0은 불일치. 실기 관찰이며 신규 trace 아님.
+
+- R51 observations (15 weeks): 입주모집 (100 G) alone did not count as housing. Gifts to 만족도 35 then 입주비 1,000 G advanced 주거 0→1. Clears counted +1 each; observed EXP/popularity: pit 15/+20, boss 50/+50. Forest pending at 9/12.
