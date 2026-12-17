@@ -258,3 +258,5 @@ R47b (port): `rank` is the next target; gold stars = rank − 1. `rankStatus` ch
 - R47 실기 (RE_NOTES.md R47, r47/w20→rr14→visitorrank→w22): 20회 전환 후 인기 302·월간 5300 G·개최 5·빵 가게로 첫 금별 획득. 수상식 전후 10690 G·24pt 동일. 배치변경 해금, 그림 전시회 표시, 2주 뒤에도 금별 1개. ★2는 다음 목표. 마을 정보의 개최 누계 5와 R47b 이전 웹 checkRank 결과 0은 불일치. 실기 관찰이며 신규 trace 아님.
 
 - R51 observations (15 weeks): 입주모집 (100 G) alone did not count as housing. Gifts to 만족도 35 then 입주비 1,000 G advanced 주거 0→1. Clears counted +1 each; observed EXP/popularity: pit 15/+20, boss 50/+50. Forest pending at 9/12.
+
+- R51b (prior report): 수상한 숲 원정 도중 취소 시 인기 −10. 첫 입주비 1,000 G, 두 번째 1,500 G. 이후 비용 규칙은 미확인.

@@ -329,3 +329,5 @@ Next #1–#7 전소 — 상점 내부 `4c32fa6` / villagePoints `fb0245c` / 슬�
 - 코덱 #6 (호스트 Ghidra, CODEC.md): RecordStore 파일당 CRC 1개(복호화 [0,8) BE64, [8,EOF) 짝수 비트 CRC), Property 5종 재귀 파싱 20/20 EOF 일치(14종). 자금 BE64@1060, 날짜 BE32@992/996/1000(+1), binary[21] 시작 U에서 포인트/인기/현재 별 +0/+4/+28. dv7 0001 ↔ R47 0001: 1/6/1 6110G 인기70 ↔ 2/5/3 10690G 인기302. R49 0003 ↔ R47 0001 별 0→1; R49 0003은 R47 base보다 한 주 전이라 동일 시점 아님. v2 논리 행과 디스크 형식은 별개. 전체 객체 복원 근거가 없어 포트·스냅샷 유지.
 
 - R51 (15/30 weeks, prior run report; ~/rea-target/r50/): 입주모집 100 G alone left 주거 unchanged; 선물 → 만족도 35 → 입주비 1,000 G gave 0→1. Each clear +1 quest; 구덩이 EXP 15 / 인기 +20, 보스 EXP 50 / 인기 +50. ★2 target: 인기 498/800, 시설 10/10 ✓, 주거 1/4, 퀘스트 9/12. Cross-check: homeR.png and forest3.png show Y2 Nov W2, 498 and 수상한 숲 departure, not completion.
+
+- R51b (prior report, ~/rea-target/r52/, 359 files; +12 weeks → 3년 2월 2주): 입주비 1,000 G → 1,500 G (고정값 아님), 이풍작 만족도 45 확보. 수상한 숲 원정 조작 중 취소 → 인기 −10. 이후 몬스터 무리 퇴치 → 동굴 탐험 → 몬스터 무리 퇴치 완료. 퀘스트 9→10→12 추정(마지막 랭크 패널 미확인), 주거 1→2/4, 인기 498→669/800, 시설 10/10.
