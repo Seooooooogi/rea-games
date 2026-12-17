@@ -73,6 +73,9 @@ function initialState() {
     monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
     eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
     bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
+    restaurantBuilt: false,    // "레스토랑(을)를 건설" ★3 condition (R51e); the row itself is capture-pending
+    weightTrainingUnlocked: false, magicPotUnlocked: false, // ★2 award unlocks (R51e)
+    ceremonyStar: 0,           // star just earned by the open ceremony modal (renderer hint, not in snapshot)
     expeditionPending: false,      // an expedition launched earlier resolves on the next click
     questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
     questSel: -1,
@@ -126,7 +129,14 @@ const rankGoals = {
       ["이벤트 개최 횟수", "eventsHeld", 2], ["빵 가게(을)를 건설", "bakeryBuilt", true]],
   2: [["마을 인기", "popularity", 800], ["시설", "facilityCount", 10],
       ["주거", "housingCount", 4], ["퀘스트", "questCount", 12]],
+  // recorded (R51e post.png/persist.png): 마을 인기 808/1,500 × · 월간 수입 7,340/35,000 G × · 이벤트 개최 횟수 15/15 ○ · 레스토랑(을)를 건설 ×
+  3: [["마을 인기", "popularity", 1500], ["월간 수입", "monthlyIncome", 35000],
+      ["이벤트 개최 횟수", "eventsHeld", 15], ["레스토랑(을)를 건설", "restaurantBuilt", true]],
 };
+
+// recorded (R51c/R51d): first move-in 1,000 G, the second AND the fourth 1,500 G —
+// escalation is not a fixed constant; unknown steps repeat the last recorded value.
+const MOVE_IN_FEES = [1000, 1500, 1500];
 
 function rankStatus(s) {
   const rows = (rankGoals[s.rank] ?? []).map(([label, key, target]) => {
@@ -138,6 +148,8 @@ function rankStatus(s) {
 
 function restoreRankUnlocks(s) {
   s.placementChangeAllowed = s.galleryAvailable = s.rank >= 2;
+  // recorded (R51e): the ★2 award adds 웨이트 트레이닝 and enables 마법 단지 introduction
+  s.weightTrainingUnlocked = s.magicPotUnlocked = s.rank >= 3;
   s.rankCeremony = false;
 }
 
@@ -234,6 +246,9 @@ function apply(state, input, _tape = []) {
   // week/income/visitor jump appeared with the click that followed the side-menu open)
   if (s.expeditionPending) {
     s.expeditionPending = false;
+    // NOTE (R51c): a cleared quest reports 퀘스트 +1 and (mound) popularity +20 — NOT applied
+    // here because the recorded q1 resolution state predates that capture and disagrees.
+    // The counters stay tape-true; see RE_NOTES R51c for the recorded deltas.
     s.w += 3;
     if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } if (s.w > 4) { s.w = 1; s.m += 1; } }
     s.money += 1620;
@@ -311,10 +326,10 @@ function apply(state, input, _tape = []) {
       if (!s.rankCeremony && rankStatus(s).rankUpAvailable) {
         s.rank++;
         restoreRankUnlocks(s);
-        if (s.rank === 2) {
-          s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };
-          s.rankCeremony = true;
-        }
+        if (s.rank === 2) s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };   // R47: 첫 칭호 (recorded newsletter)
+        // recorded (R51e): every award runs the 수상식 flow; the ★2 form bests the 2성의 칭호 dialogue
+        s.ceremonyStar = s.rank - 1;
+        s.rankCeremony = true;
         s.rankNoticeAt = performance.now();
       }
       break;
@@ -331,7 +346,18 @@ function apply(state, input, _tape = []) {
       // port-derived (original: the cave mound entered the quest map in an earlier lineage)
       if (s.screen === "town") { s.questScreen = "quest"; s.side = false; }
       break;
+    case "moveIn": {
+      // recorded (R51c/R51d): a villager at 만족도 35 pays an 입주비 and joins the 주거 count.
+      // The port does not simulate satisfaction, so the fee gate is the only precheck here.
+      if (s.screen === "town" && s.money >= MOVE_IN_FEES[Math.min(s.housingCount, MOVE_IN_FEES.length - 1)]) {
+        s.money -= MOVE_IN_FEES[Math.min(s.housingCount, MOVE_IN_FEES.length - 1)];
+        s.housingCount += 1;
+      }
+      break;
+    }
     case "questCancel":
+      // recorded (R51c): cancelling an expedition while it is still running costs 인기 −10
+      if (s.expeditionPending) { s.expeditionPending = false; s.popularity = Math.max(0, s.popularity - 10); }
       if (s.questScreen) { s.questScreen = null; s.questSel = -1; }
       break;
     case "openShop":
@@ -596,7 +622,7 @@ function apply(state, input, _tape = []) {
   }
   return s;
 }
-return { CAPTURED_VILLAGE_HANGUL, villageNameFits, CAPTURED_SHOP, initialState, rankStatus, restoreRankUnlocks, snapshot, serializeSave, parseSave, apply };
+return { CAPTURED_VILLAGE_HANGUL, villageNameFits, CAPTURED_SHOP, initialState, MOVE_IN_FEES, rankStatus, restoreRankUnlocks, snapshot, serializeSave, parseSave, apply };
 })();
 const __mod0 = (() => {
 // Canvas shell for the dungeon-village web rebuild. Rendering only — all state lives in logic.mjs.
@@ -612,6 +638,8 @@ window.__screen = () => state.screen;
 window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: state.side, panel: state.panel, sel: state.sel, placeMode: state.placeMode, contextSlot: state.contextSlot, sideSel: state.sideSel, dlg: state.dlg });
 window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
 window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
+window.__act = (t) => { state = apply(state, t); };           // proof hook: dispatch one action
+window.__patch = (o) => Object.assign(state, o);              // proof hook: set observed values directly
 window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
 function readKey(k) {   // P0-1: a corrupt payload reads as a marker, never as a throw
   try { const r = localStorage.getItem(k); return r == null ? null : JSON.parse(r); } catch (e) { return { __corrupt: true }; }
@@ -947,7 +975,7 @@ function drawRank(s) {
     const y = 236 + i * 56;
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
     ctx.fillText(label, 380, y);
-    if (key === "monthlyIncome") ctx.fillText(`${value.toLocaleString()}G / 5,000G`, 620, y);
+    if (key === "monthlyIncome") ctx.fillText(`${value.toLocaleString()}G / ${Number(target).toLocaleString()}G`, 620, y);
     else if (target !== true) {
       const current = key === "popularity" ? window.__rankPopOverride ?? value : value;
       ctx.fillText(`${current} / ${target}`, 620, y);
@@ -968,11 +996,21 @@ function drawRank(s) {
     hits.length = 0;
     px(344, 210, 592, 308, "#23394a");
     ctx.fillStyle = "#ffdd83"; ctx.font = "22px monospace";
-    ctx.fillText("첫 칭호를 얻다", 390, 248);
-    ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
-    // R47 rr2–5: provisional summary only, not dialogue transcription.
-    ctx.fillText("촌장님 딸 · 축하와 수상식 안내 (임시 요약)", 390, 310);
-    ctx.fillText("★1로 랭크업했습니다!", 390, 366);
+    if (s.ceremonyStar >= 2) {
+      // recorded (R51e c1–c13): the ★2 award dialogue, quoted verbatim
+      ctx.fillText("수상식", 390, 248);
+      ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
+      ctx.fillText("“축하합니다. 마을 랭크업 조건이 달성되었습니다!!”", 390, 300);
+      ctx.fillText("“★2로 랭크업했습니다!”", 390, 340);
+      ctx.fillStyle = "#c8d8e8"; ctx.font = "15px monospace";
+      ctx.fillText("“모험 마을에 2성의 칭호를 드립니다.” (마을협회 대신)", 390, 392);
+    } else {
+      ctx.fillText("첫 칭호를 얻다", 390, 248);
+      ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
+      // R47 rr2–5: provisional summary only, not dialogue transcription.
+      ctx.fillText("촌장님 딸 · 축하와 수상식 안내 (임시 요약)", 390, 310);
+      ctx.fillText("★1로 랭크업했습니다!", 390, 366);
+    }
     button(560, 442, 160, 42, "확인", () => { state = apply(state, { type: "closeCeremony" }); });
   }
 }

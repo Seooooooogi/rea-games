@@ -12,6 +12,8 @@ window.__screen = () => state.screen;
 window.__st = () => ({ screen: state.screen, menuOpen: state.menuOpen, side: state.side, panel: state.panel, sel: state.sel, placeMode: state.placeMode, contextSlot: state.contextSlot, sideSel: state.sideSel, dlg: state.dlg });
 window.__hits = () => hits.map((h) => [h.x, h.y, h.w, h.h]);
 window.__state = () => JSON.parse(JSON.stringify(state));   // P1 test hook: full state snapshot
+window.__act = (t) => { state = apply(state, t); };           // proof hook: dispatch one action
+window.__patch = (o) => Object.assign(state, o);              // proof hook: set observed values directly
 window.__ctx = () => ({ contextSlot: state.contextSlot, slotPage: state.slotPage, slots: state.slots.length, setupOpen: state.setupOpen });
 function readKey(k) {   // P0-1: a corrupt payload reads as a marker, never as a throw
   try { const r = localStorage.getItem(k); return r == null ? null : JSON.parse(r); } catch (e) { return { __corrupt: true }; }
@@ -347,7 +349,7 @@ function drawRank(s) {
     const y = 236 + i * 56;
     ctx.fillStyle = "#303030"; ctx.font = "15px monospace";
     ctx.fillText(label, 380, y);
-    if (key === "monthlyIncome") ctx.fillText(`${value.toLocaleString()}G / 5,000G`, 620, y);
+    if (key === "monthlyIncome") ctx.fillText(`${value.toLocaleString()}G / ${Number(target).toLocaleString()}G`, 620, y);
     else if (target !== true) {
       const current = key === "popularity" ? window.__rankPopOverride ?? value : value;
       ctx.fillText(`${current} / ${target}`, 620, y);
@@ -368,11 +370,21 @@ function drawRank(s) {
     hits.length = 0;
     px(344, 210, 592, 308, "#23394a");
     ctx.fillStyle = "#ffdd83"; ctx.font = "22px monospace";
-    ctx.fillText("첫 칭호를 얻다", 390, 248);
-    ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
-    // R47 rr2–5: provisional summary only, not dialogue transcription.
-    ctx.fillText("촌장님 딸 · 축하와 수상식 안내 (임시 요약)", 390, 310);
-    ctx.fillText("★1로 랭크업했습니다!", 390, 366);
+    if (s.ceremonyStar >= 2) {
+      // recorded (R51e c1–c13): the ★2 award dialogue, quoted verbatim
+      ctx.fillText("수상식", 390, 248);
+      ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
+      ctx.fillText("“축하합니다. 마을 랭크업 조건이 달성되었습니다!!”", 390, 300);
+      ctx.fillText("“★2로 랭크업했습니다!”", 390, 340);
+      ctx.fillStyle = "#c8d8e8"; ctx.font = "15px monospace";
+      ctx.fillText("“모험 마을에 2성의 칭호를 드립니다.” (마을협회 대신)", 390, 392);
+    } else {
+      ctx.fillText("첫 칭호를 얻다", 390, 248);
+      ctx.fillStyle = "#ffffff"; ctx.font = "18px monospace";
+      // R47 rr2–5: provisional summary only, not dialogue transcription.
+      ctx.fillText("촌장님 딸 · 축하와 수상식 안내 (임시 요약)", 390, 310);
+      ctx.fillText("★1로 랭크업했습니다!", 390, 366);
+    }
     button(560, 442, 160, 42, "확인", () => { state = apply(state, { type: "closeCeremony" }); });
   }
 }

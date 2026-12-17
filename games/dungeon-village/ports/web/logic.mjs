@@ -49,6 +49,9 @@ export function initialState() {
     monthlyIncome: 2420,       // 월간 수입 readout in the rank panel (q4)
     eventsHeld: 0,             // 이벤트 개최 횟수 readout (q4)
     bakeryBuilt: false,        // "빵 가게(을)를 건설" condition (q4)
+    restaurantBuilt: false,    // "레스토랑(을)를 건설" ★3 condition (R51e); the row itself is capture-pending
+    weightTrainingUnlocked: false, magicPotUnlocked: false, // ★2 award unlocks (R51e)
+    ceremonyStar: 0,           // star just earned by the open ceremony modal (renderer hint, not in snapshot)
     expeditionPending: false,      // an expedition launched earlier resolves on the next click
     questScreen: null,             // port-derived layer: "quest" | "shop" | null (mound -> quest map -> 전환 shop)
     questSel: -1,
@@ -102,7 +105,14 @@ const rankGoals = {
       ["이벤트 개최 횟수", "eventsHeld", 2], ["빵 가게(을)를 건설", "bakeryBuilt", true]],
   2: [["마을 인기", "popularity", 800], ["시설", "facilityCount", 10],
       ["주거", "housingCount", 4], ["퀘스트", "questCount", 12]],
+  // recorded (R51e post.png/persist.png): 마을 인기 808/1,500 × · 월간 수입 7,340/35,000 G × · 이벤트 개최 횟수 15/15 ○ · 레스토랑(을)를 건설 ×
+  3: [["마을 인기", "popularity", 1500], ["월간 수입", "monthlyIncome", 35000],
+      ["이벤트 개최 횟수", "eventsHeld", 15], ["레스토랑(을)를 건설", "restaurantBuilt", true]],
 };
+
+// recorded (R51c/R51d): first move-in 1,000 G, the second AND the fourth 1,500 G —
+// escalation is not a fixed constant; unknown steps repeat the last recorded value.
+export const MOVE_IN_FEES = [1000, 1500, 1500];
 
 export function rankStatus(s) {
   const rows = (rankGoals[s.rank] ?? []).map(([label, key, target]) => {
@@ -114,6 +124,8 @@ export function rankStatus(s) {
 
 export function restoreRankUnlocks(s) {
   s.placementChangeAllowed = s.galleryAvailable = s.rank >= 2;
+  // recorded (R51e): the ★2 award adds 웨이트 트레이닝 and enables 마법 단지 introduction
+  s.weightTrainingUnlocked = s.magicPotUnlocked = s.rank >= 3;
   s.rankCeremony = false;
 }
 
@@ -210,6 +222,9 @@ export function apply(state, input, _tape = []) {
   // week/income/visitor jump appeared with the click that followed the side-menu open)
   if (s.expeditionPending) {
     s.expeditionPending = false;
+    // NOTE (R51c): a cleared quest reports 퀘스트 +1 and (mound) popularity +20 — NOT applied
+    // here because the recorded q1 resolution state predates that capture and disagrees.
+    // The counters stay tape-true; see RE_NOTES R51c for the recorded deltas.
     s.w += 3;
     if (s.w > 4) { s.w = 1; s.m += 1; if (s.m > 12) { s.m = 1; s.y += 1; } if (s.w > 4) { s.w = 1; s.m += 1; } }
     s.money += 1620;
@@ -287,10 +302,10 @@ export function apply(state, input, _tape = []) {
       if (!s.rankCeremony && rankStatus(s).rankUpAvailable) {
         s.rank++;
         restoreRankUnlocks(s);
-        if (s.rank === 2) {
-          s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };
-          s.rankCeremony = true;
-        }
+        if (s.rank === 2) s.titleGrantedAt ??= { y: s.y, m: s.m, w: s.w };   // R47: 첫 칭호 (recorded newsletter)
+        // recorded (R51e): every award runs the 수상식 flow; the ★2 form bests the 2성의 칭호 dialogue
+        s.ceremonyStar = s.rank - 1;
+        s.rankCeremony = true;
         s.rankNoticeAt = performance.now();
       }
       break;
@@ -307,7 +322,18 @@ export function apply(state, input, _tape = []) {
       // port-derived (original: the cave mound entered the quest map in an earlier lineage)
       if (s.screen === "town") { s.questScreen = "quest"; s.side = false; }
       break;
+    case "moveIn": {
+      // recorded (R51c/R51d): a villager at 만족도 35 pays an 입주비 and joins the 주거 count.
+      // The port does not simulate satisfaction, so the fee gate is the only precheck here.
+      if (s.screen === "town" && s.money >= MOVE_IN_FEES[Math.min(s.housingCount, MOVE_IN_FEES.length - 1)]) {
+        s.money -= MOVE_IN_FEES[Math.min(s.housingCount, MOVE_IN_FEES.length - 1)];
+        s.housingCount += 1;
+      }
+      break;
+    }
     case "questCancel":
+      // recorded (R51c): cancelling an expedition while it is still running costs 인기 −10
+      if (s.expeditionPending) { s.expeditionPending = false; s.popularity = Math.max(0, s.popularity - 10); }
       if (s.questScreen) { s.questScreen = null; s.questSel = -1; }
       break;
     case "openShop":
