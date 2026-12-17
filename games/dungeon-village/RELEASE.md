@@ -1,5 +1,7 @@
 # Dungeon Village — R47b · standalone web bundle · 2026-12-16 KST
 
+R52 — ★2 gameplay notes only: construction prices, restaurant permission (120pt), build (1,000 G), rank check and summer events. No bundle or tag change.
+
 Repository releases: `v1.0.0` → `v1.1.0` → `v1.2.0` → `v1.2.1`. Game baseline: `dv-rebuild-1.0` (`1a80c20`); evidence through R41 (`5586e86`), imported at `341e939`. R43–45 observations are in RE_NOTES; R46 is port-only. No new tag. Publish to `priv/main` and `fork/dv-rebuild`, not fork/main.
 
 Edit [RE_NOTES.md](RE_NOTES.md) here first. `/home/rokey/rea-target/dungeon-village/RE_NOTES.md` is a mirror. See [GAME.md](GAME.md) for behavior and [CODEC.md](CODEC.md) for the five codec pseudocode files. Kairosoft, Steam 1859360: proprietary analysis copy, not MIT, no redistribution. See [LICENSE.note](../../originals/dungeon-village/LICENSE.note) and [NOTICE](../../NOTICE). No original files changed.

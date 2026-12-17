@@ -13,6 +13,17 @@ Original comparison is limited to legible, on-screen values: year/month/week, G,
 
 ## Constants
 
+R52a — ★2 playthrough, year 3 June. Construction rows in display order (G). The right arrow wrapped from 음식 to 설비. This is a later save, not a replacement for the earlier observations below.
+
+| Tab | Rows, top to bottom | Difference from initial web lists |
+| --- | --- | --- |
+| 설비 | 길 10 → 철거 0 → 배치변경 300 → 입주모집 100 → 해바라기 200 → 튤립 250 | Rows 3 and 6 absent in `facilities`; scroll to see 6. |
+| 일반 | 여관 1,000 → 무기점 1,000 → 방어구점 1,000 → 꽃 가게 500 → 검술 도장 800 | Row 5 absent in `facilitiesGen`. |
+| 음식 | 찐빵 가게 400 → 빵 가게 600 → 레스토랑 1,000 → — → — | `facilitiesFood` matches before purchase. Row 3 replaced a blank after spending 120 village points at the shop. |
+
+Prices of shared entries matched. Restaurant permission and construction are separate purchases. The rank condition was already marked complete during construction. The first revenue reading was zero, not a measured monthly rate. No port or case change.
+
+
 - R51c 실기: 그림 전시회 결과는 마을 인기 +20. 원정비 없음.
 
 - Facility prices: 찐빵 가게 **400 G**, 빵 가게 **600 G** (row prices in the 설비 tab, rec0/rec1).
