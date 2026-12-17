@@ -13,6 +13,8 @@ Original comparison is limited to legible, on-screen values: year/month/week, G,
 
 ## Constants
 
+- R51c 실기: 그림 전시회 결과는 마을 인기 +20. 원정비 없음.
+
 - Facility prices: 찐빵 가게 **400 G**, 빵 가게 **600 G** (row prices in the 설비 tab, rec0/rec1).
 - Recorded save state: money **4,000 G**, popularity **50**, village points **10**, date **1년 4월 1주** (every capture rec0…rec4).
 - Week = 4 weeks per month, 12 months per year — **assumed**, not yet observed (no capture showed a roll-over).

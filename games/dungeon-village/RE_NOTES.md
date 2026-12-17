@@ -331,3 +331,4 @@ Next #1–#7 전소 — 상점 내부 `4c32fa6` / villagePoints `fb0245c` / 슬�
 - R51 (15/30 weeks, prior run report; ~/rea-target/r50/): 입주모집 100 G alone left 주거 unchanged; 선물 → 만족도 35 → 입주비 1,000 G gave 0→1. Each clear +1 quest; 구덩이 EXP 15 / 인기 +20, 보스 EXP 50 / 인기 +50. ★2 target: 인기 498/800, 시설 10/10 ✓, 주거 1/4, 퀘스트 9/12. Cross-check: homeR.png and forest3.png show Y2 Nov W2, 498 and 수상한 숲 departure, not completion.
 
 - R51b (prior report, ~/rea-target/r52/, 359 files; +12 weeks → 3년 2월 2주): 입주비 1,000 G → 1,500 G (고정값 아님), 이풍작 만족도 45 확보. 수상한 숲 원정 조작 중 취소 → 인기 −10. 이후 몬스터 무리 퇴치 → 동굴 탐험 → 몬스터 무리 퇴치 완료. 퀘스트 9→10→12 추정(마지막 랭크 패널 미확인), 주거 1→2/4, 인기 498→669/800, 시설 10/10.
+- R51c (prior report, ~/rea-target/r51c/, 3년 4월 1주 정지): 시작 랭크 패널 인기 669/800 · 시설 10/10 ✓ · 주거 2/4 · 퀘스트 12/12 ✓ (퀘스트 충족). 이풍작 입주비 1,500 G 지불 완료(주거 3은 패널 재확인 필요), 금강산 만족도 30 확보(다음 입주 후보). 도중 인기 732 관측, 그림 전시회 인기 +20 확인(원정비 없음). ★2 미달성, 남은 조건 추정 주거 +1 · 인기 +48–68.
