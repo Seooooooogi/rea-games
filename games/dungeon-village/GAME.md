@@ -262,3 +262,4 @@ R47b (port): `rank` is the next target; gold stars = rank − 1. `rankStatus` ch
 - R51 observations (15 weeks): 입주모집 (100 G) alone did not count as housing. Gifts to 만족도 35 then 입주비 1,000 G advanced 주거 0→1. Clears counted +1 each; observed EXP/popularity: pit 15/+20, boss 50/+50. Forest pending at 9/12.
 
 - R51b (prior report): 수상한 숲 원정 도중 취소 시 인기 −10. 첫 입주비 1,000 G, 두 번째 1,500 G. 이후 비용 규칙은 미확인.
+- R51d (이전 보고, ~/rea-target/r51c-finish/): 3년 6월 1주 금강산 만족도 38 → 입주비 1,500 G 지불 → 주거 4/4 거주지 완성 확인. 인기 778에서 그림 전시회 +20 확인. 이후 청소 활동 진행 중 한도 종료(★2 승급 버튼 상태 미확인). 원정 취소 없음. pop.jpg의 인기 808(+30 표기)은 전시회 단독 증가량이 아님.
