@@ -146,3 +146,5 @@ Explicit initial screen checked against trace[0]; overlays are fixture metadata.
 | `week-tick` | historical | town | elapsed → w,money | 0/2 |
 
 Regression keys: advSel, bakeryBuilt, built, contextSlot, dlg, dlgSpeaker, eventConfirm, eventMenuOpen, eventPhase, eventsHeld, expeditionPending, gender, heroName, m, menuOpen, money, monthlyIncome, msgBox, panel, placeMode, popularity, rank, roadsPlaced, rosterPage, screen, sel, setupOpen, side, sideSel, slotPage, slots, subMenu, tab, villageName, villagePoints, w, y.
+
+- R51e — Original session only: ★2 awarded and panel reopened after reward (pre/stars/post/gift/persist.png in ~/rea-target/r51e-rank/). No port, snapshot or case changes; existing gates do not cover this promotion.
