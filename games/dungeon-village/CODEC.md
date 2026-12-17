@@ -83,7 +83,47 @@ Status as of this pass (dungeon-village, Steam 1859360, Unity/IL2CPP).
 - `Decode(src, key)` (0xE3C724 → FUN_00e3c690): derives an **8-element key array** through a delegate call (vtable slot 0x17c) and bounds-throws below length 8 → **key length 8**; a conditional branch (`storedKey[0x5c] != 0`) runs the byte-pair swap loop (FUN_00e3c5dc) on that key array → **endianness flip applied to the key**, not to the payload. The payload cipher loop lives behind the delegate (KairoLibrary side), still unopened.
 - Net effect: stream-level codec facts (header skip, node layout, marker loop) are now cross-build confirmed; the key is 8 bytes with a conditional reversal; the remaining unknowns are the delegate cipher body and the container `__SecurityData` payload.
 
-## 8-byte-period sweep ⑱ (save records + containers)
+## Save record framing — #6 (supersedes the stride/tag hypotheses)
+
+For PC saves only. The earlier ⑱/⑲/㉒/㉓/㉖, type catalog and manual-slot slice counts below are history, not a disk schema. This also corrects the R50 field map: **1064 is the low word of a long**, 956 is a byte length, and points are now located. Offsets below are decimal from decoded file start; indices are zero-based. Evidence: host Ghidra x86 GameAssembly.dll, image base 0x10000000, IL2CPP script.json and dump.cs. No game process or original save was modified.
+
+### One file, one RecordStore envelope
+
+RecordStore.WriteRecord 0x10728a10 wraps one byte array; 0x10728b80 derives the filename, allocates payload length + 8, copies CRC64.GetValue as BE64 to 0, payload to 8, then transforms the complete buffer. ReadRecord 0x10727ef0 reverses the transform, reads the long, copies length − 8 from offset 8 and compares the recomputed value before returning the payload. Empty slots are not framed records. GetRecordInfoSize 0x10727510 returns 33 but these files do not start with a 25+8 directory. No recorded type, ID or total-length word before the payload, no per-child checksum or footer. XGameSaveManager overrides are not the field serializer.
+
+XOR all bytes, including the last partial block, with repeating `2c d2 be 33 01 00 10 01`. Decoded [0,8) = zero-extended BE64 of the R50 reflected **even-bit** CRC over [8,EOF): start and finish XOR ffffffff, XOR byte into low bits, eight right shifts per byte with edb88320 XOR when the pre-shift low bit is **zero**. Not zlib CRC32. Checksums and exact recursive consumption passed on 20 nonempty files (14 distinct decoded contents): dv7 root/before, r40disk/saved and copies of r47/r49 run/saves/*388/000? on jetson4. This tests framing, not every inner game object.
+
+### Property is the serializer
+
+Property.ToByteArray 0x108550d0 → Write 0x10855430; Load 0x10853ca0 → Read 0x108544d0. A BE32 group count (5), then **interleaved** `(BE32 kind, BE32 element count, elements)` in writer order 0 through 4, even for empty groups. The 8-byte descriptor is per group, not per value. No padding or integer deltas. No VersionCodeMark or Translate dictionary needed on this path.
+
+|kind|elements|
+|---|---|
+|0|BE32 byte length then nested Property, starting again at group count, no inner CRC|
+|1|signed BE32 integers|
+|2|signed BE64 longs|
+|3|BE32 byte length then string bytes; Korean samples decode directly as UTF-8 after file XOR|
+|4|BE32 byte length then opaque binary, repeated per element|
+
+Variable lengths count bytes, excluding the length word. The writer has a −1 null-buffer path, distinct from zero bytes. The edited-name 08 is inside the length, not a universal delimiter. R40 `00 13` is only the low half of `00 00 00 13` at 206 in meta and 1092 in town. R40 saved 0000 counts `(0,17,4,12,4)`; the 12 strings end at 305, then kind 4 and four length words reach 329.
+
+Town counts `(1,16,3,1,25)`. At 20 the length 956 covers [24,980), a child with counts `(0,228,0,0,0)`; child ints occupy [44,956). Outer int, long and string descriptors at 980, 1052, 1084. Let N = BE32 at 1092. Skip N bytes from 1096 to find kind 4/count 25; start at 1104+N, advance by `4+length` for each non-null blob. All 25 end exactly at EOF. No 8-byte alignment requirement.
+
+AppData.SaveGame 0x102602d0 stores the UserData byte array in binary index 21 (IL2CPP array +0x64, data starts +0x10). U = first byte after its length. UserData.Serialize 0x102e4290 and Deserialize 0x102cbe60 agree on this BE32 prefix (dump.cs UserData fields 0x10–0x38): points, popularity, popularity stock, popularity maximum, selected quest reference (−1 if absent), monster rank, medals, current stars, dungeon last appearance, joined-quest count then IDs. The reader stages the quest reference at +0xa8. Later object internals are not claimed. The maximum at U+12 often equals popularity; the order, not a coincidental numeric match, distinguishes it. R40 saved 0002 has 50 current vs 0 maximum.
+
+### Cross-check against the HUD
+
+|file / decoded SHA-256 prefix / HUD|date ints at 992,996,1000|money BE64 at 1060|U (length) / points|popularity U+4|stars U+28|
+|---|---|---|---|---|---|
+|dv7/0001 / 491b16dea5e4c7a4 / r37start.png|0,5,0 → 1/6/1|6110|14716 (1970) / 26|14720:70|14744:0 (disk only in this frame)|
+|r49/run 0003 / 0c94ac74abf4cd5e / R47 base.png comparison|0,11,1 → 1/12/2 **not** 1/12/3|14460|16482 (1982) / 37|16486:120|16510:0|
+|r47/run 0001 / 5776807ebfd15050 / R47 townR.png|1,4,2 → 2/5/3|10690|16229 (1992) / 24|16233:302|16257:1|
+
+GetGameStartWeekNum 0x102dc530 computes `(int[1]*12+int[2])*4+int[3]`. Add one per component for HUD. dv7 and R47 townR match independently. The older 0003 matches R47 base money, points, popularity and stars but **not week**; not evidence of a simultaneous save. R47 0001 high money bytes `00 00 00 00`, low `00 00 29 c2`; older 0003 low `00 00 38 7c`. Unaligned whole-file scans for each of 6110/14460/10690 gave one BE16 at 1066, one BE32 at 1064 and no LE16/32. Group 2 proves the actual width. 120 has 11 BE32 hits and 302 has two (16233,16241); 0/1 have many. Field order and blob boundaries resolve those ambiguities.
+
+Port delta: `serializeSave`/`parseSave` exchange logical v2 rows (0x33/36/22/30/32/2B, LE16 money, target rank rather than earned stars). The snapshot does not supply the nested 228 ints, all 25 object streams or the paired meta store. Replacing v2 with a fabricated partial town would lose data and break legacy storage. No port change, disk importer or claim of a writable round trip.
+
+## 8-byte-period sweep ⑱ (save records + containers) — superseded for saves
 - Pulled `language.bin` (1,308,020 B) and two live 24 KB saves (`save24k_0001` 23,856 B, `save24k_0003` 24,128 B) from jetson4 for a fresh sweep.
 - **The raw save is record-structured with no decryption needed for the framing**: 8-byte records, magic `2C D2 BE` at slots 0–2 with 93% mode share; payload slots 3–7 carry high mode shares (82–94%) = a mostly-empty town, i.e. sparse plain bytes under a positional key.
 - Per-slot mode analysis (zero-plain assumption) yields candidate key bytes `[00 00 00 33 01 00 10 01]`, but the resulting payload still holds large bytes (`…76 ba 45`), so the true key is not purely positional-zero — it likely varies per record type or per field.
