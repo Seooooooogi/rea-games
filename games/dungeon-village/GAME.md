@@ -198,6 +198,14 @@ The earlier k-series 0/2 is not universal. The rank panel showed 0/2 before clea
 
 ## Coverage
 
+R57 — Rank monthly income did not move: 9,001 G immediately after dojo #2, across the April close and one week later. Its facility row went from 0 to 240 G. April settlement income was 7,565 G (facility + monsters); neither this nor net profit replaced the rank value. No new high was tested. Update rule unresolved; see RE_NOTES for the weekly observations.
+
+| Event | Town points | Explicit popularity per use | Samples |
+|---|---:|---:|---:|
+| 순찰 활동 | 30 | +15 | 2 |
+| 청소 활동 | 20 | +10 | 1 |
+| 그림 전시회 | 40 | +20 | 2 |
+
 R56 — Town only, 20 weeks. Monthly receipts reset at each observed month boundary; the rank value stayed at 9,001 G even with 6,310 G in January week 4. No rank update trigger established. Patrol and cleaning explicitly awarded +15 and +10 popularity. Barbecue raised satisfaction; +3 popularity appeared on return alongside new receipts, not an isolated reward. Group training raised strength with no observed popularity change. See RE_NOTES for paired reads.
 
 R55 — Gameplay observations only (RE_NOTES, pre and w01–w13). The rank panel held at 9,001/35,000 G even during a month with zero receipts and 5,920 G in expenses. Individual facility figures are not current-month receipts. Second inn built; boss expedition stopped at the three-month prompt, not a victory. Final popularity 1,133/1,500, events 25/15, restaurant present. No new trace, reward claim or port change.
